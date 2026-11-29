@@ -1,0 +1,145 @@
+---
+- name: ConnectBridge infrastructure preflight validation
+  hosts: connectbridge_local
+  gather_facts: true
+  become: false
+
+  tasks:
+    - name: Display project information
+      ansible.builtin.debug:
+        msg:
+          - "Project: {{ project_name }}"
+          - "Environment: {{ project_environment }}"
+          - "Host: {{ ansible_facts['hostname'] }}"
+
+    - name: Validate operating system
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == supported_distribution
+        fail_msg: "Unsupported operating system."
+        success_msg: "Operating system validation passed."
+
+    - name: Validate CPU resources
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['processor_vcpus'] | int >= minimum_cpu_cores | int
+        fail_msg: "Insufficient logical CPUs."
+        success_msg: "CPU validation passed."
+
+    - name: Validate total memory
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['memtotal_mb'] | int >= minimum_total_memory_mb | int
+        fail_msg: "Insufficient total memory."
+        success_msg: "Memory validation passed."
+
+    - name: Retrieve root filesystem available space
+      ansible.builtin.command:
+        argv:
+          - df
+          - -B1
+          - --output=avail
+          - /
+      register: disk_result
+      changed_when: false
+
+    - name: Validate available disk space
+      ansible.builtin.assert:
+        that:
+          - disk_result.stdout_lines[-1] | trim | int >= (minimum_available_disk_gb | int * 1073741824)
+        fail_msg: "Insufficient available disk space."
+        success_msg: "Disk capacity validation passed."
+
+    - name: Check Docker service status
+      ansible.builtin.command:
+        argv:
+          - systemctl
+          - is-active
+          - "{{ docker_service_name }}"
+      register: docker_service_result
+      changed_when: false
+
+    - name: Validate Docker service
+      ansible.builtin.assert:
+        that:
+          - docker_service_result.stdout | trim == 'active'
+        fail_msg: "Docker service is not active."
+        success_msg: "Docker service validation passed."
+
+    - name: Retrieve active Docker context
+      ansible.builtin.command:
+        argv:
+          - docker
+          - context
+          - show
+      register: docker_context_result
+      changed_when: false
+
+    - name: Validate Docker context
+      ansible.builtin.assert:
+        that:
+          - docker_context_result.stdout | trim == docker_expected_context
+        fail_msg: "Unexpected Docker context."
+        success_msg: "Docker context validation passed."
+
+    - name: Verify Docker daemon connectivity
+      ansible.builtin.command:
+        argv:
+          - docker
+          - info
+      changed_when: false
+
+    - name: Inspect Terraform-managed Docker network
+      ansible.builtin.command:
+        argv:
+          - docker
+          - network
+          - inspect
+          - "{{ docker_network_name }}"
+      register: docker_network_result
+      changed_when: false
+
+    - name: Validate Docker network configuration
+      ansible.builtin.assert:
+        that:
+          - (docker_network_result.stdout | from_json)[0]['Name'] == docker_network_name
+          - (docker_network_result.stdout | from_json)[0]['Driver'] == docker_network_driver
+          - (docker_network_result.stdout | from_json)[0]['Labels']['managed-by'] == 'terraform'
+          - (docker_network_result.stdout | from_json)[0]['Labels']['project'] == project_name
+          - (docker_network_result.stdout | from_json)[0]['Labels']['environment'] == project_environment
+        fail_msg: "Docker network configuration validation failed."
+        success_msg: "Docker network validation passed."
+
+    - name: Inspect Terraform-managed Docker volume
+      ansible.builtin.command:
+        argv:
+          - docker
+          - volume
+          - inspect
+          - "{{ docker_volume_name }}"
+      register: docker_volume_result
+      changed_when: false
+
+    - name: Validate Docker volume configuration
+      ansible.builtin.assert:
+        that:
+          - (docker_volume_result.stdout | from_json)[0]['Name'] == docker_volume_name
+          - (docker_volume_result.stdout | from_json)[0]['Driver'] == docker_volume_driver
+          - (docker_volume_result.stdout | from_json)[0]['Labels']['managed-by'] == 'terraform'
+          - (docker_volume_result.stdout | from_json)[0]['Labels']['project'] == project_name
+          - (docker_volume_result.stdout | from_json)[0]['Labels']['environment'] == project_environment
+        fail_msg: "Docker volume configuration validation failed."
+        success_msg: "Docker volume validation passed."
+
+    - name: Display infrastructure validation summary
+      ansible.builtin.debug:
+        msg:
+          - "ConnectBridge infrastructure preflight: PASSED"
+          - "Operating system: {{ ansible_facts['distribution'] }}"
+          - "Logical CPUs: {{ ansible_facts['processor_vcpus'] }}"
+          - "Total memory: {{ ansible_facts['memtotal_mb'] }} MiB"
+          - "Available disk: {{ ((disk_result.stdout_lines[-1] | trim | int) / 1073741824) | round(2) }} GiB"
+          - "Docker service: {{ docker_service_result.stdout }}"
+          - "Docker context: {{ docker_context_result.stdout }}"
+          - "Docker network: {{ docker_network_name }}"
+          - "Docker volume: {{ docker_volume_name }}"

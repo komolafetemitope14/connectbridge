@@ -1,0 +1,27 @@
+---
+- name: Create ConnectBridge runtime directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "{{ project_directory_mode }}"
+  loop: "{{ project_runtime_directories }}"
+
+- name: Generate ConnectBridge runtime configuration
+  ansible.builtin.template:
+    src: runtime.yml.j2
+    dest: "{{ project_runtime_directory }}/config/runtime.yml"
+    mode: "{{ project_configuration_mode }}"
+
+- name: Inspect generated runtime configuration
+  ansible.builtin.stat:
+    path: "{{ project_runtime_directory }}/config/runtime.yml"
+  register: runtime_configuration_result
+
+- name: Validate generated configuration
+  ansible.builtin.assert:
+    that:
+      - runtime_configuration_result.stat.exists
+      - runtime_configuration_result.stat.isreg
+      - runtime_configuration_result.stat.mode == project_configuration_mode
+    fail_msg: "Runtime configuration validation failed."
+    success_msg: "Runtime configuration validation passed."

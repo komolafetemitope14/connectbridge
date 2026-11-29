@@ -1,0 +1,15 @@
+---
+project_root_directory: "{{ playbook_dir }}/../../.."
+
+project_runtime_directory: "{{ project_root_directory }}/data/runtime"
+
+project_runtime_directories:
+  - "{{ project_runtime_directory }}"
+  - "{{ project_runtime_directory }}/config"
+  - "{{ project_runtime_directory }}/logs"
+  - "{{ project_runtime_directory }}/reports"
+
+project_directory_mode: "0750"
+project_configuration_mode: "0640"
+
+project_log_level: INFO

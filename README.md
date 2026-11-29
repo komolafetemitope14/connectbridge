@@ -164,7 +164,7 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [x] Git exclusion configuration
 - [x] Requirements and architecture documentation
 - [x] Terraform infrastructure provisioning
-- [ ] Ansible configuration automation
+- [x] Ansible configuration automation
 - [ ] Local Kubernetes cluster deployment
 - [ ] Spring Boot application development
 - [ ] Apache Camel middleware implementation

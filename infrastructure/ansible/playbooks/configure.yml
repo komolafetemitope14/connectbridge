@@ -1,0 +1,19 @@
+---
+- name: Configure ConnectBridge local environment
+  hosts: connectbridge_local
+  gather_facts: true
+  become: false
+
+  roles:
+    - role: host_validation
+    - role: docker_validation
+    - role: project_configuration
+
+  post_tasks:
+    - name: Display configuration management summary
+      ansible.builtin.debug:
+        msg:
+          - "ConnectBridge configuration management: PASSED"
+          - "Project: {{ project_name }}"
+          - "Environment: {{ project_environment }}"
+          - "Runtime directory: {{ project_runtime_directory }}"

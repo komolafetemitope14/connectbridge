@@ -1,0 +1,21 @@
+---
+# Managed by Ansible.
+# Manual changes may be overwritten.
+
+project:
+  name: {{ project_name }}
+  environment: {{ project_environment }}
+
+infrastructure:
+  docker:
+    context: {{ docker_expected_context }}
+    network: {{ docker_network_name }}
+    volume: {{ docker_volume_name }}
+
+logging:
+  level: {{ project_log_level }}
+
+runtime:
+  configuration_directory: data/runtime/config
+  log_directory: data/runtime/logs
+  report_directory: data/runtime/reports

@@ -1,0 +1,24 @@
+---
+# ConnectBridge project configuration
+project_name: connectbridge
+project_environment: dev
+
+# Supported local operating system
+supported_distribution: Ubuntu
+
+# Minimum host resource requirements
+minimum_cpu_cores: 4
+minimum_total_memory_mb: 8192
+minimum_available_disk_gb: 30
+
+# Docker configuration
+docker_service_name: docker
+docker_expected_context: default
+
+# Terraform-managed infrastructure
+docker_network_name: "{{ project_name }}-{{ project_environment }}"
+docker_volume_name: "{{ project_name }}-{{ project_environment }}-data"
+
+# Expected Docker resource drivers
+docker_network_driver: bridge
+docker_volume_driver: local

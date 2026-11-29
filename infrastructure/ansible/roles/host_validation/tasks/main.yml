@@ -1,0 +1,38 @@
+---
+- name: Validate operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == supported_distribution
+    fail_msg: "Unsupported operating system."
+    success_msg: "Operating system validation passed."
+
+- name: Validate CPU resources
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['processor_vcpus'] | int >= minimum_cpu_cores | int
+    fail_msg: "Insufficient logical CPUs."
+    success_msg: "CPU validation passed."
+
+- name: Validate total memory
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['memtotal_mb'] | int >= minimum_total_memory_mb | int
+    fail_msg: "Insufficient total memory."
+    success_msg: "Memory validation passed."
+
+- name: Retrieve root filesystem available space
+  ansible.builtin.command:
+    argv:
+      - df
+      - -B1
+      - --output=avail
+      - /
+  register: disk_result
+  changed_when: false
+
+- name: Validate available disk space
+  ansible.builtin.assert:
+    that:
+      - disk_result.stdout_lines[-1] | trim | int >= (minimum_available_disk_gb | int * 1073741824)
+    fail_msg: "Insufficient available disk space."
+    success_msg: "Disk capacity validation passed."
