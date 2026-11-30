@@ -1,0 +1,60 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: connectbridge-app
+  labels:
+    app.kubernetes.io/part-of: connectbridge
+    app.kubernetes.io/managed-by: kubectl
+    environment: dev
+    component: application
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: connectbridge-gateway
+  labels:
+    app.kubernetes.io/part-of: connectbridge
+    app.kubernetes.io/managed-by: kubectl
+    environment: dev
+    component: gateway
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: connectbridge-identity
+  labels:
+    app.kubernetes.io/part-of: connectbridge
+    app.kubernetes.io/managed-by: kubectl
+    environment: dev
+    component: identity
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: connectbridge-messaging
+  labels:
+    app.kubernetes.io/part-of: connectbridge
+    app.kubernetes.io/managed-by: kubectl
+    environment: dev
+    component: messaging
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: connectbridge-data
+  labels:
+    app.kubernetes.io/part-of: connectbridge
+    app.kubernetes.io/managed-by: kubectl
+    environment: dev
+    component: data
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: connectbridge-observability
+  labels:
+    app.kubernetes.io/part-of: connectbridge
+    app.kubernetes.io/managed-by: kubectl
+    environment: dev
+    component: observability

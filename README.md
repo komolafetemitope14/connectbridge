@@ -165,7 +165,7 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [x] Requirements and architecture documentation
 - [x] Terraform infrastructure provisioning
 - [x] Ansible configuration automation
-- [ ] Local Kubernetes cluster deployment
+- [x] Local Kubernetes cluster deployment
 - [ ] Spring Boot application development
 - [ ] Apache Camel middleware implementation
 - [ ] RabbitMQ messaging integration
@@ -180,6 +180,109 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [ ] Reliability and failure recovery testing
 - [ ] User acceptance testing
 - [ ] Final documentation and release
+
+## Implemented Infrastructure
+
+ConnectBridge uses locally hosted infrastructure.
+No public cloud provider is required.
+
+### Terraform
+
+- Declarative Docker network provisioning.
+- Persistent Docker volume provisioning.
+- Infrastructure drift detection and recovery.
+
+Managed resources:
+
+- Network: connectbridge-dev
+- Volume: connectbridge-dev-data
+
+See the [Terraform documentation](infrastructure/terraform/README.md).
+
+### Ansible
+
+- Automated host and Docker validation.
+- Role-based configuration management.
+- Project runtime configuration.
+- Configuration drift recovery.
+- Idempotency and regression testing.
+
+See the [Ansible documentation](infrastructure/ansible/README.md).
+
+### Kubernetes
+
+| Component | Configuration |
+|---|---|
+| Cluster | connectbridge |
+| Kubernetes | 1.37.0 |
+| Kind | 0.33.0 |
+| Topology | Single-node development cluster |
+| Networking | Kindnet and kube-proxy |
+| DNS | CoreDNS |
+| Storage | Local Path Provisioner |
+| API exposure | Local loopback interface |
+
+### Kubernetes Namespaces
+
+| Namespace | Responsibility |
+|---|---|
+| connectbridge-app | Business applications and middleware |
+| connectbridge-data | PostgreSQL and persistent data |
+| connectbridge-gateway | Kong API Gateway |
+| connectbridge-identity | Keycloak |
+| connectbridge-messaging | RabbitMQ |
+| connectbridge-observability | Grafana, Loki and Alloy |
+
+### Kubernetes Acceptance Testing
+
+| Category | Passed | Total |
+|---|---:|---:|
+| Networking and DNS | 13 | 13 |
+| Persistent storage | 12 | 12 |
+| Workload deployment and recovery | 14 | 14 |
+| Total | 39 | 39 |
+
+All 39 functional acceptance criteria were satisfied
+across multiple test executions.
+
+Initial failures, troubleshooting and revised acceptance
+criteria are recorded in the testing documentation.
+
+### Observed Recovery Measurements
+
+| Experiment | Observed Interval |
+|---|---|
+| Automatic Pod recovery | 8 seconds |
+| Container recovery and validation | 43 seconds |
+
+These observations are not measured application
+downtime or production availability guarantees.
+
+### Infrastructure Security
+
+- Dedicated project kubeconfig.
+- Restricted kubeconfig permissions.
+- Digest-pinned Kubernetes node image.
+- Non-root validation containers.
+- Disabled container privilege escalation.
+- Dropped Linux capabilities.
+- Sensitive runtime files excluded from Git.
+
+### Infrastructure Documentation
+
+- [Kubernetes architecture and operations](infrastructure/kind/README.md)
+- [Kubernetes acceptance tests](infrastructure/kind/tests/README.md)
+
+### Current Limitations
+
+The infrastructure is intended for local development
+and engineering demonstrations.
+
+Multi-node high availability, replicated storage,
+production network isolation and disaster recovery
+have not yet been implemented or validated.
+
+Business application deployment remains pending.
 
 ## Security Principles
 

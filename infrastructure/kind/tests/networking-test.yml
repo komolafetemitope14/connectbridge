@@ -1,0 +1,125 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cb-network-server
+  namespace: connectbridge-data
+  labels:
+    app: cb-network-server
+    connectbridge-test: networking
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+    - name: http-server
+      image: docker.io/library/busybox@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+      imagePullPolicy: Never
+      command:
+        - sh
+        - -c
+        - |
+          mkdir -p /tmp/www
+          echo "ConnectBridge Kubernetes Network Test Passed" > /tmp/www/index.html
+          exec httpd -f -p 8080 -h /tmp/www
+      ports:
+        - containerPort: 8080
+      readinessProbe:
+        httpGet:
+          path: /
+          port: 8080
+        initialDelaySeconds: 1
+        periodSeconds: 2
+      resources:
+        requests:
+          cpu: 10m
+          memory: 8Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cb-network-service
+  namespace: connectbridge-data
+  labels:
+    connectbridge-test: networking
+spec:
+  type: ClusterIP
+  selector:
+    app: cb-network-server
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cb-network-client
+  namespace: connectbridge-app
+  labels:
+    connectbridge-test: networking
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+    - name: client
+      image: docker.io/library/busybox@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 8Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cb-network-local-client
+  namespace: connectbridge-data
+  labels:
+    connectbridge-test: networking
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+    - name: client
+      image: docker.io/library/busybox@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 8Mi
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
