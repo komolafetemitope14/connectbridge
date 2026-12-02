@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <xs:element name="pricedOrder">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="item" minOccurs="1" maxOccurs="100">
+                    <xs:complexType>
+                        <xs:attribute name="productId" type="xs:string" use="required"/>
+                        <xs:attribute name="quantity" type="xs:int" use="required"/>
+                        <xs:attribute name="unitPrice" type="xs:decimal" use="required"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+            <xs:attribute name="version" type="xs:string" use="required" fixed="1"/>
+            <xs:attribute name="customerId" type="xs:string" use="required"/>
+            <xs:attribute name="currency" type="xs:string" use="required"/>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

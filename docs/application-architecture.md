@@ -246,8 +246,13 @@ Phase 6.4 verification and local run commands are recorded in
 Phase 6 establishes the Spring Boot application
 foundation, business services, persistence and tests.
 
-Apache Camel, RabbitMQ, Keycloak, Kong and centralized
-observability shall be integrated in subsequent phases.
+Phase 7 integrates Apache Camel inside Middleware for synchronous
+dependency routing, enrichment and canonical JSON/XML translation.
+The durable order and outbox transaction remains in Spring JDBC.
+See the [Phase 7 verification record](phase-7-verification.md).
+
+RabbitMQ, Keycloak, Kong and centralized observability follow in
+subsequent phases.
 
 Development-only interfaces shall not be represented
 as production-ready authenticated APIs.

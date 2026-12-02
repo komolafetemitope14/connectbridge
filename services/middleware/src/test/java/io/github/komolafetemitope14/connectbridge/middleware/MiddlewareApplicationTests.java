@@ -19,6 +19,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import org.apache.camel.CamelContext;
+import org.apache.camel.ProducerTemplate;
+import org.apache.camel.ServiceStatus;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -67,13 +70,163 @@ class MiddlewareApplicationTests {
     private static final java.util.concurrent.ExecutorService STUB_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
     private static final HttpServer STUB = startStub();
 
-    enum Behavior { NORMAL, SLOW_INVENTORY, UNAVAILABLE, MALFORMED, MAX_PRICE }
+    enum Behavior { NORMAL, SLOW_INVENTORY, UNAVAILABLE, MALFORMED, MAX_PRICE, RECOVER_INVENTORY, RETRY_AFTER, RETRY_AFTER_RECOVER, FORBIDDEN }
 
     @Autowired JdbcClient jdbc;
     @Autowired BillingResultHandler results;
     @MockitoSpyBean OrderRepository repository;
     @LocalServerPort int port;
     private final HttpClient client = HttpClient.newHttpClient();
+
+    @Autowired CamelContext camel;
+    @Autowired ProducerTemplate producer;
+    @Autowired OrderIntegration integration;
+
+    @Test
+    void startsRoutesAndCanStopAndRestartTheTranslator() throws Exception {
+        assertThat(camel.getVersion()).isEqualTo("4.22.3");
+        assertThat(camel.getRoutes()).extracting(org.apache.camel.Route::getId).containsExactlyInAnyOrder(
+                "order-enrichment", "crm-eligibility", "inventory-availability",
+                "priced-order-json-to-xml", "priced-order-xml-to-json");
+        var controller = camel.getRouteController();
+        for (var route : camel.getRoutes()) {
+            assertThat(controller.getRouteStatus(route.getId())).isEqualTo(ServiceStatus.Started);
+        }
+        controller.stopRoute("priced-order-xml-to-json");
+        try {
+            assertThat(controller.getRouteStatus("priced-order-xml-to-json")).isEqualTo(ServiceStatus.Stopped);
+        } finally {
+            controller.startRoute("priced-order-xml-to-json");
+        }
+        assertThat(controller.getRouteStatus("priced-order-xml-to-json")).isEqualTo(ServiceStatus.Started);
+    }
+
+    @Test
+    void camelTranslatesAndPreservesDecimalAmounts() {
+        String input = """
+                {"customerId":"CUST-001","currency":"USD",
+                 "items":[{"productId":"PROD-002","quantity":2,"unitPrice":12.35}]}
+                """;
+        var xml = camelExchange(OrderRoutes.JSON_TO_XML, input);
+        assertThat(xml.getException()).isNull();
+        String contents = new String((byte[]) xml.getMessage().getBody(), StandardCharsets.UTF_8);
+        assertThat(contents).contains("version=\"1\"", "unitPrice=\"12.35\"");
+        var json = camelExchange(OrderRoutes.XML_TO_JSON, contents);
+        assertThat(json.getException()).isNull();
+        assertThat(JSON.readTree((byte[]) json.getMessage().getBody())).isEqualTo(JSON.readTree(input));
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+        "xml|<pricedOrder",
+        "xml|<!DOCTYPE pricedOrder SYSTEM 'urn:connectbridge:test:forbidden-dtd'><pricedOrder/>",
+        "xml|<pricedOrder version='1' customerId='CUST-001' currency='USD'><item productId='PROD-001' quantity='0' unitPrice='12.35'/></pricedOrder>",
+        "xml|<pricedOrder version='1' customerId='CUST-001' currency='USD'><item productId='PROD-001' quantity='1' unitPrice='12.351'/></pricedOrder>",
+        "json|{bad",
+        "json|{}"
+    }, delimiter = '|')
+    void rejectsMalformedUnsafeAndInvalidCanonicalMessages(String format, String payload) {
+        var exchange = camelExchange(format.equals("xml") ? OrderRoutes.XML_TO_JSON : OrderRoutes.JSON_TO_XML, payload);
+        assertThat(exchange.getException())
+                .isInstanceOf(io.github.komolafetemitope14.connectbridge.http.ApiFailure.class);
+        assertThat(exchange.getException()).hasMessage("VALIDATION_ERROR");
+    }
+
+    @Test
+    void recoversByRetryingInventoryOnlyWithTheSameCorrelation() throws Exception {
+        String correlation = key();
+        BEHAVIOR.set(Behavior.RECOVER_INVENTORY);
+        try {
+            assertThat(submit(SINGLE, key(), correlation).statusCode()).isEqualTo(202);
+            assertThat(calls("crm", correlation)).isEqualTo(1);
+            assertThat(calls("inventory", correlation)).isEqualTo(2);
+        } finally {
+            BEHAVIOR.set(Behavior.NORMAL);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"UNAVAILABLE,4,503,DEPENDENCY_UNAVAILABLE",
+            "RETRY_AFTER,1,503,DEPENDENCY_UNAVAILABLE", "FORBIDDEN,1,503,DEPENDENCY_CONFIGURATION_ERROR"})
+    void retriesOnlyTransientCallsWithEnoughTime(Behavior behavior, int attempts, int status, String code)
+            throws Exception {
+        String correlation = key();
+        BEHAVIOR.set(behavior);
+        try {
+            assertProblem(submit(SINGLE, key(), correlation), status, code, correlation);
+            assertThat(calls("crm", correlation)).isEqualTo(attempts);
+            assertThat(calls("inventory", correlation)).isZero();
+            assertThat(orderCount(correlation)).isZero();
+        } finally {
+            BEHAVIOR.set(Behavior.NORMAL);
+        }
+    }
+
+    @Test
+    void stopsTimeoutRetriesBeforeTheSharedDeadlineCannotFitAnotherAttempt() throws Exception {
+        String correlation = key();
+        BEHAVIOR.set(Behavior.SLOW_INVENTORY);
+        try {
+            assertProblem(submit(SINGLE, key(), correlation), 504, "DEPENDENCY_TIMEOUT", correlation);
+            assertThat(calls("crm", correlation)).isEqualTo(1);
+            assertThat(calls("inventory", correlation)).isBetween(2L, 3L);
+            assertThat(orderCount(correlation)).isZero();
+        } finally {
+            BEHAVIOR.set(Behavior.NORMAL);
+        }
+    }
+
+    @Test
+    void waitsForRetryAfterWhenItFitsTheDeadline() throws Exception {
+        String correlation = key();
+        BEHAVIOR.set(Behavior.RETRY_AFTER_RECOVER);
+        long started = System.nanoTime();
+        try {
+            assertThat(submit(SINGLE, key(), correlation).statusCode()).isEqualTo(202);
+            assertThat(Duration.ofNanos(System.nanoTime() - started)).isGreaterThanOrEqualTo(Duration.ofSeconds(1));
+            assertThat(calls("crm", correlation)).isEqualTo(2);
+            assertThat(calls("inventory", correlation)).isEqualTo(1);
+        } finally {
+            BEHAVIOR.set(Behavior.NORMAL);
+        }
+    }
+
+    @Test
+    void concurrentRouteCallsKeepCorrelationAndRestoreTheCallingThreads() throws Exception {
+        var request = new OrderRequest("CUST-001", List.of(new OrderRequest.Item("PROD-001", 2)));
+        var inactive = new OrderRequest("CUST-002", request.items());
+        String firstId = key();
+        String secondId = key();
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> {
+                org.slf4j.MDC.put("correlationId", "outer-request");
+                try {
+                    assertThat(integration.price(request, firstId).items().getFirst().quantity()).isEqualTo(2);
+                    assertThat(org.slf4j.MDC.get("correlationId")).isEqualTo("outer-request");
+                } finally {
+                    org.slf4j.MDC.remove("correlationId");
+                }
+            });
+            var second = pool.submit(() -> {
+                assertThatThrownBy(() -> integration.price(inactive, secondId)).hasMessage("CUSTOMER_INACTIVE");
+                assertThat(org.slf4j.MDC.get("correlationId")).isNull();
+            });
+            first.get(8, TimeUnit.SECONDS);
+            second.get(8, TimeUnit.SECONDS);
+        }
+        assertThat(calls("crm", firstId)).isEqualTo(1);
+        assertThat(calls("inventory", firstId)).isEqualTo(1);
+        assertThat(calls("crm", secondId)).isEqualTo(1);
+        assertThat(calls("inventory", secondId)).isZero();
+    }
+
+    private org.apache.camel.Exchange camelExchange(String endpoint, String payload) {
+        return producer.send(endpoint, exchange -> exchange.getMessage().setBody(payload.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static long calls(String endpoint, String correlation) {
+        return DEPENDENCY_CALLS.stream().filter((endpoint + ":" + correlation)::equals).count();
+    }
 
     @DynamicPropertySource
     static void configureStubs(DynamicPropertyRegistry properties) {
@@ -328,6 +481,15 @@ class MiddlewareApplicationTests {
         String id = exchange.getRequestURI().getPath().substring("/api/v1/customers/".length());
         if ("missing".equals(id)) {
             respond(exchange, 404, "{}");
+        } else if (BEHAVIOR.get() == Behavior.RETRY_AFTER_RECOVER
+                && calls("crm", exchange.getRequestHeaders().getFirst(CORRELATION)) == 1) {
+            exchange.getResponseHeaders().set("Retry-After", "1");
+            respond(exchange, 429, "{}");
+        } else if (BEHAVIOR.get() == Behavior.RETRY_AFTER) {
+            exchange.getResponseHeaders().set("Retry-After", "60");
+            respond(exchange, 429, "{}");
+        } else if (BEHAVIOR.get() == Behavior.FORBIDDEN) {
+            respond(exchange, 403, "{}");
         } else if (BEHAVIOR.get() == Behavior.UNAVAILABLE) {
             respond(exchange, 503, "{\"detail\":\"sensitive-test-marker\"}");
         } else {
@@ -339,6 +501,11 @@ class MiddlewareApplicationTests {
     private static void inventory(HttpExchange exchange) throws IOException {
         DEPENDENCY_CALLS.add("inventory:" + exchange.getRequestHeaders().getFirst(CORRELATION));
         Behavior mode = BEHAVIOR.get();
+        if (mode == Behavior.RECOVER_INVENTORY
+                && calls("inventory", exchange.getRequestHeaders().getFirst(CORRELATION)) == 1) {
+            respond(exchange, 503, "{}");
+            return;
+        }
         if (mode == Behavior.SLOW_INVENTORY) {
             try {
                 Thread.sleep(1600);

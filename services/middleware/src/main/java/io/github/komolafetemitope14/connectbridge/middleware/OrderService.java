@@ -3,7 +3,6 @@ package io.github.komolafetemitope14.connectbridge.middleware;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -21,24 +20,19 @@ class OrderService {
     private static final BigDecimal MAX_TOTAL = new BigDecimal("99999999999999999.99");
 
     private final OrderRepository orders;
-    private final BusinessClients dependencies;
+    private final OrderIntegration integration;
     private final TransactionTemplate transaction;
     private final JsonMapper json;
 
-    OrderService(OrderRepository orders, BusinessClients dependencies, TransactionTemplate transaction, JsonMapper json) {
+    OrderService(OrderRepository orders, OrderIntegration integration, TransactionTemplate transaction, JsonMapper json) {
         this.orders = orders;
-        this.dependencies = dependencies;
+        this.integration = integration;
         this.transaction = transaction;
         this.json = json;
     }
 
     Order.Accepted accept(String key, OrderRequest request, String correlationId) {
-        var ids = new HashSet<String>();
-        for (var item : request.items()) {
-            if (!ids.add(item.productId())) {
-                throw new ApiFailure(ApiFailure.Reason.VALIDATION_ERROR);
-            }
-        }
+        OrderRequest.validateUniqueProducts(request);
 
         String fingerprint = OrderFingerprint.of(request);
         var existing = orders.replay(CLIENT_SCOPE, key);
@@ -46,7 +40,7 @@ class OrderService {
             return replay(existing.get(), fingerprint);
         }
 
-        List<Order.Item> pricedItems = dependencies.validateAndPrice(request, correlationId);
+        List<Order.Item> pricedItems = integration.price(request, correlationId).items();
         var total = pricedItems.stream().map(item -> item.unitPrice().multiply(BigDecimal.valueOf(item.quantity())))
                 .reduce(new BigDecimal("0.00"), BigDecimal::add);
         if (total.compareTo(MAX_TOTAL) > 0) {

@@ -46,6 +46,19 @@ def startup_port(process, path):
     raise TimeoutError(f"Application did not start. See {path}")
 
 
+def await_health(process, host, port, path):
+    deadline = time.monotonic() + 15
+    last = None
+    while time.monotonic() < deadline and process.poll() is None:
+        last = request(host, port, HEALTH_PATHS[0])
+        if last[0] == 200:
+            return
+        if last[0] != 503:
+            break
+        time.sleep(0.1)
+    raise AssertionError(f"Application did not become healthy. See {path}. Last response: {last}")
+
+
 def check_http(host, port, verify_errors):
     for path in HEALTH_PATHS:
         status, headers, raw = request(host, port, path)
@@ -136,6 +149,7 @@ def verify(service, default_port, override):
             port = startup_port(process, path)
             if not override:
                 assert port == default_port
+            await_health(process, host, port, path)
             check_http(host, port, override)
             if override:
                 try:

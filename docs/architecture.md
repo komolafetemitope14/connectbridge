@@ -199,6 +199,10 @@ The middleware shall support:
 - Controlled error handling.
 
 Business services shall not need to understand every external message format.
+Middleware implements the order enrichment path as five synchronous
+Camel routes. The routes keep the JSON public contract and hand
+off priced orders using a versioned internal XML representation.
+See [Phase 7 route and transformation verification](phase-7-verification.md).
 
 ## 10. API Design
 

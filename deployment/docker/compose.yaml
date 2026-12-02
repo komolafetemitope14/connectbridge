@@ -112,7 +112,7 @@ services:
       CB_MIGRATION_PASSWORD: ${CB_BILLING_MIGRATION_PASSWORD:?run generate-env.py}
   middleware:
     <<: *application
-    image: connectbridge-phase6/middleware:0.1.0
+    image: ${CB_MIDDLEWARE_IMAGE:-connectbridge-phase6/middleware:0.1.0}
     build:
       context: ../../services/middleware
       dockerfile: Dockerfile

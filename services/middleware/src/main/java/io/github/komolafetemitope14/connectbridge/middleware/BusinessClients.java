@@ -8,6 +8,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import javax.net.ssl.SSLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -55,30 +60,34 @@ class BusinessClients {
         this.json = json;
     }
 
-    List<Order.Item> validateAndPrice(OrderRequest order, String correlationId) {
-        long deadline = System.nanoTime() + overallTimeout.toNanos();
-        var customerRequest = request(crm.resolve("/api/v1/customers/" + order.customerId()), correlationId,
-                deadline).GET().build();
-        CustomerView customer = send(customerRequest, deadline, CustomerView.class, true);
-        if (!order.customerId().equals(customer.customerId())) {
+    CustomerView customer(OrderRequest order, String correlationId, long deadline) {
+        var request = request(crm.resolve("/api/v1/customers/" + order.customerId()), correlationId, deadline)
+                .GET().build();
+        var customer = send(request, deadline, CustomerView.class, true);
+        if (!order.customerId().equals(customer.customerId())
+                || (!"ACTIVE".equals(customer.status()) && !"INACTIVE".equals(customer.status()))) {
             throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
         }
-        if ("INACTIVE".equals(customer.status())) {
-            throw new ApiFailure(CUSTOMER_INACTIVE);
-        }
-        if (!"ACTIVE".equals(customer.status())) {
-            throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
-        }
+        return customer;
+    }
 
-        var inventoryRequest = request(inventory.resolve("/api/v1/inventory/check"), correlationId, deadline)
+    InventoryView inventory(OrderRequest order, String correlationId, long deadline) {
+        var request = request(inventory.resolve("/api/v1/inventory/check"), correlationId, deadline)
                 .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(Map.of("items", order.items()))))
                 .build();
-        InventoryView result = send(inventoryRequest, deadline, InventoryView.class, false);
-        return prices(order, result);
+        return send(request, deadline, InventoryView.class, false);
     }
 
-    private List<Order.Item> prices(OrderRequest order, InventoryView result) {
+    long deadline() {
+        return System.nanoTime() + overallTimeout.toNanos();
+    }
+
+    Duration responseTimeout() {
+        return responseTimeout;
+    }
+
+    List<Order.Item> prices(OrderRequest order, InventoryView result) {
         if (result.available() == null || result.items() == null || result.items().size() != order.items().size()) {
             throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
         }
@@ -113,9 +122,6 @@ class BusinessClients {
         if (result.available() != allAvailable) {
             throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
         }
-        if (!allAvailable) {
-            throw new ApiFailure(INSUFFICIENT_INVENTORY);
-        }
         return List.copyOf(prices);
     }
 
@@ -132,18 +138,19 @@ class BusinessClients {
         try {
             response = pending.get(remaining(deadline), TimeUnit.NANOSECONDS);
         } catch (TimeoutException ex) {
-            throw new ApiFailure(DEPENDENCY_TIMEOUT);
+            throw new RetryableDependencyFailure(DEPENDENCY_TIMEOUT);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new ApiFailure(DEPENDENCY_UNAVAILABLE);
         } catch (ExecutionException ex) {
             if (ex.getCause() instanceof HttpTimeoutException) {
-                throw new ApiFailure(DEPENDENCY_TIMEOUT);
+                throw new RetryableDependencyFailure(DEPENDENCY_TIMEOUT);
             }
-            if (ex.getCause() instanceof OversizeResponse) {
+            if (ex.getCause() instanceof OversizeResponse || ex.getCause() instanceof SSLException
+                    || ex.getCause() instanceof java.net.ProtocolException) {
                 throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
             }
-            throw new ApiFailure(DEPENDENCY_UNAVAILABLE);
+            throw new RetryableDependencyFailure(DEPENDENCY_UNAVAILABLE);
         } finally {
             if (!pending.isDone()) {
                 pending.cancel(true);
@@ -155,9 +162,12 @@ class BusinessClients {
             throw new ApiFailure(RESOURCE_NOT_FOUND);
         }
         if (status == 408 || status == 504) {
-            throw new ApiFailure(DEPENDENCY_TIMEOUT);
+            throw new RetryableDependencyFailure(DEPENDENCY_TIMEOUT, retryAfter(response));
         }
-        if (status == 429 || status >= 500) {
+        if (status == 429 || status == 500 || status == 502 || status == 503) {
+            throw new RetryableDependencyFailure(DEPENDENCY_UNAVAILABLE, retryAfter(response));
+        }
+        if (status >= 500) {
             throw new ApiFailure(DEPENDENCY_UNAVAILABLE);
         }
         if (status != 200) {
@@ -176,6 +186,29 @@ class BusinessClients {
             return body;
         } catch (IllegalArgumentException | JacksonException ex) {
             throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
+        }
+    }
+
+    private static Duration retryAfter(HttpResponse<?> response) {
+        var values = response.headers().allValues("Retry-After");
+        if (values.size() != 1) {
+            return Duration.ZERO;
+        }
+        String value = values.getFirst().strip();
+        if (value.matches("[0-9]+")) {
+            try {
+                return Duration.ofSeconds(Long.parseLong(value));
+            } catch (NumberFormatException ex) {
+                return Duration.ofSeconds(Long.MAX_VALUE);
+            }
+        }
+
+        try {
+            Duration delay = Duration.between(Instant.now(),
+                    ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant());
+            return delay.isNegative() ? Duration.ZERO : delay;
+        } catch (DateTimeParseException ex) {
+            return Duration.ZERO;
         }
     }
 
@@ -219,10 +252,10 @@ class BusinessClients {
         client.shutdownNow();
     }
 
-    private record CustomerView(String customerId, String name, String status) {
+    record CustomerView(String customerId, String name, String status) {
     }
 
-    private record InventoryView(Boolean available, List<Availability> items) {
+    record InventoryView(Boolean available, List<Availability> items) {
     }
 
     private record Availability(String productId, Integer requestedQuantity, Integer availableQuantity,

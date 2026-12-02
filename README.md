@@ -167,7 +167,7 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [x] Ansible configuration automation
 - [x] Local Kubernetes cluster deployment
 - [x] Spring Boot application development
-- [ ] Apache Camel middleware implementation
+- [x] Apache Camel middleware implementation
 - [ ] RabbitMQ messaging integration
 - [ ] Keycloak authentication and authorization
 - [ ] Kong API Gateway integration
@@ -285,6 +285,9 @@ have not yet been implemented or validated.
 The four Spring Boot services can run locally with dedicated PostgreSQL
 through Docker Compose. Kubernetes application deployment remains pending.
 See the [Phase 6 verification and local setup](docs/phase-6-verification.md).
+Middleware uses Apache Camel for CRM and Inventory orchestration,
+canonical JSON/XML translation, and bounded dependency retries.
+See the [Phase 7 verification record](docs/phase-7-verification.md).
 
 ## Security Principles
 

@@ -152,6 +152,19 @@ def container_scenario():
     finally:
         compose("up", "-d", "--wait", "crm")
 
+    recovery_key = uuid.uuid4().hex
+    recovery_started = time.monotonic()
+    while True:
+        recovery = submit(order(), recovery_key)
+        if recovery[0] == 202:
+            assert recovery[2]["status"] == "PENDING_BILLING"
+            break
+        problem(recovery, 503, "DEPENDENCY_UNAVAILABLE")
+        if time.monotonic() - recovery_started >= 30:
+            raise AssertionError("New orders did not recover within 30 seconds of CRM becoming healthy")
+        time.sleep(0.5)
+    print(f"New order acceptance recovered {time.monotonic() - recovery_started:.2f}s after CRM restart", flush=True)
+
     compose("stop", "db")
     try:
         assert eventually_health("middleware", READINESS, 503)["status"] == "DOWN"

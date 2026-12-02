@@ -50,6 +50,7 @@ logging:
     root: ${LOG_LEVEL:INFO}
     # MVC debug messages can include query strings and exception messages.
     org.springframework.web: INFO
+    org.apache.camel: INFO
     com.zaxxer.hikari: INFO
     org.springframework.jdbc: INFO
     org.springframework.transaction: INFO
@@ -73,3 +74,11 @@ connectbridge:
     connect-timeout: ${CB_CONNECT_TIMEOUT:500ms}
     response-timeout: ${CB_RESPONSE_TIMEOUT:2s}
     overall-timeout: ${CB_OVERALL_TIMEOUT:3s}
+    max-retries: ${CB_MAX_RETRIES:3}
+    initial-retry-delay: ${CB_INITIAL_RETRY_DELAY:50ms}
+    max-retry-delay: ${CB_MAX_RETRY_DELAY:250ms}
+
+camel:
+  main:
+    shutdown-timeout: 20
+    log-mask: true
