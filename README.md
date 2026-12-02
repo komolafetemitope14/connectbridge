@@ -166,7 +166,7 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [x] Terraform infrastructure provisioning
 - [x] Ansible configuration automation
 - [x] Local Kubernetes cluster deployment
-- [ ] Spring Boot application development
+- [x] Spring Boot application development
 - [ ] Apache Camel middleware implementation
 - [ ] RabbitMQ messaging integration
 - [ ] Keycloak authentication and authorization
@@ -282,7 +282,9 @@ Multi-node high availability, replicated storage,
 production network isolation and disaster recovery
 have not yet been implemented or validated.
 
-Business application deployment remains pending.
+The four Spring Boot services can run locally with dedicated PostgreSQL
+through Docker Compose. Kubernetes application deployment remains pending.
+See the [Phase 6 verification and local setup](docs/phase-6-verification.md).
 
 ## Security Principles
 

@@ -1,0 +1,67 @@
+spring:
+  datasource:
+    url: ${CB_DB_URL:jdbc:postgresql://127.0.0.1:55432/cb_crm?connectTimeout=2&socketTimeout=5}
+    username: ${CB_DB_USER:cb_crm_app}
+    password: ${CB_DB_PASSWORD:${CB_CRM_APP_PASSWORD}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 2500
+      validation-timeout: 1000
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${CB_MIGRATION_USER:cb_crm_migration}
+    password: ${CB_MIGRATION_PASSWORD:${CB_CRM_MIGRATION_PASSWORD}}
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+    parser:
+      strict-duplicate-detection: true
+  application:
+    name: connectbridge-crm
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    # MVC debug messages can include query strings and exception messages.
+    org.springframework.web: INFO
+    com.zaxxer.hikari: INFO
+    org.springframework.jdbc: INFO
+    org.springframework.transaction: INFO
+    org.postgresql: INFO
+    org.flywaydb: INFO
+  structured:
+    format:
+      console: logstash
+    json:
+      customizer: io.github.komolafetemitope14.connectbridge.http.UtcLogTimestamp
+      exclude: stack_trace
+      rename:
+        "[@timestamp]": timestamp
+      add:
+        service: ${spring.application.name}

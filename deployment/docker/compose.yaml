@@ -1,0 +1,138 @@
+name: connectbridge-phase6
+
+x-application: &application
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:size=32m,mode=1777
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  mem_limit: 512m
+  pids_limit: 128
+  stop_grace_period: 25s
+  healthcheck:
+    test:
+      - CMD
+      - bash
+      - -ec
+      - |
+        exec 3<>/dev/tcp/127.0.0.1/8080
+        printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+        read -r protocol status remainder <&3
+        test "$$status" = 200
+    interval: 5s
+    timeout: 3s
+    retries: 12
+
+services:
+  db:
+    image: connectbridge-phase6/postgres:18
+    build:
+      context: ../../database/postgresql
+      dockerfile: Dockerfile
+    environment:
+      POSTGRES_USER: connectbridge_admin
+      POSTGRES_INITDB_ARGS: --locale=C.UTF-8 --encoding=UTF8
+      POSTGRES_PASSWORD: ${CB_POSTGRES_PASSWORD:?run generate-env.py}
+      CB_CRM_APP_PASSWORD: ${CB_CRM_APP_PASSWORD:?run generate-env.py}
+      CB_CRM_MIGRATION_PASSWORD: ${CB_CRM_MIGRATION_PASSWORD:?run generate-env.py}
+      CB_INVENTORY_APP_PASSWORD: ${CB_INVENTORY_APP_PASSWORD:?run generate-env.py}
+      CB_INVENTORY_MIGRATION_PASSWORD: ${CB_INVENTORY_MIGRATION_PASSWORD:?run generate-env.py}
+      CB_BILLING_APP_PASSWORD: ${CB_BILLING_APP_PASSWORD:?run generate-env.py}
+      CB_BILLING_MIGRATION_PASSWORD: ${CB_BILLING_MIGRATION_PASSWORD:?run generate-env.py}
+      CB_MIDDLEWARE_APP_PASSWORD: ${CB_MIDDLEWARE_APP_PASSWORD:?run generate-env.py}
+      CB_MIDDLEWARE_MIGRATION_PASSWORD: ${CB_MIDDLEWARE_MIGRATION_PASSWORD:?run generate-env.py}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - phase6-db-alpine:/var/lib/postgresql
+      - ../../database/postgresql/10-connectbridge.sh:/docker-entrypoint-initdb.d/10-connectbridge.sh:ro
+    mem_limit: 512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, connectbridge_admin, -d, postgres]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+  crm:
+    <<: *application
+    image: connectbridge-phase6/crm:0.1.0
+    build:
+      context: ../../services/crm
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      CB_DB_URL: jdbc:postgresql://db:5432/cb_crm?connectTimeout=2&socketTimeout=5
+      CB_DB_PASSWORD: ${CB_CRM_APP_PASSWORD:?run generate-env.py}
+      CB_MIGRATION_PASSWORD: ${CB_CRM_MIGRATION_PASSWORD:?run generate-env.py}
+  inventory:
+    <<: *application
+    image: connectbridge-phase6/inventory:0.1.0
+    build:
+      context: ../../services/inventory
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      CB_DB_URL: jdbc:postgresql://db:5432/cb_inventory?connectTimeout=2&socketTimeout=5
+      CB_DB_PASSWORD: ${CB_INVENTORY_APP_PASSWORD:?run generate-env.py}
+      CB_MIGRATION_PASSWORD: ${CB_INVENTORY_MIGRATION_PASSWORD:?run generate-env.py}
+  billing:
+    <<: *application
+    image: connectbridge-phase6/billing:0.1.0
+    build:
+      context: ../../services/billing
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8083:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      CB_DB_URL: jdbc:postgresql://db:5432/cb_billing?connectTimeout=2&socketTimeout=5
+      CB_DB_PASSWORD: ${CB_BILLING_APP_PASSWORD:?run generate-env.py}
+      CB_MIGRATION_PASSWORD: ${CB_BILLING_MIGRATION_PASSWORD:?run generate-env.py}
+  middleware:
+    <<: *application
+    image: connectbridge-phase6/middleware:0.1.0
+    build:
+      context: ../../services/middleware
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8084:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      crm:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      CB_DB_URL: jdbc:postgresql://db:5432/cb_middleware?connectTimeout=2&socketTimeout=5
+      CB_DB_PASSWORD: ${CB_MIDDLEWARE_APP_PASSWORD:?run generate-env.py}
+      CB_MIGRATION_PASSWORD: ${CB_MIDDLEWARE_MIGRATION_PASSWORD:?run generate-env.py}
+      CB_CRM_URL: http://crm:8080
+      CB_INVENTORY_URL: http://inventory:8080
+
+volumes:
+  phase6-db-alpine:

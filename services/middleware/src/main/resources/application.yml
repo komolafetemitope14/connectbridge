@@ -1,0 +1,75 @@
+spring:
+  datasource:
+    url: ${CB_DB_URL:jdbc:postgresql://127.0.0.1:55432/cb_middleware?connectTimeout=2&socketTimeout=5}
+    username: ${CB_DB_USER:cb_middleware_app}
+    password: ${CB_DB_PASSWORD:${CB_MIDDLEWARE_APP_PASSWORD}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 2500
+      validation-timeout: 1000
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${CB_MIGRATION_USER:cb_middleware_migration}
+    password: ${CB_MIGRATION_PASSWORD:${CB_MIDDLEWARE_MIGRATION_PASSWORD}}
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+    parser:
+      strict-duplicate-detection: true
+  application:
+    name: connectbridge-middleware
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8084}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      group:
+        readiness:
+          include: readinessState,db
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    # MVC debug messages can include query strings and exception messages.
+    org.springframework.web: INFO
+    com.zaxxer.hikari: INFO
+    org.springframework.jdbc: INFO
+    org.springframework.transaction: INFO
+    org.postgresql: INFO
+    org.flywaydb: INFO
+  structured:
+    format:
+      console: logstash
+    json:
+      customizer: io.github.komolafetemitope14.connectbridge.http.UtcLogTimestamp
+      exclude: stack_trace
+      rename:
+        "[@timestamp]": timestamp
+      add:
+        service: ${spring.application.name}
+
+connectbridge:
+  dependencies:
+    crm-url: ${CB_CRM_URL:http://127.0.0.1:8081}
+    inventory-url: ${CB_INVENTORY_URL:http://127.0.0.1:8082}
+    connect-timeout: ${CB_CONNECT_TIMEOUT:500ms}
+    response-timeout: ${CB_RESPONSE_TIMEOUT:2s}
+    overall-timeout: ${CB_OVERALL_TIMEOUT:3s}
