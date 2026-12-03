@@ -762,3 +762,13 @@ deadlines to CRM and Inventory calls. The validated request correlation
 identifier is forwarded to both. The acceptance path performs no
 application-level retries. Durable outbox publication, acknowledgements
 and retry ownership are part of subsequent integration.
+
+## Phase 8 Operational Behavior
+
+Publishers require a positive broker confirmation and a routable
+mandatory publication before recording success. Consumers acknowledge
+after database commit or durable deduplication. Retry and dead-letter
+transfers also require confirmation before the source is acknowledged.
+An uncertain outcome can cause duplicate delivery, which is handled
+by idempotent business processing. See the
+[Phase 8 verification record](phase-8-verification.md).

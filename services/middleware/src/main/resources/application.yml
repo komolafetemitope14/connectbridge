@@ -1,4 +1,17 @@
 spring:
+  rabbitmq:
+    host: ${CB_RABBIT_HOST:127.0.0.1}
+    port: ${CB_RABBIT_PORT:5678}
+    virtual-host: /connectbridge
+    username: middleware
+    password: ${CB_RABBIT_PASSWORD:${CB_RABBIT_MIDDLEWARE_PASSWORD:}}
+    connection-timeout: 2s
+    requested-heartbeat: 15s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    dynamic: false
+    template:
+      mandatory: true
   datasource:
     url: ${CB_DB_URL:jdbc:postgresql://127.0.0.1:55432/cb_middleware?connectTimeout=2&socketTimeout=5}
     username: ${CB_DB_USER:cb_middleware_app}
@@ -32,6 +45,9 @@ server:
   shutdown: graceful
 
 management:
+  health:
+    rabbit:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -82,3 +98,11 @@ camel:
   main:
     shutdown-timeout: 20
     log-mask: true
+
+connectbridge-messaging:
+  enabled: ${CB_MESSAGING_ENABLED:false}
+  outgoing: requests
+  confirm-ms: ${CB_CONFIRM_MS:3000}
+  publish-burst: ${CB_PUBLISH_BURST:4}
+  cooldown-seconds: ${CB_PUBLISH_COOLDOWN_SECONDS:30}
+  consumer-retries: ${CB_CONSUMER_RETRIES:3}

@@ -682,5 +682,12 @@ HTTP acceptance body in JSONB.
 The outbox stores payload JSON alongside the event envelope metadata in
 dedicated columns. A BillingCompleted payload contains order and invoice
 IDs. The middleware also accepts a validated BillingFailed result with
-the controlled `BILLING_REJECTED` code. Transport and publication will
-be connected in the messaging phase.
+the controlled `BILLING_REJECTED` code.
+
+Phase 8 adds `lease_token`, `lease_until` and `last_error_code` to both
+outboxes with forward-only Flyway migrations. Publishers reserve one
+eligible row, release the transaction, then send the stored event.
+Only the lease owner may update the outcome. Billing serializes
+decisions per order and uses a partial unique index for rejection
+outbox rows. The local opt-in customer rejection policy records
+`BillingFailed` and its processed marker in one transaction.

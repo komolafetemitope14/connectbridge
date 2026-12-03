@@ -251,8 +251,13 @@ dependency routing, enrichment and canonical JSON/XML translation.
 The durable order and outbox transaction remains in Spring JDBC.
 See the [Phase 7 verification record](phase-7-verification.md).
 
-RabbitMQ, Keycloak, Kong and centralized observability follow in
-subsequent phases.
+Phase 8 connects the Billing and Middleware outboxes and consumers
+to RabbitMQ through Spring AMQP. The transport reuses the existing
+business transaction handlers and keeps Camel on synchronous order
+enrichment. See the [Phase 8 verification record](phase-8-verification.md).
+
+Keycloak, Kong and centralized observability follow in subsequent
+phases.
 
 Development-only interfaces shall not be represented
 as production-ready authenticated APIs.

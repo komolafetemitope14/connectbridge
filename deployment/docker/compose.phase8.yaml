@@ -1,0 +1,42 @@
+services:
+  rabbit:
+    image: connectbridge-phase8/rabbitmq:4.4.1
+    build:
+      context: ../../messaging/rabbitmq
+      dockerfile: Dockerfile
+    hostname: connectbridge-rabbit
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +A 4"
+    ports:
+      - "127.0.0.1:5678:5672"
+    volumes:
+      - phase8-broker:/var/lib/rabbitmq
+      - ../../messaging/rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/90-connectbridge.conf:ro
+      - ../../data/phase8-rabbit/definitions.json:/etc/rabbitmq/connectbridge-definitions.json:ro
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 35s
+    healthcheck:
+      test: [CMD-SHELL, "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
+      interval: 8s
+      timeout: 6s
+      retries: 15
+  billing:
+    image: connectbridge-phase8/billing:0.1.0
+    environment:
+      CB_MESSAGING_ENABLED: "true"
+      CB_RABBIT_HOST: rabbit
+      CB_RABBIT_PORT: "5672"
+      CB_RABBIT_PASSWORD: ${CB_RABBIT_BILLING_PASSWORD:?generate Phase 8 credentials}
+      CB_BILLING_REJECT_CUSTOMER: ${CB_BILLING_REJECT_CUSTOMER:-}
+  middleware:
+    image: connectbridge-phase8/middleware:0.1.0
+    environment:
+      CB_MESSAGING_ENABLED: "true"
+      CB_RABBIT_HOST: rabbit
+      CB_RABBIT_PORT: "5672"
+      CB_RABBIT_PASSWORD: ${CB_RABBIT_MIDDLEWARE_PASSWORD:?generate Phase 8 credentials}
+volumes:
+  phase8-broker:

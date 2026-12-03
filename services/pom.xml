@@ -47,6 +47,7 @@
         <module>http-support</module>
         <module>crm</module>
         <module>inventory</module>
+        <module>messaging-support</module>
         <module>billing</module>
         <module>middleware</module>
     </modules>

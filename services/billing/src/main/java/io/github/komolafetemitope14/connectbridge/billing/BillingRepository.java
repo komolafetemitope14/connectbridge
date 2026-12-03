@@ -60,6 +60,27 @@ class BillingRepository {
                 .param("now", invoice.createdAt().atOffset(ZoneOffset.UTC)).update();
     }
 
+    void lockOrder(String orderId) {
+        jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(:id, 0))")
+                .param("id", orderId).query((row, index) -> Boolean.TRUE).single();
+    }
+
+    Optional<String> rejectionCorrelation(String orderId) {
+        return jdbc.sql("""
+                SELECT correlation_id FROM outbox_events WHERE event_type = 'BillingFailed' AND aggregate_id = :id
+                """).param("id", orderId).query(String.class).optional();
+    }
+
+    void recordRejection(String orderId, String correlation, OffsetDateTime now, String payload) {
+        jdbc.sql("""
+                INSERT INTO outbox_events (event_id, aggregate_type, aggregate_id, event_type, schema_version,
+                    correlation_id, payload, publication_status, attempt_count, next_attempt_at, created_at)
+                VALUES (:id, 'ORDER', :order, 'BillingFailed', 1, :correlation,
+                    CAST(:payload AS jsonb), 'PENDING', 0, :now, :now)
+                """).param("id", UUID.randomUUID()).param("order", orderId).param("correlation", correlation)
+                .param("payload", payload).param("now", now).update();
+    }
+
     private static Invoice invoice(ResultSet row, int index) throws SQLException {
         return new Invoice(row.getString("invoice_id"), row.getString("order_id"),
                 row.getString("customer_id"), row.getBigDecimal("total_amount"),

@@ -7,7 +7,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
+import com.rabbitmq.client.AMQP;
+import com.rabbitmq.client.ConnectionFactory;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -98,6 +101,55 @@ class BillingApplicationTests {
         var invalid = request("ORD-" + UUID.randomUUID(), "10.001");
         assertThatThrownBy(() -> billing.process(invalid)).isInstanceOf(IllegalArgumentException.class);
         assertThat(processedCount(invalid.eventId())).isZero();
+    }
+
+    @Test
+    void realBrokerRedeliveryAfterCommittedInvoiceDoesNotDuplicateEffects() throws Exception {
+        var event = request("ORD-" + UUID.randomUUID(), "25.00");
+        var json = JsonMapper.builder().build();
+        var props = new AMQP.BasicProperties.Builder().contentType("application/json").deliveryMode(2)
+                .messageId(event.eventId().toString()).correlationId(event.correlationId()).build();
+        byte[] body = json.writeValueAsBytes(Map.of("eventId", event.eventId().toString(),
+                "eventType", event.eventType(), "schemaVersion", event.schemaVersion(),
+                "correlationId", event.correlationId(), "transactionId", event.transactionId(),
+                "timestamp", event.timestamp().toString(), "payload", event.payload()));
+        try (var connection = rabbit("middleware").newConnection(); var channel = connection.createChannel()) {
+            channel.confirmSelect();
+            channel.basicPublish("connectbridge.events", "billing.requests", true, props, body);
+            channel.waitForConfirmsOrDie(3000);
+        }
+        try (var connection = rabbit("billing").newConnection(); var channel = connection.createChannel()) {
+            var first = channel.basicGet("billing.requests", false);
+            assertThat(first).isNotNull();
+            assertThat(first.getProps().getMessageId()).isEqualTo(event.eventId().toString());
+            assertThat(billing.process(json.readValue(first.getBody(), BillingRequest.class)))
+                    .isEqualTo(BillingService.Outcome.ISSUED);
+            assertThat(processedCount(event.eventId())).isEqualTo(1);
+            // Disconnect after the PostgreSQL commit, leaving the real broker delivery unacknowledged.
+        }
+        try (var connection = rabbit("billing").newConnection(); var channel = connection.createChannel()) {
+            var retry = channel.basicGet("billing.requests", false);
+            assertThat(retry).isNotNull();
+            assertThat(retry.getEnvelope().isRedeliver()).isTrue();
+            assertThat(billing.process(json.readValue(retry.getBody(), BillingRequest.class)))
+                    .isEqualTo(BillingService.Outcome.ALREADY_PROCESSED);
+            channel.basicAck(retry.getEnvelope().getDeliveryTag(), false);
+        }
+        var invoice = repository.invoiceForOrder(event.transactionId()).orElseThrow();
+        assertThat(completionCount(invoice.invoiceId())).isEqualTo(1);
+        assertThat(processedCount(event.eventId())).isEqualTo(1);
+    }
+
+    private ConnectionFactory rabbit(String username) {
+        var factory = new ConnectionFactory();
+        factory.setHost(System.getenv().getOrDefault("CB_RABBIT_HOST", "127.0.0.1"));
+        factory.setPort(Integer.parseInt(System.getenv().getOrDefault("CB_RABBIT_PORT", "5678")));
+        factory.setVirtualHost("/connectbridge");
+        factory.setUsername(username);
+        factory.setPassword(java.util.Objects.requireNonNull(
+                System.getenv("CB_RABBIT_" + username.toUpperCase(java.util.Locale.ROOT) + "_PASSWORD")));
+        factory.setConnectionTimeout(2000);
+        return factory;
     }
 
     private BillingRequest request(String orderId, String amount) {

@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import io.github.komolafetemitope14.connectbridge.http.ApiFailure;
+import io.github.komolafetemitope14.connectbridge.messaging.PermanentEventFailure;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -14,14 +16,17 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class BillingService {
 
-    public enum Outcome { ISSUED, ALREADY_PROCESSED }
+    public enum Outcome { ISSUED, REJECTED, ALREADY_PROCESSED }
 
     private final BillingRepository repository;
     private final JsonMapper json;
+    private final String rejectedCustomer;
 
-    BillingService(BillingRepository repository, JsonMapper json) {
+    BillingService(BillingRepository repository, JsonMapper json,
+                   @Value("${CB_BILLING_REJECT_CUSTOMER:}") String rejectedCustomer) {
         this.repository = repository;
         this.json = json;
+        this.rejectedCustomer = rejectedCustomer;
     }
 
     Invoice get(String invoiceId) {
@@ -38,6 +43,21 @@ public class BillingService {
         }
 
         var payload = request.payload();
+        repository.lockOrder(payload.orderId());
+        var previousRejection = repository.rejectionCorrelation(payload.orderId());
+        if (previousRejection.isPresent()) {
+            if (!previousRejection.get().equals(request.correlationId())) {
+                throw new PermanentEventFailure("Billing request conflicts with the existing rejection");
+            }
+            return Outcome.ALREADY_PROCESSED;
+        }
+        if (payload.customerId().equals(rejectedCustomer)
+                && repository.invoiceForOrder(payload.orderId()).isEmpty()) {
+            repository.recordRejection(payload.orderId(), request.correlationId(), now, json.writeValueAsString(
+                    Map.of("orderId", payload.orderId(), "failureCode", "BILLING_REJECTED")));
+            return Outcome.REJECTED;
+        }
+
         var invoice = new Invoice("INV-" + UUID.randomUUID(), payload.orderId(), payload.customerId(),
                 payload.totalAmount().setScale(2, RoundingMode.UNNECESSARY), payload.currency(),
                 "ISSUED", now.toInstant());
@@ -46,7 +66,7 @@ public class BillingService {
             if (!previous.customerId().equals(invoice.customerId())
                     || previous.totalAmount().compareTo(invoice.totalAmount()) != 0
                     || !previous.currency().equals(invoice.currency())) {
-                throw new IllegalStateException("Billing request conflicts with the existing invoice");
+                throw new PermanentEventFailure("Billing request conflicts with the existing invoice");
             }
             return Outcome.ALREADY_PROCESSED;
         }

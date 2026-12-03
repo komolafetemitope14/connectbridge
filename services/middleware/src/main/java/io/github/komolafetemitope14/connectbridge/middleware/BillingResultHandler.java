@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Objects;
 
+import io.github.komolafetemitope14.connectbridge.messaging.PermanentEventFailure;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,9 +28,9 @@ public class BillingResultHandler {
         }
 
         var order = orders.lock(result.transactionId())
-                .orElseThrow(() -> new IllegalStateException("Billing result references an unknown order"));
+                .orElseThrow(() -> new PermanentEventFailure("Billing result references an unknown order"));
         if (!order.correlationId().equals(result.correlationId())) {
-            throw new IllegalStateException("Billing result does not match the order correlation identifier");
+            throw new PermanentEventFailure("Billing result does not match the order correlation identifier");
         }
         var payload = result.payload();
         if (order.status() != Order.Status.PENDING_BILLING) {
@@ -37,7 +38,7 @@ public class BillingResultHandler {
                     && Objects.equals(order.failureCode(), payload.failureCode())) {
                 return Outcome.ALREADY_PROCESSED;
             }
-            throw new IllegalStateException("Billing result conflicts with a terminal order state");
+            throw new PermanentEventFailure("Billing result conflicts with a terminal order state");
         }
 
         if (!orders.updateResult(order, status, payload.invoiceId(), payload.failureCode(), now)) {

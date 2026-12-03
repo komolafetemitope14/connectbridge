@@ -255,9 +255,10 @@ Proposed messaging resources:
 | Exchange | connectbridge.events |
 | Billing request queue | billing.requests |
 | Billing result queue | billing.results |
-| Retry queue | billing.requests.retry |
+| Retry exchange | connectbridge.retry |
+| Retry queues | billing.requests.retry.1–3, billing.results.retry.1–3 |
 | Dead-letter exchange | connectbridge.dlx |
-| Dead-letter queue | billing.requests.dlq |
+| Dead-letter queues | billing.requests.dlq, billing.results.dlq |
 
 Messages shall contain:
 
@@ -273,7 +274,10 @@ The platform shall assume at-least-once message delivery.
 
 Consumers shall implement idempotent processing.
 
-Publisher confirmations and appropriate consumer acknowledgements shall be used.
+Phase 8 uses mandatory Spring AMQP publication and correlated
+confirms for durable billing events. The local broker uses a dedicated
+virtual host and quorum queues. The Phase 8 verification record
+documents the topology, operator boundary and recovery behavior.
 
 ## 13. Transaction Reliability
 

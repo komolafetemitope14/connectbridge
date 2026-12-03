@@ -36,6 +36,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.github.komolafetemitope14.connectbridge</groupId>
+            <artifactId>connectbridge-messaging-support</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.apache.camel.springboot</groupId>
             <artifactId>camel-spring-boot-engine-starter</artifactId>
         </dependency>
