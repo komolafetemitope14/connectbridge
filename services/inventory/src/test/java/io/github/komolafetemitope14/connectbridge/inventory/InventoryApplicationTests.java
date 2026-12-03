@@ -1,5 +1,11 @@
 package io.github.komolafetemitope14.connectbridge.inventory;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -20,6 +26,27 @@ import org.springframework.boot.test.context.SpringBootTest;
     properties = "server.address=127.0.0.1"
 )
 class InventoryApplicationTests {
+    @MockitoBean
+    JwtDecoder jwtDecoder;
+
+    @BeforeEach
+    void configureTestIdentity() {
+        org.mockito.Mockito.when(jwtDecoder.decode(org.mockito.ArgumentMatchers.anyString()))
+                .thenAnswer(call -> switch (call.<String>getArgument(0)) {
+                    case "regression-user" -> identity("regression-user", "client-a", java.util.List.of("inventory-check"));
+                    case "other-user" -> identity("other-user", "client-a", java.util.List.of("inventory-check"));
+                    case "other-client" -> identity("regression-user", "client-b", java.util.List.of("inventory-check"));
+                    case "unprivileged" -> identity("unprivileged", "client-a", java.util.List.of());
+                    default -> throw new BadJwtException("Test token rejected");
+                });
+    }
+
+    private static Jwt identity(String subject, String client, java.util.List<String> permissions) {
+        return Jwt.withTokenValue(subject).header("alg", "RS256")
+                .issuer("http://127.0.0.1:8090/realms/connectbridge").subject(subject)
+                .claim("azp", client).claim("permissions", permissions).build();
+    }
+
 
     @Test
     void contextLoads() {
@@ -92,6 +119,7 @@ class InventoryApplicationTests {
 
     private HttpResponse<String> send(String path, String body) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .header("Authorization", "Bearer regression-user")
                 .timeout(Duration.ofSeconds(5)).header("X-Correlation-ID", "inventory-test");
         if (body != null) {
             request.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body));

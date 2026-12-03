@@ -117,7 +117,12 @@ Enterprise clients shall obtain tokens before accessing protected APIs.
 
 Kong shall route requests to the middleware.
 
-The middleware shall validate access token signatures, issuer, audience and expiration.
+Each business service validates the RS256 signature, canonical issuer,
+service-specific audience, expiration, not-before and identity claims.
+Docker services fetch signing keys through the internal Keycloak DNS name
+while validating the canonical loopback issuer. Middleware obtains separate
+credentials for CRM and Inventory. Billing HTTP access requires the
+inspector's Billing audience and invoice permission.
 
 Role-based authorization shall restrict protected operations.
 

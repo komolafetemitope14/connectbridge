@@ -66,6 +66,7 @@ logging:
     root: ${LOG_LEVEL:INFO}
     # MVC debug messages can include query strings and exception messages.
     org.springframework.web: INFO
+    org.springframework.security: INFO
     org.apache.camel: INFO
     com.zaxxer.hikari: INFO
     org.springframework.jdbc: INFO
@@ -84,7 +85,12 @@ logging:
         service: ${spring.application.name}
 
 connectbridge:
+  security:
+    audience: cb-orders-api
+    issuer: ${CONNECTBRIDGE_OIDC_ISSUER:http://127.0.0.1:8090/realms/connectbridge}
+    jwks: ${CONNECTBRIDGE_OIDC_JWKS_HTTP_URL:http://127.0.0.1:8090/realms/connectbridge/protocol/openid-connect/certs}
   dependencies:
+    token-url: ${CONNECTBRIDGE_OIDC_TOKEN_HTTP_URL:http://127.0.0.1:8090/realms/connectbridge/protocol/openid-connect/token}
     crm-url: ${CB_CRM_URL:http://127.0.0.1:8081}
     inventory-url: ${CB_INVENTORY_URL:http://127.0.0.1:8082}
     connect-timeout: ${CB_CONNECT_TIMEOUT:500ms}

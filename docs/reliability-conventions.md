@@ -528,7 +528,11 @@ indicate a terminal business transaction failure.
 Accepted orders awaiting confirmed billing
 results shall remain recoverable.
 
-Replay operations shall require authorization.
+Middleware authenticates all replay requests with the Orders audience and
+requires `messaging-replay`. Inspection uses a separate permission. Middleware
+holds the broker credential and records the verified issuer and subject as the
+audit actor. Replay keeps the original delivery when confirmation is uncertain
+or the destination is unroutable.
 
 The underlying failure shall be investigated
 before replay is initiated.
@@ -772,3 +776,14 @@ transfers also require confirmation before the source is acknowledged.
 An uncertain outcome can cause duplicate delivery, which is handled
 by idempotent business processing. See the
 [Phase 8 verification record](phase-8-verification.md).
+
+
+## Identity provider unavailability
+
+Liveness has no identity, broker or database dependency. Readiness reports
+the database state. A valid access token may be verified using a cached signing
+key. An expired access token or an unavailable required signing key fails
+closed. Middleware stops using cached service tokens before expiration. A
+failed fresh token grant consumes the existing dependency deadline and returns
+a controlled error without accepting an order or recording its idempotency
+key. The same key may be used after recovery. See [Phase 9 verification](phase-9-verification.md).

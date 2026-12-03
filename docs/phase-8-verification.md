@@ -114,6 +114,8 @@ Keep messaging disabled during the Phase 6.4 startup checks.
 
 ## Local replay
 
+The following records the Phase 8 mechanism. Phase 9 replaces the credential-based CLI with the authenticated Middleware operations API. See [Phase 9 verification](phase-9-verification.md).
+
 An authorized local operator supplies the operator password through
 `CB_RABBIT_OPERATOR_PASSWORD`. Use only this credential for the replay
 workflow. Build the Billing JAR first, then inspect or explicitly

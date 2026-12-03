@@ -66,6 +66,7 @@ logging:
     root: ${LOG_LEVEL:INFO}
     # MVC debug messages can include query strings and exception messages.
     org.springframework.web: INFO
+    org.springframework.security: INFO
     com.zaxxer.hikari: INFO
     org.springframework.jdbc: INFO
     org.springframework.transaction: INFO
@@ -89,3 +90,9 @@ connectbridge-messaging:
   publish-burst: ${CB_PUBLISH_BURST:4}
   cooldown-seconds: ${CB_PUBLISH_COOLDOWN_SECONDS:30}
   consumer-retries: ${CB_CONSUMER_RETRIES:3}
+
+connectbridge:
+  security:
+    audience: cb-billing-api
+    issuer: ${CONNECTBRIDGE_OIDC_ISSUER:http://127.0.0.1:8090/realms/connectbridge}
+    jwks: ${CONNECTBRIDGE_OIDC_JWKS_HTTP_URL:http://127.0.0.1:8090/realms/connectbridge/protocol/openid-connect/certs}

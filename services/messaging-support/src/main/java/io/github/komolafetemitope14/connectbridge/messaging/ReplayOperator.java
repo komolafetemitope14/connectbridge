@@ -33,39 +33,24 @@ public final class ReplayOperator {
     private ReplayOperator() {
     }
 
-    public static void main(String[] args) {
-        try {
-            System.exit(run(args) ? 0 : 2);
-        } catch (Exception ex) {
-            // Broker exceptions can contain connection configuration.
-            System.err.println("Operator command failed; inspect the private audit log and queue state");
-            System.exit(1);
-        }
-    }
-
-    private static boolean run(String[] args) throws Exception {
-        boolean replay = args.length == 4 && "replay".equals(args[0]);
-        if (!replay && !(args.length == 2 && "inspect".equals(args[0]))) {
-            throw new IllegalArgumentException("Use inspect FLOW or replay FLOW EVENT_ID REASON");
-        }
-        var flow = switch (args[1]) {
+    public static Outcome execute(String flowName, UUID expected, String reason, String actor,
+                                  String host, int port, String password, Path audit) throws Exception {
+        boolean replay = expected != null;
+        var flow = switch (flowName) {
             case "requests" -> Topology.Flow.REQUESTS;
             case "results" -> Topology.Flow.RESULTS;
             default -> throw new IllegalArgumentException("Unknown flow");
         };
-        UUID expected = replay ? UUID.fromString(args[2]) : null;
-        String reason = replay ? args[3].strip() : "";
         if (replay && (reason.isEmpty() || reason.length() > 240 || reason.chars().anyMatch(Character::isISOControl))) {
             throw new IllegalArgumentException("A concise replay reason is required");
         }
 
-        String password = System.getenv("CB_RABBIT_OPERATOR_PASSWORD");
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("Operator credentials are required");
         }
         var nativeFactory = new ConnectionFactory();
-        nativeFactory.setHost(System.getenv().getOrDefault("CB_RABBIT_HOST", "127.0.0.1"));
-        nativeFactory.setPort(Integer.parseInt(System.getenv().getOrDefault("CB_RABBIT_PORT", "5678")));
+        nativeFactory.setHost(host);
+        nativeFactory.setPort(port);
         nativeFactory.setVirtualHost("/connectbridge");
         nativeFactory.setUsername(OPERATOR);
         nativeFactory.setPassword(password);
@@ -73,17 +58,14 @@ public final class ReplayOperator {
         nativeFactory.setHandshakeTimeout(3000);
         nativeFactory.setAutomaticRecoveryEnabled(false);
 
-        Path audit = Path.of("data/phase8-rabbit/replay-audit.ndjson");
         UUID action = UUID.randomUUID();
-        if (replay) {
-            append(audit, action, expected, flow, reason, "STARTED");
-        }
+        String operation = replay ? "REPLAY" : "INSPECT";
+        append(audit, action, expected, flow, reason, "STARTED", actor, operation);
         try (var connection = nativeFactory.newConnection(); var channel = connection.createChannel()) {
             GetResponse entry = channel.basicGet(flow.queue + ".dlq", false);
             if (entry == null) {
-                if (replay) append(audit, action, expected, flow, reason, "EMPTY");
-                System.out.println("Dead-letter queue is empty");
-                return !replay;
+                append(audit, action, expected, flow, reason, "EMPTY", actor, operation);
+                return new Outcome("EMPTY", null, null);
             }
             long tag = entry.getEnvelope().getDeliveryTag();
             var codec = new EventCodec(JSON);
@@ -96,36 +78,36 @@ public final class ReplayOperator {
             try {
                 event = codec.inspect(message, flow);
             } catch (IllegalArgumentException ex) {
-                if (replay) append(audit, action, expected, flow, reason, "INVALID_HEAD");
+                append(audit, action, expected, flow, reason, "INVALID_HEAD", actor, operation);
                 channel.basicNack(tag, false, true);
-                System.out.println("Head delivery has an invalid envelope and was retained for investigation");
-                return !replay;
+                return new Outcome("INVALID_HEAD", null, null);
             }
             if (!replay) {
                 channel.basicNack(tag, false, true);
-                System.out.println("Head event " + event.eventId() + " (" + event.eventType() + ")");
-                return true;
+                append(audit, action, event.eventId(), flow, reason, "RETAINED", actor, operation);
+                return new Outcome("RETAINED", event.eventId(), event.eventType());
             }
             if (!event.eventId().equals(expected)) {
-                append(audit, action, expected, flow, reason, "HEAD_MISMATCH");
+                append(audit, action, expected, flow, reason, "HEAD_MISMATCH", actor, operation);
                 channel.basicNack(tag, false, true);
-                return false;
+                return new Outcome("HEAD_MISMATCH", null, null);
             }
             var outcome = publish(nativeFactory, flow, message);
-            append(audit, action, expected, flow, reason, outcome.name());
+            append(audit, action, expected, flow, reason, outcome.name(), actor, operation);
             if (outcome != ConfirmedPublisher.Outcome.CONFIRMED) {
                 channel.basicNack(tag, false, true);
-                return false;
+                return new Outcome(outcome.name(), expected, event.eventType());
             }
             channel.basicAck(tag, false);
-            append(audit, action, expected, flow, reason, "ACK_SENT");
-            System.out.println("Confirmed replay of " + expected);
-            return true;
+            append(audit, action, expected, flow, reason, "ACK_SENT", actor, operation);
+            return new Outcome("ACK_SENT", expected, event.eventType());
         } catch (Exception ex) {
-            if (replay) append(audit, action, expected, flow, reason, "INTERRUPTED_OR_UNCERTAIN");
+            append(audit, action, expected, flow, reason, "INTERRUPTED_OR_UNCERTAIN", actor, operation);
             throw ex;
         }
     }
+
+    public record Outcome(String status, UUID eventId, String eventType) {}
 
     private static ConfirmedPublisher.Outcome publish(ConnectionFactory nativeFactory, Topology.Flow flow,
                                                        Message message) {
@@ -142,16 +124,17 @@ public final class ReplayOperator {
         }
     }
 
-    private static void append(Path audit, UUID action, UUID id, Topology.Flow flow, String reason, String outcome)
+    private static synchronized void append(Path audit, UUID action, UUID id, Topology.Flow flow,
+                                            String reason, String outcome, String actor, String operation)
             throws IOException {
         if (!Files.isDirectory(audit.getParent()) || Files.isSymbolicLink(audit)) {
             throw new IOException("Private audit directory is missing");
         }
-        byte[] record = JSON.writeValueAsBytes(Map.of("actionId", action.toString(), "operator", OPERATOR,
-                "eventId", id.toString(), "flow", flow.name(), "reason", reason, "outcome", outcome,
+        byte[] record = JSON.writeValueAsBytes(Map.of("actionId", action.toString(), "operator", actor, "action", operation,
+                "eventId", id == null ? "" : id.toString(), "flow", flow.name(), "reason", reason, "outcome", outcome,
                 "timestamp", Instant.now().toString()));
         try (var file = FileChannel.open(audit, StandardOpenOption.CREATE, StandardOpenOption.WRITE,
-                StandardOpenOption.APPEND); var lock = file.lock()) {
+                StandardOpenOption.APPEND, java.nio.file.LinkOption.NOFOLLOW_LINKS); var lock = file.lock()) {
             var line = ByteBuffer.allocate(record.length + 1);
             line.put(record).put((byte) '\n').flip();
             while (line.hasRemaining()) {

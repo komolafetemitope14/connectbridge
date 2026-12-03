@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
-umask 077
 cd "$(dirname "$0")/../.."
-exec "${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}/bin/java" \
-    -Dloader.main=io.github.komolafetemitope14.connectbridge.messaging.ReplayOperator \
-    -cp services/billing/target/connectbridge-billing-0.1.0-SNAPSHOT.jar \
-    org.springframework.boot.loader.launch.PropertiesLauncher "$@"
+exec python3 identity/keycloak/replay.py "$@"

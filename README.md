@@ -169,7 +169,9 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [x] Spring Boot application development
 - [x] Apache Camel middleware implementation
 - [x] RabbitMQ messaging integration
-- [ ] Keycloak authentication and authorization
+- [x] Keycloak authentication and authorization
+
+  Local setup and validation are documented in [Phase 9 verification](docs/phase-9-verification.md).
 - [ ] Kong API Gateway integration
 - [ ] Helm application deployment
 - [ ] Trivy security scanning

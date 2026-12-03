@@ -50,6 +50,7 @@ logging:
     root: ${LOG_LEVEL:INFO}
     # MVC debug messages can include query strings and exception messages.
     org.springframework.web: INFO
+    org.springframework.security: INFO
     com.zaxxer.hikari: INFO
     org.springframework.jdbc: INFO
     org.springframework.transaction: INFO
@@ -65,3 +66,9 @@ logging:
         "[@timestamp]": timestamp
       add:
         service: ${spring.application.name}
+
+connectbridge:
+  security:
+    audience: cb-crm-api
+    issuer: ${CONNECTBRIDGE_OIDC_ISSUER:http://127.0.0.1:8090/realms/connectbridge}
+    jwks: ${CONNECTBRIDGE_OIDC_JWKS_HTTP_URL:http://127.0.0.1:8090/realms/connectbridge/protocol/openid-connect/certs}

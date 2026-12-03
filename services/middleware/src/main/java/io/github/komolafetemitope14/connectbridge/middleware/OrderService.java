@@ -16,7 +16,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 class OrderService {
 
-    private static final String CLIENT_SCOPE = "local-development";
     private static final BigDecimal MAX_TOTAL = new BigDecimal("99999999999999999.99");
 
     private final OrderRepository orders;
@@ -31,11 +30,11 @@ class OrderService {
         this.json = json;
     }
 
-    Order.Accepted accept(String key, OrderRequest request, String correlationId) {
+    Order.Accepted accept(String scope, String key, OrderRequest request, String correlationId) {
         OrderRequest.validateUniqueProducts(request);
 
         String fingerprint = OrderFingerprint.of(request);
-        var existing = orders.replay(CLIENT_SCOPE, key);
+        var existing = orders.replay(scope, key);
         if (existing.isPresent()) {
             return replay(existing.get(), fingerprint);
         }
@@ -50,21 +49,21 @@ class OrderService {
         var order = new Order("ORD-" + UUID.randomUUID(), request.customerId(), Order.Status.PENDING_BILLING,
                 total, "USD", null, correlationId, null, 0, now, now);
         try {
-            return Objects.requireNonNull(transaction.execute(status -> persist(key, fingerprint, order, pricedItems)));
+            return Objects.requireNonNull(transaction.execute(status -> persist(scope, key, fingerprint, order, pricedItems)));
         } catch (ConcurrentAcceptance ex) {
-            return replay(orders.replay(CLIENT_SCOPE, key).orElseThrow(), fingerprint);
+            return replay(orders.replay(scope, key).orElseThrow(), fingerprint);
         }
     }
 
-    private Order.Accepted persist(String key, String fingerprint, Order order, List<Order.Item> items) {
-        orders.insert(order, CLIENT_SCOPE, items);
+    private Order.Accepted persist(String scope, String key, String fingerprint, Order order, List<Order.Item> items) {
+        orders.insert(order, scope, items);
         var accepted = new Order.Accepted(order.orderId(), order.status(), order.correlationId());
-        if (!orders.storeReplay(CLIENT_SCOPE, key, fingerprint, order, json.writeValueAsString(accepted))) {
+        if (!orders.storeReplay(scope, key, fingerprint, order, json.writeValueAsString(accepted))) {
             throw new ConcurrentAcceptance();
         }
         orders.enqueueBilling(order, json.writeValueAsString(Map.of("orderId", order.orderId(),
                 "customerId", order.customerId(), "totalAmount", order.totalAmount(), "currency", order.currency())));
-        orders.audit(order.orderId(), CLIENT_SCOPE, "ORDER_ACCEPTED", "ACCEPTED",
+        orders.audit(order.orderId(), scope, "ORDER_ACCEPTED", "ACCEPTED",
                 order.correlationId(), order.createdAt());
         return accepted;
     }
@@ -76,8 +75,8 @@ class OrderService {
         return json.readValue(replay.response(), Order.Accepted.class);
     }
 
-    Order.Details get(String orderId) {
-        var order = orders.find(orderId, CLIENT_SCOPE)
+    Order.Details get(String scope, String orderId) {
+        var order = orders.find(orderId, scope)
                 .orElseThrow(() -> new ApiFailure(ApiFailure.Reason.RESOURCE_NOT_FOUND));
         return new Order.Details(order, orders.items(orderId));
     }

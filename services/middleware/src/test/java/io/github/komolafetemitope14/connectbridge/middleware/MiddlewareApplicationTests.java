@@ -1,5 +1,11 @@
 package io.github.komolafetemitope14.connectbridge.middleware;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
@@ -50,6 +56,27 @@ import org.springframework.boot.test.context.SpringBootTest;
     properties = "server.address=127.0.0.1"
 )
 class MiddlewareApplicationTests {
+    @MockitoBean
+    JwtDecoder jwtDecoder;
+
+    @BeforeEach
+    void configureTestIdentity() {
+        org.mockito.Mockito.when(jwtDecoder.decode(org.mockito.ArgumentMatchers.anyString()))
+                .thenAnswer(call -> switch (call.<String>getArgument(0)) {
+                    case "regression-user" -> identity("regression-user", "client-a", java.util.List.of("orders-submit", "orders-read-own"));
+                    case "other-user" -> identity("other-user", "client-a", java.util.List.of("orders-submit", "orders-read-own"));
+                    case "other-client" -> identity("regression-user", "client-b", java.util.List.of("orders-submit", "orders-read-own"));
+                    case "unprivileged" -> identity("unprivileged", "client-a", java.util.List.of());
+                    default -> throw new BadJwtException("Test token rejected");
+                });
+    }
+
+    private static Jwt identity(String subject, String client, java.util.List<String> permissions) {
+        return Jwt.withTokenValue(subject).header("alg", "RS256")
+                .issuer("http://127.0.0.1:8090/realms/connectbridge").subject(subject)
+                .claim("azp", client).claim("permissions", permissions).build();
+    }
+
 
     @Test
     void contextLoads() {
@@ -230,6 +257,9 @@ class MiddlewareApplicationTests {
 
     @DynamicPropertySource
     static void configureStubs(DynamicPropertyRegistry properties) {
+        properties.add("connectbridge.dependencies.token-url", () -> stubUrl() + "/token");
+        properties.add("CONNECTBRIDGE_CRM_CLIENT_SECRET", () -> "test-crm");
+        properties.add("CONNECTBRIDGE_INVENTORY_CLIENT_SECRET", () -> "test-inventory");
         properties.add("connectbridge.dependencies.crm-url", MiddlewareApplicationTests::stubUrl);
         properties.add("connectbridge.dependencies.inventory-url", MiddlewareApplicationTests::stubUrl);
         properties.add("connectbridge.dependencies.response-timeout", () -> "800ms");
@@ -349,7 +379,7 @@ class MiddlewareApplicationTests {
                 .enqueueBilling(any(), anyString());
         assertProblem(submit(SINGLE, key, correlation), 500, "INTERNAL_ERROR", correlation);
         assertThat(orderCount(correlation)).isZero();
-        assertThat(repository.replay("local-development", key)).isEmpty();
+        assertThat(repository.replay(OrderController.scope(identity("regression-user", "client-a", List.of())), key)).isEmpty();
         doCallRealMethod().when(repository).enqueueBilling(any(), anyString());
         var retry = submit(SINGLE, key, correlation);
         assertThat(retry.statusCode()).isEqualTo(202);
@@ -437,9 +467,42 @@ class MiddlewareApplicationTests {
         return client.send(base(path).GET().build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    @Test
+    void authenticatesRequestsAndSeparatesReadAndIdempotencyScopes() throws Exception {
+        var path = "/api/v1/orders";
+        var missingToken = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .header(CORRELATION, "security-check").GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertProblem(missingToken, 401, "AUTHENTICATION_REQUIRED", "security-check");
+        assertThat(missingToken.headers().firstValue("WWW-Authenticate")).contains("Bearer");
+        var invalid = client.send(base(path).setHeader("Authorization", "Bearer invalid")
+                .header(CORRELATION, "security-check").GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertProblem(invalid, 401, "AUTHENTICATION_REQUIRED", "security-check");
+        assertThat(invalid.headers().firstValue("WWW-Authenticate")).contains("Bearer error=\"invalid_token\"");
+
+        String key = key();
+        var accepted = submit(SINGLE, key, "security-owner");
+        assertThat(accepted.statusCode()).isEqualTo(202);
+        String orderId = body(accepted).path("orderId").asString();
+        for (String token : List.of("other-user", "other-client")) {
+            var hidden = client.send(base(path + "/" + orderId).setHeader("Authorization", "Bearer " + token)
+                    .GET().build(), HttpResponse.BodyHandlers.ofString());
+            assertThat(hidden.statusCode()).isEqualTo(404);
+            var distinct = client.send(base(path).setHeader("Authorization", "Bearer " + token)
+                    .header("Content-Type", "application/json").header("Idempotency-Key", key)
+                    .POST(HttpRequest.BodyPublishers.ofString(SINGLE)).build(), HttpResponse.BodyHandlers.ofString());
+            assertThat(distinct.statusCode()).isEqualTo(202);
+            assertThat(body(distinct).path("orderId").asString()).isNotEqualTo(orderId);
+        }
+        var denied = client.send(base("/api/v1/operations/dead-letters/requests/replay")
+                .header(CORRELATION, "security-check").POST(HttpRequest.BodyPublishers.noBody()).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertProblem(denied, 403, "ACCESS_DENIED", "security-check");
+        assertThat(denied.headers().firstValue("WWW-Authenticate")).contains("Bearer error=\"insufficient_scope\"");
+    }
+
     private HttpRequest.Builder base(String path) {
         return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .timeout(Duration.ofSeconds(8));
+                .timeout(Duration.ofSeconds(8)).header("Authorization", "Bearer regression-user");
     }
 
     private static String key() {
@@ -467,6 +530,16 @@ class MiddlewareApplicationTests {
         try {
             var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.setExecutor(STUB_EXECUTOR);
+            server.createContext("/token", exchange -> {
+                var form = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                if (form.contains("client_id=middleware-crm&client_secret=test-crm")) {
+                    respond(exchange, 200, "{\"access_token\":\"crm-test-token\",\"expires_in\":300,\"token_type\":\"Bearer\"}");
+                } else if (form.contains("client_id=middleware-inventory&client_secret=test-inventory")) {
+                    respond(exchange, 200, "{\"access_token\":\"inventory-test-token\",\"expires_in\":300,\"token_type\":\"Bearer\"}");
+                } else {
+                    respond(exchange, 401, "{}");
+                }
+            });
             server.createContext("/api/v1/customers/", MiddlewareApplicationTests::crm);
             server.createContext("/api/v1/inventory/check", MiddlewareApplicationTests::inventory);
             server.start();
@@ -477,6 +550,10 @@ class MiddlewareApplicationTests {
     }
 
     private static void crm(HttpExchange exchange) throws IOException {
+        if (!"Bearer crm-test-token".equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
+            respond(exchange, 401, "{}");
+            return;
+        }
         DEPENDENCY_CALLS.add("crm:" + exchange.getRequestHeaders().getFirst(CORRELATION));
         String id = exchange.getRequestURI().getPath().substring("/api/v1/customers/".length());
         if ("missing".equals(id)) {
@@ -499,6 +576,10 @@ class MiddlewareApplicationTests {
     }
 
     private static void inventory(HttpExchange exchange) throws IOException {
+        if (!"Bearer inventory-test-token".equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
+            respond(exchange, 401, "{}");
+            return;
+        }
         DEPENDENCY_CALLS.add("inventory:" + exchange.getRequestHeaders().getFirst(CORRELATION));
         Behavior mode = BEHAVIOR.get();
         if (mode == Behavior.RECOVER_INVENTORY

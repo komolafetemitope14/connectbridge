@@ -167,6 +167,11 @@ Invoice retrieval endpoint:
 
     GET /api/v1/invoices/{invoiceId}
 
+Requires a bearer access token with audience `cb-billing-api` and
+permission `invoice:read`. The operations inspector is the only local
+identity granted this permission. Order owners receive the invoice
+reference through their Middleware order response.
+
 Example successful response:
 
     {
@@ -214,8 +219,7 @@ Optional request header:
 
     X-Correlation-ID: example-correlation-001
 
-An Authorization bearer token shall become mandatory
-when authentication is implemented.
+Submission requires a bearer token for `cb-orders-api` with `orders-submit`.
 
 Example request:
 
@@ -288,8 +292,7 @@ An unknown order shall return HTTP 404.
 The invoiceId field may be null before successful
 billing completion.
 
-Order access shall be restricted to authorized
-clients when authentication is implemented.
+Order retrieval requires `cb-orders-api`, `orders-read-own` and matching ownership. An authenticated order reader receives HTTP 404 for an out-of-scope order.
 
 Identifiers and timestamps in these examples are
 illustrative and do not represent executed requests.
@@ -332,14 +335,9 @@ validated quantities and authoritative prices.
 Each order submission shall include exactly one idempotency key.
 Repeated header lines and comma-combined values are invalid.
 
-The final implementation shall scope idempotency
-keys to the authenticated client identity.
-
-Before authentication is available, a fixed local
-development client scope may be used.
-
-The local development scope shall not be derived
-from an untrusted client identity header.
+Idempotency keys are scoped to the verified issuer, subject and authorized
+party from the access token. Renewing the token retains the same scope.
+Historical development-only keys remain outside all authenticated scopes.
 
 The middleware shall associate the key with a
 deterministic fingerprint of the validated request.
@@ -506,3 +504,24 @@ recorded separately from the contract design.
 
 Machine-readable OpenAPI definitions may be
 introduced after the initial contracts stabilize.
+
+
+## Local operations API
+
+`GET /api/v1/operations/dead-letters/{flow}` requires `operations-inspect`.
+`POST /api/v1/operations/dead-letters/{flow}/replay` requires `messaging-replay`
+and a JSON body with an `eventId` UUID and a nonempty operational `reason`
+of up to 240 characters. Both require a bearer token for `cb-orders-api`.
+The supported flows are `requests` and `results`.
+
+The HTTP 200 response contains an operation `status` and, when available,
+`eventId` and `eventType`. `ACK_SENT` records replay confirmation and the
+original acknowledgement being sent. `EMPTY`, `HEAD_MISMATCH`,
+`INVALID_HEAD` and unconfirmed publisher outcomes merit investigation.
+The audit actor derives from the verified token, and the caller supplies no
+actor field.
+
+When Middleware cannot acquire an internal machine token, a dependency
+failure can return HTTP 503 or HTTP 504. It does not accept an order or
+consume its idempotency key in this case. A missing, expired or unverifiable
+caller token instead returns HTTP 401 with a Bearer challenge.

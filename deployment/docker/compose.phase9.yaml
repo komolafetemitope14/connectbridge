@@ -1,0 +1,79 @@
+name: connectbridge-phase9-validation
+services:
+  identity-db:
+    image: ${CB_PHASE9_POSTGRES_IMAGE:-connectbridge-phase6/postgres:18}
+    pull_policy: never
+    user: "70:70"
+    mem_limit: 256m
+    cpus: 1
+    environment:
+      POSTGRES_USER: identity_db_admin
+      POSTGRES_PASSWORD: ${PHASE9_DB_ADMIN_PASSWORD:?Generate Phase 9 credentials}
+      KEYCLOAK_DB_PASSWORD: ${PHASE9_DB_PASSWORD:?Generate Phase 9 credentials}
+    volumes:
+      - identity-db:/var/lib/postgresql
+      - ../../identity/keycloak/init-db.sh:/docker-entrypoint-initdb.d/10-identity.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "keycloak", "-d", "cb_identity"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    security_opt:
+      - no-new-privileges:true
+    networks: [identity-db]
+
+  keycloak:
+    image: ${CB_KEYCLOAK_IMAGE:-connectbridge-phase9/keycloak:26.8.2-sqlite}
+    platform: linux/amd64
+    pull_policy: never
+    build:
+      context: ../../identity/keycloak
+    user: "1000:0"
+    command: ["start", "--import-realm"]
+    mem_limit: 1200m
+    cpus: 2
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://identity-db:5432/cb_identity
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${PHASE9_DB_PASSWORD:?Generate Phase 9 credentials}
+      KC_DB_POOL_MAX_SIZE: "10"
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${PHASE9_ADMIN_PASSWORD:?Generate Phase 9 credentials}
+      KC_HOSTNAME: http://127.0.0.1:8090
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_CACHE: local
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - ../../data/phase9-keycloak/connectbridge-realm.json:/opt/keycloak/data/import/connectbridge-realm.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "/opt/connectbridge/health.sh", "ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    configs:
+      - source: health
+        target: /opt/connectbridge/health.sh
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    networks: [identity-db, identity]
+
+volumes:
+  identity-db:
+
+networks:
+  identity-db:
+    internal: true
+  identity:
+
+configs:
+  health:
+    file: ../../identity/keycloak/health.sh

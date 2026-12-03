@@ -1,0 +1,38 @@
+x-issuer-keys: &issuer-keys
+  CONNECTBRIDGE_OIDC_JWKS_HTTP_URL: http://keycloak:8080/realms/connectbridge/protocol/openid-connect/certs
+
+services:
+  db:
+    image: ${CB_PHASE9_POSTGRES_IMAGE:-connectbridge-phase6/postgres:18}
+  rabbit:
+    image: ${CB_PHASE9_RABBIT_IMAGE:-connectbridge-phase8/rabbitmq:4.4.1}
+  crm:
+    image: ${CB_PHASE9_CRM_IMAGE:-connectbridge-phase9/crm:0.1.0}
+    environment: *issuer-keys
+    networks: [default, identity]
+  inventory:
+    image: ${CB_PHASE9_INVENTORY_IMAGE:-connectbridge-phase9/inventory:0.1.0}
+    environment: *issuer-keys
+    networks: [default, identity]
+  billing:
+    image: ${CB_PHASE9_BILLING_IMAGE:-connectbridge-phase9/billing:0.1.0}
+    environment: *issuer-keys
+    networks: [default, identity]
+  middleware:
+    image: ${CB_PHASE9_MIDDLEWARE_IMAGE:-connectbridge-phase9/middleware:0.1.0}
+    env_file: .env.phase9-apps
+    environment:
+      <<: *issuer-keys
+      CONNECTBRIDGE_OIDC_TOKEN_HTTP_URL: http://keycloak:8080/realms/connectbridge/protocol/openid-connect/token
+      CONNECTBRIDGE_REPLAY_AUDIT_PATH: /var/lib/connectbridge/audit/replay.ndjson
+    volumes:
+      - replay-audit:/var/lib/connectbridge/audit
+    networks: [default, identity]
+
+networks:
+  identity:
+    external: true
+    name: connectbridge-phase9-validation_identity
+
+volumes:
+  replay-audit:

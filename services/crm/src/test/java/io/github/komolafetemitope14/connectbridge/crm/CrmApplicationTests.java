@@ -1,5 +1,11 @@
 package io.github.komolafetemitope14.connectbridge.crm;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -37,6 +43,27 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 @ExtendWith(OutputCaptureExtension.class)
 @Import(CrmApplicationTests.Fixtures.class)
 class CrmApplicationTests {
+    @MockitoBean
+    JwtDecoder jwtDecoder;
+
+    @BeforeEach
+    void configureTestIdentity() {
+        org.mockito.Mockito.when(jwtDecoder.decode(org.mockito.ArgumentMatchers.anyString()))
+                .thenAnswer(call -> switch (call.<String>getArgument(0)) {
+                    case "regression-user" -> identity("regression-user", "client-a", java.util.List.of("customers-read"));
+                    case "other-user" -> identity("other-user", "client-a", java.util.List.of("customers-read"));
+                    case "other-client" -> identity("regression-user", "client-b", java.util.List.of("customers-read"));
+                    case "unprivileged" -> identity("unprivileged", "client-a", java.util.List.of());
+                    default -> throw new BadJwtException("Test token rejected");
+                });
+    }
+
+    private static Jwt identity(String subject, String client, java.util.List<String> permissions) {
+        return Jwt.withTokenValue(subject).header("alg", "RS256")
+                .issuer("http://127.0.0.1:8090/realms/connectbridge").subject(subject)
+                .claim("azp", client).claim("permissions", permissions).build();
+    }
+
 
     private static final String CORRELATION_HEADER = "X-Correlation-ID";
     private static final String CORRELATION_ID = "crm-test.01";
@@ -120,7 +147,8 @@ class CrmApplicationTests {
 
     private HttpRequest.Builder request(String path) {
         return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .timeout(Duration.ofSeconds(5)).header(CORRELATION_HEADER, CORRELATION_ID);
+                .timeout(Duration.ofSeconds(5)).header(CORRELATION_HEADER, CORRELATION_ID)
+                .header("Authorization", "Bearer regression-user");
     }
 
     private HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
@@ -152,6 +180,16 @@ class CrmApplicationTests {
     @TestConfiguration(proxyBeanMethods = false)
     @Import(FailureEndpoints.class)
     static class Fixtures {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.core.annotation.Order(0)
+        org.springframework.security.web.SecurityFilterChain fixtureChain(
+                org.springframework.security.config.annotation.web.builders.HttpSecurity http) throws Exception {
+            return http.securityMatcher("/test/**", "/missing")
+                    .csrf(org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer::disable)
+                    .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
+                    .oauth2ResourceServer(server -> server.jwt(org.springframework.security.config.Customizer.withDefaults()))
+                    .build();
+        }
     }
 
     @RestController

@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.Ordered;
 
 @Configuration(proxyBeanMethods = false)
-@Import({ApiExceptionHandler.class, ServletErrorController.class})
+@Import({ApiExceptionHandler.class, ServletErrorController.class, ResourceServerConfiguration.class})
 public class HttpSupportConfiguration {
 
     @Bean

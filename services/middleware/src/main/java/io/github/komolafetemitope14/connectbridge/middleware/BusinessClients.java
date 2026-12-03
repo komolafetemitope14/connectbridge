@@ -44,13 +44,39 @@ class BusinessClients {
     private final Duration overallTimeout;
     private final HttpClient client;
     private final JsonMapper json;
+    private final URI tokenEndpoint;
+    private final MachineIdentity crmIdentity;
+    private final MachineIdentity inventoryIdentity;
+
+    private static final class MachineIdentity {
+        final String clientId;
+        final String secret;
+        final java.util.concurrent.locks.ReentrantLock refresh = new java.util.concurrent.locks.ReentrantLock();
+        volatile AccessToken token;
+
+        MachineIdentity(String clientId, String secret) {
+            this.clientId = clientId;
+            this.secret = secret;
+        }
+    }
+
+    private record AccessToken(String value, long refreshAt) {}
+
+    private record TokenResponse(String access_token, long expires_in, String token_type) {}
+
 
     BusinessClients(@Value("${connectbridge.dependencies.crm-url}") URI crm,
                     @Value("${connectbridge.dependencies.inventory-url}") URI inventory,
                     @Value("${connectbridge.dependencies.connect-timeout}") Duration connectTimeout,
                     @Value("${connectbridge.dependencies.response-timeout}") Duration responseTimeout,
                     @Value("${connectbridge.dependencies.overall-timeout}") Duration overallTimeout,
+                    @Value("${connectbridge.dependencies.token-url}") URI tokenEndpoint,
+                    @Value("${CONNECTBRIDGE_CRM_CLIENT_SECRET:}") String crmSecret,
+                    @Value("${CONNECTBRIDGE_INVENTORY_CLIENT_SECRET:}") String inventorySecret,
                     JsonMapper json) {
+        this.tokenEndpoint = tokenEndpoint;
+        this.crmIdentity = new MachineIdentity("middleware-crm", crmSecret);
+        this.inventoryIdentity = new MachineIdentity("middleware-inventory", inventorySecret);
         this.crm = baseUri(crm);
         this.inventory = baseUri(inventory);
         this.responseTimeout = positive(responseTimeout);
@@ -61,8 +87,9 @@ class BusinessClients {
     }
 
     CustomerView customer(OrderRequest order, String correlationId, long deadline) {
+        String token = token(crmIdentity, correlationId, deadline);
         var request = request(crm.resolve("/api/v1/customers/" + order.customerId()), correlationId, deadline)
-                .GET().build();
+                .header("Authorization", "Bearer " + token).GET().build();
         var customer = send(request, deadline, CustomerView.class, true);
         if (!order.customerId().equals(customer.customerId())
                 || (!"ACTIVE".equals(customer.status()) && !"INACTIVE".equals(customer.status()))) {
@@ -72,11 +99,80 @@ class BusinessClients {
     }
 
     InventoryView inventory(OrderRequest order, String correlationId, long deadline) {
+        String token = token(inventoryIdentity, correlationId, deadline);
         var request = request(inventory.resolve("/api/v1/inventory/check"), correlationId, deadline)
+                .header("Authorization", "Bearer " + token)
                 .header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(json.writeValueAsBytes(Map.of("items", order.items()))))
                 .build();
         return send(request, deadline, InventoryView.class, false);
+    }
+
+    private String token(MachineIdentity identity, String correlation, long deadline) {
+        var cached = identity.token;
+        if (cached != null && cached.refreshAt() - System.nanoTime() > 0) {
+            return cached.value();
+        }
+        if (identity.secret.isBlank()) {
+            throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
+        }
+        try {
+            if (!identity.refresh.tryLock(remaining(deadline), TimeUnit.NANOSECONDS)) {
+                throw new ApiFailure(DEPENDENCY_TIMEOUT);
+            }
+            try {
+                cached = identity.token;
+                if (cached != null && cached.refreshAt() - System.nanoTime() > 0) {
+                    return cached.value();
+                }
+                String form = "grant_type=client_credentials&client_id=" + identity.clientId
+                        + "&client_secret=" + java.net.URLEncoder.encode(identity.secret,
+                        java.nio.charset.StandardCharsets.UTF_8);
+                var request = request(tokenEndpoint, correlation, deadline)
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString(form)).build();
+                long requestedAt = System.nanoTime();
+                var pending = client.sendAsync(request, ignored -> boundedBody());
+                try {
+                    var response = pending.get(remaining(deadline), TimeUnit.NANOSECONDS);
+                    if (response.statusCode() == 429 || response.statusCode() >= 500) {
+                        throw new ApiFailure(DEPENDENCY_UNAVAILABLE);
+                    }
+                    if (response.statusCode() != 200) {
+                        throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
+                    }
+                    TokenResponse token;
+                    try {
+                        var body = json.readTree(response.body());
+                        token = new TokenResponse(body.path("access_token").asText(""),
+                                body.path("expires_in").asLong(0), body.path("token_type").asText(""));
+                    } catch (RuntimeException ex) {
+                        throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
+                    }
+                    if (!"Bearer".equalsIgnoreCase(token.token_type()) || token.expires_in() <= 5
+                            || token.expires_in() > 3600 || !token.access_token().matches("[A-Za-z0-9._~-]+")) {
+                        throw new ApiFailure(DEPENDENCY_CONFIGURATION_ERROR);
+                    }
+                    identity.token = new AccessToken(token.access_token(),
+                            requestedAt + Duration.ofSeconds(token.expires_in() - 5).toNanos());
+                    return token.access_token();
+                } finally {
+                    if (!pending.isDone()) {
+                        pending.cancel(true);
+                    }
+                }
+            } finally {
+                identity.refresh.unlock();
+            }
+        } catch (TimeoutException | RetryableDependencyFailure ex) {
+            throw new ApiFailure(DEPENDENCY_TIMEOUT);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new ApiFailure(DEPENDENCY_UNAVAILABLE);
+        } catch (ExecutionException ex) {
+            throw new ApiFailure(ex.getCause() instanceof HttpTimeoutException
+                    ? DEPENDENCY_TIMEOUT : DEPENDENCY_UNAVAILABLE);
+        }
     }
 
     long deadline() {
