@@ -172,7 +172,7 @@ Application dependencies, container images and Kubernetes cluster versions will 
 - [x] Keycloak authentication and authorization
 
   Local setup and validation are documented in [Phase 9 verification](docs/phase-9-verification.md).
-- [ ] Kong API Gateway integration
+- [x] Kong API Gateway integration for local development ([verification](docs/phase-10-verification.md))
 - [ ] Helm application deployment
 - [ ] Trivy security scanning
 - [ ] Grafana Alloy and Loki integration

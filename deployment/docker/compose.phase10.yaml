@@ -1,0 +1,70 @@
+services:
+  crm:
+    ports: !reset []
+  inventory:
+    ports: !reset []
+  billing:
+    ports: !reset []
+  db:
+    ports: !reset []
+  rabbit:
+    ports: !reset []
+  middleware:
+    ports: !reset []
+    networks: [default, identity, gateway]
+
+  kong:
+    image: ${CB_PHASE10_KONG_IMAGE:-connectbridge-phase10/kong@sha256:c92cf7dd9edaad6b9d1568b129aa7f9d2e89ce9f789c4a8b0c5980ef6a30b1cd}
+    pull_policy: never
+    platform: linux/amd64
+    user: "1000:1000"
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong/connectbridge.yaml
+      KONG_PREFIX: /kong-runtime
+      KONG_PROXY_LISTEN: "0.0.0.0:8000"
+      KONG_ADMIN_LISTEN: "off"
+      KONG_ADMIN_GUI_LISTEN: "off"
+      KONG_STATUS_LISTEN: "127.0.0.1:8100"
+      KONG_CLUSTER_LISTEN: "off"
+      KONG_STREAM_LISTEN: "off"
+      KONG_PLUGINS: "rate-limiting,request-size-limiting,pre-function"
+      KONG_TRUSTED_IPS: ""
+      KONG_NGINX_HTTP_CLIENT_MAX_BODY_SIZE: 256k
+      KONG_NGINX_HTTP_CLIENT_BODY_TIMEOUT: 5s
+      KONG_NGINX_WORKER_PROCESSES: "1"
+      KONG_PROXY_ACCESS_LOG: "off"
+    volumes:
+      - ../../gateway/kong/kong.yaml:/etc/kong/connectbridge.yaml:ro
+    ports:
+      - "127.0.0.1:8088:8000"
+    networks: [gateway]
+    read_only: true
+    tmpfs:
+      - /kong-runtime:uid=1000,gid=1000,mode=0700,size=64m
+      - /tmp:uid=1000,gid=1000,mode=0700,size=32m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 64
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8100
+          printf 'GET /status/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r protocol status remainder <&3
+          test "$$status" = 200
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    depends_on:
+      middleware:
+        condition: service_healthy
+
+networks:
+  gateway:

@@ -1,0 +1,73 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: middleware-orders
+    url: http://middleware:8080
+    connect_timeout: 1000
+    read_timeout: 5000
+    write_timeout: 5000
+    retries: 0
+    routes:
+      - name: submit-order
+        protocols: [http]
+        methods: [POST]
+        paths: ['~/api/v1/orders$']
+        strip_path: false
+        path_handling: v0
+      - name: retrieve-order
+        protocols: [http]
+        methods: [GET]
+        paths: ['~/api/v1/orders/[^/]+$']
+        strip_path: false
+        path_handling: v0
+
+plugins:
+  - name: rate-limiting
+    route: submit-order
+    config:
+      minute: 20
+      limit_by: ip
+      policy: local
+      fault_tolerant: false
+  - name: rate-limiting
+    route: retrieve-order
+    config:
+      minute: 120
+      limit_by: ip
+      policy: local
+      fault_tolerant: false
+  - name: request-size-limiting
+    route: submit-order
+    config:
+      allowed_payload_size: 64
+      size_unit: kilobytes
+      require_content_length: false
+  - name: pre-function
+    config:
+      rewrite:
+        - |
+          local headers, err = kong.request.get_headers(1000)
+          local supplied = headers["x-correlation-id"]
+          local valid = not err and type(supplied) == "string"
+            and #supplied <= 128 and supplied:match("^[A-Za-z0-9._-]+$")
+          local id = valid and supplied or ngx.var.request_id
+          kong.ctx.shared.connectbridge_correlation_id = id
+          if err or (supplied ~= nil and not valid) then
+            return kong.response.exit(400, {
+              type = "urn:connectbridge:problem:validation",
+              title = "Request validation failed",
+              status = 400,
+              detail = "Supply a single valid X-Correlation-ID header.",
+              instance = kong.request.get_path(),
+              errorCode = "VALIDATION_ERROR",
+              correlationId = id
+            }, { ["Content-Type"] = "application/problem+json", ["X-Correlation-ID"] = id })
+          end
+          kong.service.request.set_header("X-Correlation-ID", id)
+      header_filter:
+        - |
+          local id = kong.ctx.shared.connectbridge_correlation_id
+          if id then
+            kong.response.set_header("X-Correlation-ID", id)
+          end
