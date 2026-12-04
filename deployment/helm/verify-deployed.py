@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Verify running Kind workloads, image ancestry and persistent claims."""
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+kube = ["kubectl", "--kubeconfig", str(ROOT / "data/runtime/config/kubeconfig.yaml"), "--context", "kind-connectbridge"]
+node = ["docker", "exec", "connectbridge-control-plane"]
+crt = node + ["ctr", "-n", "k8s.io", "content", "get"]
+images = json.loads((Path(__file__).resolve().parent / "connectbridge/files/images.json").read_text())
+
+
+def read(*args):
+    return json.loads(subprocess.check_output(args, text=True, timeout=20))
+
+
+def platform_for(digest, index, manifest):
+    descriptor = read(*crt, digest)
+    if digest == manifest:
+        return descriptor["config"]["digest"]
+    children = [entry["digest"] for entry in descriptor.get("manifests", ())
+                if entry["digest"] in {index, manifest}]
+    child, = children
+    return platform_for(child, index, manifest)
+
+
+def main():
+    named = {}
+    for pod in read(*kube, "get", "pods", "-A", "-o", "json")["items"]:
+        ns = pod["metadata"]["namespace"]
+        if pod["metadata"]["labels"].get("app.kubernetes.io/part-of") != "connectbridge":
+            continue
+        spec, status = pod["spec"], pod["status"]
+        main, = spec["containers"]
+        name = main["name"]
+        named[name] = ns
+        assert status["phase"] == "Running" and all(x["ready"] for x in status["containerStatuses"]), name
+        assert spec["serviceAccountName"] == name and not spec["automountServiceAccountToken"]
+        assert spec["securityContext"]["runAsNonRoot"] and spec["securityContext"]["seccompProfile"]["type"] == "RuntimeDefault"
+        root_writable = name == "keycloak"
+        assert main["securityContext"]["readOnlyRootFilesystem"] != root_writable
+        assert all(main[x] for x in ("livenessProbe", "startupProbe", "readinessProbe"))
+        assert main["resources"]["requests"] and main["resources"]["limits"]
+        image_name = "postgresql" if name == "identity-db" else name
+        lock = images[image_name]
+        index = lock["source"].split("@", 1)[1]
+        tag = f"docker.io/connectbridge-local/{image_name}:lock-{index.removeprefix('sha256:')}"
+        expected = read(*node, "crictl", "inspecti", tag)["status"]["id"]
+        configs = spec["containers"] + spec.get("initContainers", [])
+        actual = {c["name"]: c for c in status["containerStatuses"] + status.get("initContainerStatuses", [])}
+        for container in configs:
+            assert container["image"] == tag and container["imagePullPolicy"] == "Never"
+            assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]
+            assert not container["securityContext"]["allowPrivilegeEscalation"]
+            current = actual[container["name"]]
+            assert current["restartCount"] == 0, (name, container["name"], current["restartCount"])
+            digest = current["imageID"].rsplit("@", 1)[-1]
+            assert platform_for(digest, index, lock["manifest"]) == expected
+        print(f"PASS {ns}/{name}: Ready, probes, limits, security, restarts=0, config {expected}", flush=True)
+        permission = subprocess.run(kube + ["-n", ns, "auth", "can-i", "get", "secrets", "--as",
+                                            f"system:serviceaccount:{ns}:{name}"],
+                                    capture_output=True, text=True, timeout=10)
+        assert permission.returncode == 1 and permission.stdout.strip() == "no"
+    assert len(named) == 9, named
+    assert all(svc["spec"]["type"] == "ClusterIP" and not svc["spec"].get("externalIPs")
+               for svc in read(*kube, "get", "svc", "-A", "-o", "json")["items"]
+               if svc["metadata"]["labels"].get("app.kubernetes.io/part-of") == "connectbridge")
+    bound = set()
+    for claim in read(*kube, "get", "pvc", "-A", "-o", "json")["items"]:
+        metadata = claim["metadata"]
+        if named.get(metadata["name"]) != metadata["namespace"]:
+            continue
+        assert claim["status"]["phase"] == "Bound" and metadata["annotations"]["helm.sh/resource-policy"] == "keep"
+        bound.add(metadata["name"])
+        pv = read(*kube, "get", "pv", claim["spec"]["volumeName"], "-o", "json")
+        assert pv["spec"]["persistentVolumeReclaimPolicy"] == "Delete"
+        print(f"PASS {metadata['namespace']}/{metadata['name']}: PVC {metadata['uid']}, "
+              f"PV {pv['metadata']['name']} Bound, Helm keep, PV Delete")
+    assert bound == {"identity-db", "postgresql", "rabbitmq", "middleware"}, bound
+
+
+if __name__ == "__main__":
+    main()

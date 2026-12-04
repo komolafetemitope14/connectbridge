@@ -1,0 +1,72 @@
+# One release per namespace. Override profile for the other releases.
+profile: app
+# Workloads staged at zero replicas while dependencies start.
+paused: []
+networkPolicy: true
+storageClass: standard
+keycloakFrontend: http://127.0.0.1:8090
+
+# Sizes describe a single local replica. Limits are not reserved capacity.
+workloads:
+  postgresql:
+    port: 5432
+    uid: 70
+    gid: 70
+    storage: 2Gi
+    dataPath: /var/lib/postgresql
+    stopSeconds: 35
+    resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: "1", memory: 512Mi}}
+  identity-db:
+    port: 5432
+    uid: 70
+    gid: 70
+    storage: 1Gi
+    dataPath: /var/lib/postgresql
+    stopSeconds: 35
+    resources: {requests: {cpu: 75m, memory: 96Mi}, limits: {cpu: 500m, memory: 256Mi}}
+  rabbitmq:
+    port: 5672
+    uid: 999
+    gid: 999
+    storage: 2Gi
+    dataPath: /var/lib/rabbitmq
+    stopSeconds: 35
+    resources: {requests: {cpu: 150m, memory: 192Mi}, limits: {cpu: "1", memory: 512Mi}}
+  keycloak:
+    port: 8080
+    uid: 1000
+    gid: 0
+    stopSeconds: 35
+    resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {cpu: "2", memory: 1200Mi}}
+  crm:
+    port: 8080
+    uid: 10001
+    gid: 10001
+    stopSeconds: 25
+    resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}
+  inventory:
+    port: 8080
+    uid: 10001
+    gid: 10001
+    stopSeconds: 25
+    resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}
+  billing:
+    port: 8080
+    uid: 10001
+    gid: 10001
+    stopSeconds: 25
+    resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}
+  middleware:
+    port: 8080
+    uid: 10001
+    gid: 10001
+    storage: 256Mi
+    dataPath: /var/lib/connectbridge/audit
+    stopSeconds: 25
+    resources: {requests: {cpu: 150m, memory: 320Mi}, limits: {cpu: "1", memory: 512Mi}}
+  kong:
+    port: 8000
+    uid: 1000
+    gid: 1000
+    stopSeconds: 35
+    resources: {requests: {cpu: 100m, memory: 96Mi}, limits: {cpu: "1", memory: 384Mi}}

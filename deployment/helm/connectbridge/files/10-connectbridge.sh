@@ -1,0 +1,1 @@
+../../../../database/postgresql/10-connectbridge.sh

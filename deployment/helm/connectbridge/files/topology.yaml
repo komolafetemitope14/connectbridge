@@ -1,0 +1,16 @@
+profiles:
+  app: [crm, inventory, billing, middleware]
+  data: [postgresql]
+  identity: [identity-db, keycloak]
+  messaging: [rabbitmq]
+  gateway: [kong]
+
+# Pod-to-pod flows. Loopback port-forward traffic is handled by kubelet.
+# The policy template derives both ingress and egress from this graph.
+destinations:
+  crm: [postgresql, keycloak]
+  inventory: [postgresql, keycloak]
+  billing: [postgresql, keycloak, rabbitmq]
+  middleware: [postgresql, keycloak, rabbitmq, crm, inventory]
+  keycloak: [identity-db]
+  kong: [middleware]

@@ -63,12 +63,7 @@ def write_new(path, contents, mode=0o600):
         file.write(contents)
 
 
-def main():
-    if ENV.exists() or PRIVATE.exists():
-        raise SystemExit("Phase 9 bootstrap material already exists. Preserve it with the database volume.")
-    PRIVATE.mkdir(parents=True, mode=0o700)
-    passwords = {name: secrets.token_urlsafe(32) for name in ROLES}
-    service_secrets = {name: secrets.token_urlsafe(32) for name in SERVICES}
+def build_realm(passwords, service_secrets):
     users = [
         {"username": name, "enabled": True, "realmRoles": roles,
          "firstName": "Local", "lastName": name, "email": f"{name}@example.invalid",
@@ -95,7 +90,7 @@ def main():
         users.append({"username": f"service-account-{name}", "enabled": True,
                       "serviceAccountClientId": name, "realmRoles": [permission]})
         scope_mappings.append({"client": name, "roles": [permission]})
-    realm = {
+    return {
         "realm": "connectbridge", "enabled": True, "sslRequired": "external",
         "registrationAllowed": False, "bruteForceProtected": True,
         "accessTokenLifespan": 300, "accessCodeLifespan": 60,
@@ -105,6 +100,15 @@ def main():
                   human_permissions + [permission for _, permission in SERVICES.values()]]},
         "clients": clients, "users": users, "scopeMappings": scope_mappings,
     }
+
+
+def main():
+    if ENV.exists() or PRIVATE.exists():
+        raise SystemExit("Phase 9 bootstrap material already exists. Preserve it with the database volume.")
+    PRIVATE.mkdir(parents=True, mode=0o700)
+    passwords = {name: secrets.token_urlsafe(32) for name in ROLES}
+    service_secrets = {name: secrets.token_urlsafe(32) for name in SERVICES}
+    realm = build_realm(passwords, service_secrets)
     write_new(PRIVATE / "test-identities.json",
               json.dumps({"users": passwords, "services": service_secrets}))
     # The bind mount is read-only and the enclosing host directory is private.

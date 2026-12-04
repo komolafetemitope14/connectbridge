@@ -1,0 +1,241 @@
+{{- $topology := .Files.Get "files/topology.yaml" | fromYaml -}}
+{{- $names := required "profile must be app, data, identity, messaging or gateway" (index $topology.profiles .Values.profile) -}}
+{{- if ne .Release.Namespace (printf "connectbridge-%s" .Values.profile) -}}
+  {{- fail (printf "profile %s requires namespace connectbridge-%s" .Values.profile .Values.profile) -}}
+{{- end -}}
+{{- range .Values.paused }}
+  {{- if not (has . $names) }}
+    {{- fail (printf "cannot pause workload %s outside the selected profile" .) }}
+  {{- end }}
+{{- end }}
+{{- $images := .Files.Get "files/images.json" | fromJson -}}
+{{- range $name := $names }}
+{{- $workload := index $.Values.workloads $name }}
+{{- $component := dict "name" $name "root" $ "workload" $workload "images" $images }}
+{{- $files := include "connectbridge.files" $component }}
+{{- $config := include "connectbridge.config" $component }}
+{{- $secretEnv := include "connectbridge.secretEnv" $component }}
+{{- $fileSecret := dict "keycloak" "keycloak-realm" "rabbitmq" "rabbitmq-definitions" }}
+{{- $mounts := dict "postgresql" "/docker-entrypoint-initdb.d" "identity-db" "/docker-entrypoint-initdb.d" "keycloak" "/opt/connectbridge" "rabbitmq" "/etc/rabbitmq/conf.d/90-connectbridge.conf" "kong" "/etc/kong/connectbridge.yaml" }}
+{{- $subPaths := dict "rabbitmq" "90-connectbridge.conf" "kong" "connectbridge.yaml" }}
+{{- $isDb := has $name (list "postgresql" "identity-db") }}
+{{- $security := include "connectbridge.security" (dict "readOnly" (not (eq $name "keycloak"))) }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  {{- include "connectbridge.metadata" $component | nindent 2 }}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  {{- include "connectbridge.metadata" $component | nindent 2 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "connectbridge.selector" $component | nindent 4 }}
+  ports:
+    - name: service
+      port: {{ $workload.port }}
+      targetPort: service
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  {{- include "connectbridge.metadata" $component | nindent 2 }}
+data:
+  {{- $config | nindent 2 }}
+{{- if $files }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-files
+  namespace: {{ $.Release.Namespace }}
+data:
+  {{- $files | nindent 2 }}
+{{- end }}
+{{- if $workload.storage }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  {{- include "connectbridge.metadata" $component | nindent 2 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ $.Values.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ $workload.storage }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  {{- include "connectbridge.metadata" $component | nindent 2 }}
+spec:
+  replicas: {{ ternary 0 1 (has $name $.Values.paused) }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "connectbridge.selector" $component | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "connectbridge.selector" $component | nindent 8 }}
+        app.kubernetes.io/instance: {{ $.Release.Name }}
+      annotations:
+        checksum/config: {{ printf "%s\n%s" $config $files | sha256sum }}
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ $workload.stopSeconds }}
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      {{- if eq $name "rabbitmq" }}
+      hostname: rabbitmq
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $workload.uid }}
+        runAsGroup: {{ $workload.gid }}
+        fsGroup: {{ $workload.gid }}
+        seccompProfile:
+          type: RuntimeDefault
+      {{- if $workload.storage }}
+      initContainers:
+        - name: prepare-data
+          image: {{ include "connectbridge.image" $component }}
+          imagePullPolicy: Never
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              umask 077
+              mkdir -p /state/data
+              test -O /state/data
+              chmod 0700 /state/data
+              {{- if $isDb }}
+              mkdir -p /socket/run
+              test -O /socket/run
+              chmod 0700 /socket/run
+              {{- end }}
+          securityContext:
+            {{- include "connectbridge.security" (dict "readOnly" true) | nindent 12 }}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 32Mi}
+          volumeMounts:
+            - name: data
+              mountPath: /state
+            {{- if $isDb }}
+            - name: postgres-socket
+              mountPath: /socket
+            {{- end }}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "connectbridge.image" $component }}
+          imagePullPolicy: Never
+          {{- if eq $name "keycloak" }}
+          args: ["start", "--import-realm"]
+          {{- end }}
+          ports:
+            - name: service
+              containerPort: {{ $workload.port }}
+          envFrom:
+            - configMapRef:
+                name: {{ $name }}
+          {{- if $secretEnv }}
+          env:
+            {{- $secretEnv | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- $security | nindent 12 }}
+          resources:
+            {{- toYaml $workload.resources | nindent 12 }}
+          {{- $isBroker := eq $name "rabbitmq" }}
+          startupProbe:
+            {{- include "connectbridge.probe" (merge (dict "phase" "startup") $component) | nindent 12 }}
+            periodSeconds: 5
+            timeoutSeconds: {{ ternary 2 4 $isBroker }}
+            failureThreshold: 36
+          readinessProbe:
+            {{- include "connectbridge.probe" (merge (dict "phase" "ready") $component) | nindent 12 }}
+            periodSeconds: {{ ternary 20 10 $isBroker }}
+            timeoutSeconds: {{ ternary 12 6 $isBroker }}
+          livenessProbe:
+            {{- include "connectbridge.probe" (merge (dict "phase" "live") $component) | nindent 12 }}
+            periodSeconds: 20
+            timeoutSeconds: {{ ternary 2 6 $isBroker }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if $isDb }}
+            - name: postgres-socket
+              mountPath: /run/postgresql
+              subPath: run
+            {{- end }}
+            {{- if $workload.storage }}
+            - name: data
+              mountPath: {{ $workload.dataPath }}
+              subPath: data
+            {{- end }}
+            {{- if $files }}
+            - name: files
+              mountPath: {{ index $mounts $name }}
+              readOnly: true
+              {{- if hasKey $subPaths $name }}
+              subPath: {{ index $subPaths $name }}
+              {{- end }}
+            {{- end }}
+            {{- if eq $name "rabbitmq" }}
+            - name: private-files
+              mountPath: /etc/rabbitmq/connectbridge-definitions.json
+              subPath: connectbridge-definitions.json
+              readOnly: true
+            {{- else if eq $name "keycloak" }}
+            - name: private-files
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+            {{- else if eq $name "kong" }}
+            - name: runtime
+              mountPath: /kong-runtime
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+        {{- if $isDb }}
+        - name: postgres-socket
+          emptyDir:
+            sizeLimit: 8Mi
+        {{- end }}
+        {{- if $workload.storage }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $name }}
+        {{- end }}
+        {{- if $files }}
+        - name: files
+          configMap:
+            name: {{ $name }}-files
+            defaultMode: 0444
+        {{- end }}
+        {{- if hasKey $fileSecret $name }}
+        - name: private-files
+          secret:
+            secretName: {{ index $fileSecret $name }}
+            defaultMode: 0440
+        {{- end }}
+        {{- if eq $name "kong" }}
+        - name: runtime
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- end }}
+{{- end }}

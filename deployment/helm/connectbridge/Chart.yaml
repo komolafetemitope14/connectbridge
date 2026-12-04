@@ -1,0 +1,6 @@
+apiVersion: v2
+name: connectbridge
+description: Namespace-scoped releases for the local ConnectBridge stack
+type: application
+version: 0.1.0
+kubeVersion: ">=1.25.0-0"

@@ -1,0 +1,1 @@
+../../../../identity/keycloak/init-db.sh

@@ -1,0 +1,1 @@
+../../../../identity/keycloak/health.sh
