@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify running Kind workloads, image ancestry and persistent claims."""
+import argparse
 import json
 from pathlib import Path
 import subprocess
@@ -26,6 +27,14 @@ def platform_for(digest, index, manifest):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--restart-baseline", type=Path,
+                        help="JSON Pod snapshot from before verification to detect new restarts")
+    args = parser.parse_args()
+    baseline = {}
+    if args.restart_baseline:
+        baseline = {pod["uid"]: pod["containers"]
+                    for pod in json.loads(args.restart_baseline.read_text()).values()}
     named = {}
     for pod in read(*kube, "get", "pods", "-A", "-o", "json")["items"]:
         ns = pod["metadata"]["namespace"]
@@ -49,15 +58,25 @@ def main():
         expected = read(*node, "crictl", "inspecti", tag)["status"]["id"]
         configs = spec["containers"] + spec.get("initContainers", [])
         actual = {c["name"]: c for c in status["containerStatuses"] + status.get("initContainerStatuses", [])}
+        prior = baseline.get(pod["metadata"]["uid"], {})
         for container in configs:
             assert container["image"] == tag and container["imagePullPolicy"] == "Never"
             assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]
             assert not container["securityContext"]["allowPrivilegeEscalation"]
             current = actual[container["name"]]
-            assert current["restartCount"] == 0, (name, container["name"], current["restartCount"])
+            prior_container = prior[container["name"]] if prior else {"restartCount": 0}
+            assert current["restartCount"] == prior_container["restartCount"], (
+                name, container["name"], current["restartCount"], prior_container["restartCount"]
+            )
+            previous_termination = current.get("lastState", {}).get("terminated", {}).get("reason")
+            assert previous_termination == prior_container.get("previousTermination"), (
+                name, container["name"], previous_termination
+            )
             digest = current["imageID"].rsplit("@", 1)[-1]
             assert platform_for(digest, index, lock["manifest"]) == expected
-        print(f"PASS {ns}/{name}: Ready, probes, limits, security, restarts=0, config {expected}", flush=True)
+        restarts = sum(c["restartCount"] for c in actual.values())
+        print(f"PASS {ns}/{name}: Ready, probes, limits, security, restarts={restarts} "
+              f"(0 new), config {expected}", flush=True)
         permission = subprocess.run(kube + ["-n", ns, "auth", "can-i", "get", "secrets", "--as",
                                             f"system:serviceaccount:{ns}:{name}"],
                                     capture_output=True, text=True, timeout=10)

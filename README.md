@@ -3,7 +3,7 @@
 ## Secure Enterprise Middleware and API Integration Platform
 
 ![Status](https://img.shields.io/badge/Status-Active_Development-orange)
-![Progress](https://img.shields.io/badge/Progress-65.74%25-blue)
+![Progress](https://img.shields.io/badge/Progress-66.67%25-blue)
 ![Java](https://img.shields.io/badge/Java-21-red)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.3-green)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-1.37.0-326CE5)
@@ -12,11 +12,11 @@
 ![Tests](https://img.shields.io/badge/Java_Tests-93_Passed-brightgreen)
 ![Infrastructure](https://img.shields.io/badge/Infrastructure-Local-success)
 
-**Current Phase:** Phase 11 — Helm Application Deployment
+**Latest Completed Phase:** Phase 11 — Helm Application Deployment
 
-**Overall Progress:** 65.74%
+**Overall Progress:** 66.67%
 
-**Last Updated:** December 4, 2026
+**Last Updated:** December 5, 2026
 
 ---
 
@@ -302,7 +302,7 @@ sequenceDiagram
 | Local Kubernetes | Kind | Implemented |
 | Infrastructure as Code | Terraform | Implemented |
 | Configuration Management | Ansible | Implemented |
-| Kubernetes Packaging | Helm | In Progress |
+| Kubernetes Packaging | Helm | Implemented |
 | Security Scanning | Trivy | Used; Consolidation Planned |
 | Log Collection | Grafana Alloy | Planned |
 | Centralized Logging | Grafana Loki | Planned |
@@ -537,11 +537,12 @@ Four persistent volume claims provide storage for:
 
 ### Current Deployment Status
 
-The Phase 11 validation baseline demonstrated:
+The Phase 11 release checkpoint recorded the following on the local Kind cluster:
 
 - Nine healthy ConnectBridge workloads.
+- Nine healthy Kubernetes system Pods.
 - Five deployed Helm releases.
-- Four bound persistent volume claims.
+- Four preserved persistent volume bindings.
 - Eight verified locked container images.
 - Fourteen permitted network paths.
 - Five denied network paths.
@@ -550,7 +551,10 @@ The Phase 11 validation baseline demonstrated:
 - Persistent data retention during workload replacement.
 - Controlled Middleware outage and recovery.
 
-Helm upgrade and rollback validation remains in progress.
+Assignment C verified a controlled Middleware Helm upgrade from revision 4
+to revision 5, then restored revision 4's configuration as revision 6.
+The Recreate deployment strategy caused brief Middleware downtime during
+Pod replacement.
 
 See the [Phase 11 verification report](docs/phase-11-verification.md).
 
@@ -843,11 +847,11 @@ The development process has included controlled testing of:
 - Gateway upstream failures.
 - Gateway timeout handling.
 - Application workload replacement.
+- Helm upgrade and rollback with persistent data verification.
 - Kubernetes network isolation.
 
 ### Remaining Reliability Validation
 
-- Helm upgrade and rollback verification.
 - Comprehensive cross-component failure testing.
 - Sustained workload and performance testing.
 - Backup and restore exercises.
@@ -866,28 +870,28 @@ rather than continuous production monitoring.
 | Validation Area | Recorded Result |
 |---|---|
 | Kubernetes Infrastructure Acceptance Tests | 39/39 passed |
-| Java Regression Tests at Phase 10 | 93 passed |
-| Java Test Failures at Phase 10 | 0 |
-| Java Test Errors at Phase 10 | 0 |
-| Java Test Skips at Phase 10 | 0 |
+| Java Regression Tests at Phase 11 | 93 passed |
+| Java Test Failures at Phase 11 | 0 |
+| Java Test Errors at Phase 11 | 0 |
+| Java Test Skips at Phase 11 | 0 |
 | ConnectBridge Kubernetes Workloads | 9/9 healthy |
+| Kubernetes System Pods | 9/9 healthy |
 | Helm Releases | 5 deployed |
-| Persistent Volume Claims | 4 bound |
+| Persistent Volume Bindings | 4 preserved and bound |
 | Locked Container Images | 8 verified |
 | Permitted Network Paths | 14 passed |
 | Denied Network Paths | 5 passed |
-| Completed Orders in Phase 11 Baseline | 4 |
-| Duplicate Invoices in Phase 11 Baseline | 0 |
+| Completed Orders at Phase 11 Checkpoint | 6 |
+| Persisted Invoices | 1 per completed order |
 | Authenticated End-to-End Workflow | Passed |
 | Controlled Middleware Outage Recovery | Passed |
-| Helm Upgrade and Rollback | In Progress |
+| Helm Upgrade and Rollback | Passed |
 
 ### Business Transaction Integrity
 
-The Phase 11 persistence baseline recorded four completed orders,
-each associated with exactly one persisted invoice.
-
-This demonstrates duplicate prevention within the tested scenarios.
+All four baseline orders and both orders created during Assignment C
+remained intact at the final checkpoint. Each of the six completed orders
+had exactly one persisted invoice.
 
 ### Security Validation
 
@@ -1176,7 +1180,7 @@ sessions or documented Docker Compose deployment.
 
 ### Overall Progress
 
-**65.74% — Active Development**
+**66.67% — 12 of 18 phases completed**
 
 The percentage is calculated using equally weighted implementation
 phases and the current phase's completed milestones. It is not an
@@ -1195,7 +1199,7 @@ estimate of remaining engineering effort.
 | 8 | RabbitMQ Messaging Integration | Completed |
 | 9 | Keycloak Authentication and Authorization | Completed |
 | 10 | Kong API Gateway Integration | Completed |
-| 11 | Helm Application Deployment | In Progress |
+| 11 | Helm Application Deployment | Completed |
 | 12 | Consolidated Trivy Security Scanning | Pending |
 | 13 | Grafana, Alloy and Loki Observability | Pending |
 | 14 | GitHub Actions CI Pipeline | Pending |
@@ -1226,7 +1230,7 @@ estimate of remaining engineering effort.
 - [x] Kubernetes application deployment
 - [x] Kubernetes NetworkPolicy validation
 - [x] Persistent volume validation
-- [ ] Complete Helm upgrade and rollback verification
+- [x] Helm upgrade and rollback verification
 - [ ] Consolidated Trivy security scanning
 - [ ] Grafana Alloy and Loki integration
 - [ ] Grafana operational dashboards
@@ -1237,9 +1241,10 @@ estimate of remaining engineering effort.
 - [ ] User acceptance testing
 - [ ] Final documentation and release
 
-### Current Milestone: Phase 11
+### Latest Completed Milestone: Phase 11
 
-Phase 11 is approximately 83.33% complete.
+Phase 11 passed all 12 milestones. The next implementation phase is
+Phase 12, Consolidated Trivy Security Scanning.
 
 Completed milestones include:
 
@@ -1253,13 +1258,8 @@ Completed milestones include:
 - API Gateway deployment.
 - Network security validation.
 - Authenticated business workflow validation.
-
-Remaining milestones:
-
-- Controlled Helm upgrade and rollback.
-- Post-rollback persistence verification.
-- Final regression and security validation.
-- Phase 11 documentation and release completion.
+- Controlled Helm upgrade and rollback with persistence verification.
+- Final runtime, Java, configuration and source-secret regression.
 
 ---
 
@@ -1326,7 +1326,6 @@ The current implementation has the following limitations:
   handled carefully.
 - Persistent volume retention during release uninstall has not
   been established.
-- Helm upgrade and rollback validation remains in progress.
 - Centralized observability is not yet implemented.
 - Continuous integration automation remains planned.
 - Sustained performance benchmarks remain incomplete.
