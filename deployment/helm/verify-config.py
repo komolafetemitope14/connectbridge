@@ -47,8 +47,17 @@ def main():
     images = json.loads((CHART / "files/images.json").read_text())
     phase9 = (ROOT / "deployment/docker/phase9-images.env").read_text()
     phase10 = (ROOT / "deployment/docker/compose.phase10.yaml").read_text()
-    for name, image in images.items():
-        assert image["source"] in (phase10 if name == "kong" else phase9), name
+    phase12 = ROOT / "deployment/docker/phase12-images.env"
+    if phase12.exists():
+        compose_keys = {"postgresql": "CB_PHASE9_POSTGRES_IMAGE", "rabbitmq": "CB_PHASE9_RABBIT_IMAGE",
+                        "keycloak": "CB_KEYCLOAK_IMAGE", "kong": "CB_PHASE10_KONG_IMAGE",
+                        **{name: f"CB_PHASE9_{name.upper()}_IMAGE" for name in ("crm", "inventory", "billing", "middleware")}}
+        compose = dict(line.split("=", 1) for line in phase12.read_text().splitlines()
+                       if line and not line.startswith("#"))
+        assert compose == {key: images[name]["source"] for name, key in compose_keys.items()}
+    else:
+        for name, image in images.items():
+            assert image["source"] in (phase10 if name == "kong" else phase9), name
 
     memory = {"requests": 0, "limits": 0}
     for name, ns in NAMESPACES.items():

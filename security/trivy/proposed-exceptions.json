@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "status": "proposed",
+  "exceptions": [
+    {
+      "kind": "vulnerability",
+      "match": {
+        "scope": "image-keycloak",
+        "id": "CVE-2026-91403",
+        "package": "java-21-openjdk-headless",
+        "installed_version": "1:21.0.13.1.2-1.2.el9",
+        "image_digest": "sha256:32ffe12ad061abec8352db15ae0f15b8d5b955319c103dcacc30b84344683e2f"
+      },
+      "reason": "Red Hat mitigates this trust-store issue in its RHEL CA package. The locked image carries the exact advisory revision, while Trivy still reports the OpenJDK RPM finding.",
+      "evidence": "https://access.redhat.com/security/cve/CVE-2026-91403 ; https://access.redhat.com/errata/RHSA-2026:88459 ; Assignment B Keycloak trust-store evidence",
+      "compensating_controls": "Private NetworkPolicies and loopback frontend; local PostgreSQL and internal HTTP; recheck before enabling external workloads or TLS integrations.",
+      "remediation_status": "Vendor trust-store backport present; retain scanner finding pending explicit scope review",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "vulnerability",
+      "match": {
+        "scope": "image-keycloak",
+        "id": "CVE-2026-102554",
+        "package": "com.google.guava:guava",
+        "installed_version": "33.6.0-jre",
+        "image_digest": "sha256:32ffe12ad061abec8352db15ae0f15b8d5b955319c103dcacc30b84344683e2f"
+      },
+      "reason": "Open pending a supported Keycloak build containing fixed JRE Guava. The affected native Java deserialization path was not exercised by the documented local token workflows.",
+      "evidence": "https://github.com/google/guava/releases/tag/v33.7.2 ; Phase 12 Assignment A image-keycloak.json",
+      "compensating_controls": "Private NetworkPolicies and loopback frontend; local PostgreSQL and internal HTTP; recheck before enabling external workloads or TLS integrations.",
+      "remediation_status": "Vendor image update pending",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0109",
+        "resource": "app.yaml",
+        "fingerprint": "36cf26c8a6011a7dc34c8bdfbd965291464bdcadfb7901011bd728bea15174da"
+      },
+      "reason": "The exact flagged text is a public endpoint or shell/SQL reference to values injected from a Secret. The public render contains no embedded credential value.",
+      "evidence": "Assignment A exact rendered YAML and sanitized Trivy report; Assignment B candidate provenance and smoke evidence",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0109",
+        "resource": "data.yaml",
+        "fingerprint": "995f33807debdbb9b60928ae5a2e11ba345454a2284dd00ecf57d055467e0e86"
+      },
+      "reason": "The exact flagged text is a public endpoint or shell/SQL reference to values injected from a Secret. The public render contains no embedded credential value.",
+      "evidence": "Assignment A exact rendered YAML and sanitized Trivy report; Assignment B candidate provenance and smoke evidence",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0014",
+        "resource": "identity.yaml",
+        "fingerprint": "e12e4bf6a89e092dd3d5e338ea36dc968c6cc42d4495ac2c2aed376000f167d3"
+      },
+      "reason": "The currently released Keycloak image performs build augmentation on startup. The optimized read-only candidate requires separate promotion approval.",
+      "evidence": "Assignment A exact rendered YAML and sanitized Trivy report; Assignment B candidate provenance and smoke evidence",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "Pending candidate promotion",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0109",
+        "resource": "identity.yaml",
+        "fingerprint": "2d2f504caabb7bc48a35673f608717db34b90f280037292875d7f5183f437dcd"
+      },
+      "reason": "The exact flagged text is a public endpoint or shell/SQL reference to values injected from a Secret. The public render contains no embedded credential value.",
+      "evidence": "Assignment A exact rendered YAML and sanitized Trivy report; Assignment B candidate provenance and smoke evidence",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-dockerfiles",
+        "id": "DS-0002",
+        "resource": "identity/keycloak/Dockerfile",
+        "fingerprint": "48b5b7ef6eda136caa09d93e53ff29243b58a49c5af68b71c26c9a0b7f91b105"
+      },
+      "reason": "Keycloak inherits UID 1000; Dockerfile analysis lacks parent-user coverage. RabbitMQ starts with the vendor entrypoint by default, while Helm supplies UID 999 and the candidate image declares that UID.",
+      "evidence": "Assignment A exact rendered YAML and sanitized Trivy report; Assignment B candidate provenance and smoke evidence",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-dockerfiles",
+        "id": "DS-0002",
+        "resource": "messaging/rabbitmq/Dockerfile",
+        "fingerprint": "48b5b7ef6eda136caa09d93e53ff29243b58a49c5af68b71c26c9a0b7f91b105"
+      },
+      "reason": "Keycloak inherits UID 1000; Dockerfile analysis lacks parent-user coverage. RabbitMQ starts with the vendor entrypoint by default, while Helm supplies UID 999 and the candidate image declares that UID.",
+      "evidence": "Assignment A exact rendered YAML and sanitized Trivy report; Assignment B candidate provenance and smoke evidence",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "Pending candidate promotion",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry"
+    }
+  ]
+}

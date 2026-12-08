@@ -5,6 +5,8 @@ paused: []
 networkPolicy: true
 storageClass: standard
 keycloakFrontend: http://127.0.0.1:8090
+# Set only with a verified image built using the identity profile's Keycloak options.
+keycloakOptimizedManifest: "sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2"
 
 # Sizes describe a single local replica. Limits are not reserved capacity.
 workloads:

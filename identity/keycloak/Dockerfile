@@ -14,3 +14,4 @@ FROM upstream
 COPY --from=rpm-update /rootfs/usr/lib64/libsqlite3.so.0* /usr/lib64/
 COPY --from=rpm-update /rootfs/usr/share/doc/sqlite-libs/ /usr/share/doc/sqlite-libs/
 COPY --from=rpm-update /rootfs/var/lib/rpm/ /var/lib/rpm/
+USER 1000

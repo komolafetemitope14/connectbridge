@@ -32,6 +32,7 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+        fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -78,8 +79,16 @@ spec:
               memory: 32Mi
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+          volumeMounts:
+            - name: web-content
+              mountPath: /tmp
+      volumes:
+        - name: web-content
+          emptyDir:
+            sizeLimit: 4Mi
 ---
 apiVersion: v1
 kind: Service
@@ -128,5 +137,6 @@ spec:
           memory: 32Mi
       securityContext:
         allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
         capabilities:
           drop: ["ALL"]

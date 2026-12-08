@@ -17,6 +17,8 @@ def run(*args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify only")
+    parser.add_argument("--lock", type=Path, default=Path(__file__).with_name("connectbridge") / "files/images.json",
+                        help="explicit staged or released image lock")
     args = parser.parse_args()
     node = run("kind", "get", "nodes", "--name", "connectbridge")
     if node != "connectbridge-control-plane":
@@ -27,7 +29,7 @@ def main():
         raise SystemExit("The image lock requires a linux/amd64 node")
     runtime = ("docker", "exec", node)
     ctr = (*runtime, "ctr", "-n", "k8s.io")
-    lock = json.loads(Path(__file__).with_name("connectbridge").joinpath("files/images.json").read_text())
+    lock = json.loads(args.lock.read_text())
     for name, image in lock.items():
         source, manifest = image["source"], image["manifest"]
         tag = f"docker.io/connectbridge-local/{name}:lock-{source.split(':')[-1]}"
@@ -35,13 +37,16 @@ def main():
                                     "--format", "{{json .Descriptor}}", source))
         if descriptor["digest"] != manifest:
             raise SystemExit(f"{name}: Docker source platform manifest differs from the lock")
-        if not args.check:
+        rows = run(*ctr, "images", "ls", "name==" + tag).splitlines()
+        if not args.check and len(rows) == 1:
             subprocess.run(["docker", "tag", source, tag], check=True)
             subprocess.run(["kind", "load", "docker-image", "--name", "connectbridge", tag], check=True)
-        rows = run(*ctr, "images", "ls", "name==" + tag).splitlines()
+            rows = run(*ctr, "images", "ls", "name==" + tag).splitlines()
         if len(rows) != 2 or rows[1].split()[0] != tag:
             raise SystemExit(f"{name}: expected tag missing from containerd")
         target = rows[1].split()[2]
+        if target not in {source.split("@", 1)[1], manifest}:
+            raise SystemExit(f"{name}: runtime index differs from the lock")
         content = json.loads(run(*ctr, "content", "get", target))
         if target != manifest:
             matching = [item["digest"] for item in content.get("manifests", [])

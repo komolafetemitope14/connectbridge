@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "images": {
+    "postgresql": {
+      "source": "connectbridge-phase6/postgres@sha256:6aad1e9a520924daa1ec3443305a9e7b8b5f5bfd9c9360df0e392a47b5725c79",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:488fa9eb8fd9c14696625d1bc647d5f1dffb0e8c57b8df7ad7815960ae19f3c5",
+      "config": "sha256:60f90283ce917ab6c66582eeaf0c5e2b843de02b091ecd4c47a1545af7d06fcc",
+      "kind_tag": "docker.io/connectbridge-local/postgresql:lock-6aad1e9a520924daa1ec3443305a9e7b8b5f5bfd9c9360df0e392a47b5725c79",
+      "retained_base": {
+        "source": "connectbridge-phase6/postgres@sha256:6aad1e9a520924daa1ec3443305a9e7b8b5f5bfd9c9360df0e392a47b5725c79",
+        "manifest": "sha256:488fa9eb8fd9c14696625d1bc647d5f1dffb0e8c57b8df7ad7815960ae19f3c5"
+      },
+      "dockerfile": "database/postgresql/Dockerfile",
+      "scan": {
+        "file": "image-postgresql.json",
+        "sha256": "sha256:8de2f0740b0b2c1ed7b0e82946409b11fd19dac13d64a698b13a2ec5e6490c99"
+      }
+    },
+    "rabbitmq": {
+      "source": "connectbridge-phase12-b/rabbitmq@sha256:9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2",
+      "config": "sha256:55680b47f4c400ff22cc9f75161e7d1c611afb6b5dde61707c97ec1d22465dd5",
+      "kind_tag": "docker.io/connectbridge-local/rabbitmq:lock-9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2",
+      "retained_base": {
+        "source": "connectbridge-phase8/rabbitmq@sha256:fe62b7eef52163625c6aa949f901b26a556821532673f267113817d0f6bd78b4",
+        "manifest": "sha256:e8dbc7e7da2d17ee62f1c44cc420fcef891796fcc958b6327fe381f0d4052ee3"
+      },
+      "dockerfile": "security/trivy/candidates/ubuntu.Dockerfile",
+      "dockerfile_sha256": "sha256:19b8b5a368ce9346a00efa6f6cc4b960444dd112e507abca56b97c2bf820b082",
+      "apt_pins": {
+        "bsdutils": "1:2.41.3-3ubuntu2.4",
+        "libblkid1": "2.41.3-3ubuntu2.4",
+        "libmount1": "2.41.3-3ubuntu2.4",
+        "libsmartcols1": "2.41.3-3ubuntu2.4",
+        "libssl3t64": "3.5.5-1ubuntu3.8",
+        "libuuid1": "2.41.3-3ubuntu2.4",
+        "login": "1:4.16.0-2+really2.41.3-3ubuntu2.4",
+        "mount": "2.41.3-3ubuntu2.4",
+        "openssl": "3.5.5-1ubuntu3.8",
+        "openssl-provider-legacy": "3.5.5-1ubuntu3.8",
+        "perl-base": "5.40.1-7ubuntu0.5",
+        "util-linux": "2.41.3-3ubuntu2.4"
+      },
+      "scan": {
+        "file": "candidate-rabbitmq.json",
+        "sha256": "sha256:eb800eb34643026d726fa0aaeaa1e7644c56160daaa6c89d374dd21d9a48a34e"
+      }
+    },
+    "keycloak": {
+      "source": "connectbridge-phase12-b/keycloak@sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
+      "config": "sha256:7926c0b391b3128b97a1aa52d4b336920d1059167f961800ca11b0f85ee97684",
+      "kind_tag": "docker.io/connectbridge-local/keycloak:lock-c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
+      "retained_base": {
+        "source": "connectbridge-phase9/keycloak@sha256:32ffe12ad061abec8352db15ae0f15b8d5b955319c103dcacc30b84344683e2f",
+        "manifest": "sha256:c1d7df0a0940547d6ee0f6a6e3b1ce7a0ae47808092ffa2d85588b069a06c08f"
+      },
+      "dockerfile": "security/trivy/candidates/keycloak.Dockerfile",
+      "dockerfile_sha256": "sha256:5ae1f27eeb5e3652bddc7b07a739e7ee7a5ae2aa89793304ac2f3a0dd9468367",
+      "apt_pins": {},
+      "scan": {
+        "file": "candidate-keycloak.json",
+        "sha256": "sha256:3940b80b09c393e1e3f9737d68131fa9672eb3820f8e27d8cf63f67871b29d0c"
+      }
+    },
+    "crm": {
+      "source": "connectbridge-phase12-b/crm@sha256:428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e",
+      "config": "sha256:173715530268550748ffff6dcb2e05e8307254fef624539960d47e0bb0264aa9",
+      "kind_tag": "docker.io/connectbridge-local/crm:lock-428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e",
+      "retained_base": {
+        "source": "connectbridge-phase9/crm@sha256:2e3be84e583693cf4d90507c8a54f5ef050a3fc909e602a81da1d305ddc5a2de",
+        "manifest": "sha256:de9745caf8628ae9851f660bab3e133f2a5a4c2778977d8518903e51ed4b4e4b"
+      },
+      "dockerfile": "security/trivy/candidates/ubuntu.Dockerfile",
+      "dockerfile_sha256": "sha256:19b8b5a368ce9346a00efa6f6cc4b960444dd112e507abca56b97c2bf820b082",
+      "apt_pins": {
+        "libssl3t64": "3.0.13-0ubuntu3.18",
+        "openssl": "3.0.13-0ubuntu3.18"
+      },
+      "scan": {
+        "file": "candidate-crm.json",
+        "sha256": "sha256:864945bd599f06adae2655a8726e51cf2f87e6e52b910346e8a0923ac9ac5fc5"
+      }
+    },
+    "inventory": {
+      "source": "connectbridge-phase12-b/inventory@sha256:4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd",
+      "config": "sha256:2935d76fcf86451c01831a75991f51d8063057b996cf400ee5d3142804698d25",
+      "kind_tag": "docker.io/connectbridge-local/inventory:lock-4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd",
+      "retained_base": {
+        "source": "connectbridge-phase9/inventory@sha256:d9884e1342090dd3771d7e7fe3d2e8fe14bf4eb0b3a193dc6ab2a4c8d0903db2",
+        "manifest": "sha256:93d21f3eed0eff2541613027415ef140a549a66f5100cfe39fe079520abed62e"
+      },
+      "dockerfile": "security/trivy/candidates/ubuntu.Dockerfile",
+      "dockerfile_sha256": "sha256:19b8b5a368ce9346a00efa6f6cc4b960444dd112e507abca56b97c2bf820b082",
+      "apt_pins": {
+        "libssl3t64": "3.0.13-0ubuntu3.18",
+        "openssl": "3.0.13-0ubuntu3.18"
+      },
+      "scan": {
+        "file": "candidate-inventory.json",
+        "sha256": "sha256:5cd4949c5cbf4ae98e5f03956fdea75e33e78f495172211196d719c0b6fa89ca"
+      }
+    },
+    "billing": {
+      "source": "connectbridge-phase12-b/billing@sha256:6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0",
+      "config": "sha256:cbfb71b49dc28396f09a25e31bc577b2d7e8b3a263b1008dc420275a99f69278",
+      "kind_tag": "docker.io/connectbridge-local/billing:lock-6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0",
+      "retained_base": {
+        "source": "connectbridge-phase9/billing@sha256:47c8830417aa7cde64151212c8e2c03ff24bf964e70368130d1750bca1f5401f",
+        "manifest": "sha256:b6e4f376e415fad225c8aa2d98e9f68e62b7fbc419e5384280825a9565e87cac"
+      },
+      "dockerfile": "security/trivy/candidates/ubuntu.Dockerfile",
+      "dockerfile_sha256": "sha256:19b8b5a368ce9346a00efa6f6cc4b960444dd112e507abca56b97c2bf820b082",
+      "apt_pins": {
+        "libssl3t64": "3.0.13-0ubuntu3.18",
+        "openssl": "3.0.13-0ubuntu3.18"
+      },
+      "scan": {
+        "file": "candidate-billing.json",
+        "sha256": "sha256:6cabdc14b942265e82541a0c9d736c319e62d5874136dc30b7d976c53a21c463"
+      }
+    },
+    "middleware": {
+      "source": "connectbridge-phase12-b/middleware@sha256:93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93",
+      "config": "sha256:543c964076c59b2df837ef51a608716a32587bed0097d0015910ef31708aa12e",
+      "kind_tag": "docker.io/connectbridge-local/middleware:lock-93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93",
+      "retained_base": {
+        "source": "connectbridge-phase9/middleware@sha256:1dc31286f568bf2c0fbe59acf9f4224d52a73a5f76e02d2d2690cdca3d717de8",
+        "manifest": "sha256:d3904e168036af29c328fdfab91beb3f25d2c3611914876bb013be684c14d99f"
+      },
+      "dockerfile": "security/trivy/candidates/ubuntu.Dockerfile",
+      "dockerfile_sha256": "sha256:19b8b5a368ce9346a00efa6f6cc4b960444dd112e507abca56b97c2bf820b082",
+      "apt_pins": {
+        "libssl3t64": "3.0.13-0ubuntu3.18",
+        "openssl": "3.0.13-0ubuntu3.18"
+      },
+      "scan": {
+        "file": "candidate-middleware.json",
+        "sha256": "sha256:2a37cf22b9a4c4feb3f1f0b03e9c7ba8776ab6a662c8935095e1ab31cffbbba0"
+      }
+    },
+    "kong": {
+      "source": "connectbridge-phase12-b/kong@sha256:346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0",
+      "platform": "linux/amd64",
+      "platform_manifest": "sha256:346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0",
+      "config": "sha256:81128816c6b9c2da5573ea3319c1e806e6e5003dbb74e5f7dcc7d69a7e90bbc2",
+      "kind_tag": "docker.io/connectbridge-local/kong:lock-346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0",
+      "retained_base": {
+        "source": "connectbridge-phase10/kong@sha256:c92cf7dd9edaad6b9d1568b129aa7f9d2e89ce9f789c4a8b0c5980ef6a30b1cd",
+        "manifest": "sha256:357b77c2bd074a6b72ff60bd7b4515c66d068257c5b901b79205de478f8798d3"
+      },
+      "dockerfile": "security/trivy/candidates/ubuntu.Dockerfile",
+      "dockerfile_sha256": "sha256:19b8b5a368ce9346a00efa6f6cc4b960444dd112e507abca56b97c2bf820b082",
+      "apt_pins": {
+        "libssl3t64": "3.0.13-0ubuntu3.18",
+        "openssl": "3.0.13-0ubuntu3.18"
+      },
+      "scan": {
+        "file": "candidate-kong.json",
+        "sha256": "sha256:fe83a5f2276d782d93c42865871d9de659e4c44d9be66ce74c83835e26881c49"
+      }
+    }
+  }
+}

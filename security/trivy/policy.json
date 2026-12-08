@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "database_max_age_hours": {
+    "db": 48,
+    "java-db": 96
+  },
+  "maximum_exception_days": 90,
+  "approved_exceptions": [
+    {
+      "kind": "vulnerability",
+      "match": {
+        "scope": "image-keycloak",
+        "id": "CVE-2026-91403",
+        "package": "java-21-openjdk-headless",
+        "installed_version": "1:21.0.13.1.2-1.2.el9",
+        "image_digest": "sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2"
+      },
+      "reason": "Red Hat mitigates this trust-store issue in its RHEL CA package. The locked image carries the exact advisory revision, while Trivy still reports the OpenJDK RPM finding.",
+      "evidence": "https://access.redhat.com/security/cve/CVE-2026-91403 ; https://access.redhat.com/errata/RHSA-2026:88459 ; Assignment B Keycloak trust-store evidence; Assignment C exact candidate report digest and Keycloak trust-store check",
+      "compensating_controls": "Private NetworkPolicies and loopback frontend; local PostgreSQL and internal HTTP; recheck before enabling external workloads or TLS integrations.",
+      "remediation_status": "RHSA-2026:88459 CA backport verified in the effective JVM trust store. Retain the remaining OpenJDK scanner finding.",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry",
+      "review_at": "2026-12-12T00:00:00Z",
+      "exception_id": "C-JAVA-CA",
+      "environment": "local ConnectBridge development",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Assignment C Promotion Approval, 2026-12-05, C-JAVA-CA",
+        "at": "2026-12-05T11:29:43+00:00"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "match": {
+        "scope": "image-keycloak",
+        "id": "CVE-2026-102554",
+        "package": "com.google.guava:guava",
+        "installed_version": "33.6.0-jre",
+        "image_digest": "sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2"
+      },
+      "reason": "Open pending a supported Keycloak build containing fixed JRE Guava. The affected native Java deserialization path was not exercised by the documented local token workflows.",
+      "evidence": "https://github.com/google/guava/releases/tag/v33.7.2 ; Phase 12 Assignment A image-keycloak.json; Assignment C exact candidate report digest and Keycloak trust-store check",
+      "compensating_controls": "Private NetworkPolicies and loopback frontend; local PostgreSQL and internal HTTP; recheck before enabling external workloads or TLS integrations.",
+      "remediation_status": "Genuine residual vulnerability temporarily accepted for this local candidate. Track a supported compatible Keycloak bundle with the JRE fix.",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry",
+      "review_at": "2026-12-12T00:00:00Z",
+      "exception_id": "C-GUAVA",
+      "environment": "local ConnectBridge development",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Assignment C Promotion Approval, 2026-12-05, C-GUAVA",
+        "at": "2026-12-05T11:29:43+00:00"
+      }
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0109",
+        "resource": "app.yaml",
+        "fingerprint": "36cf26c8a6011a7dc34c8bdfbd965291464bdcadfb7901011bd728bea15174da"
+      },
+      "reason": "The exact flagged text is a public endpoint or shell/SQL reference to values injected from a Secret. The public render contains no embedded credential value.",
+      "evidence": "Assignment C staged public Helm render and byte-associated Trivy report",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry",
+      "review_at": "2026-12-12T00:00:00Z",
+      "exception_id": "C-CM-APP",
+      "environment": "local ConnectBridge development",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Assignment C Promotion Approval, 2026-12-05, C-CM-APP",
+        "at": "2026-12-05T11:29:43+00:00"
+      }
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0109",
+        "resource": "data.yaml",
+        "fingerprint": "995f33807debdbb9b60928ae5a2e11ba345454a2284dd00ecf57d055467e0e86"
+      },
+      "reason": "The exact flagged text is a public endpoint or shell/SQL reference to values injected from a Secret. The public render contains no embedded credential value.",
+      "evidence": "Assignment C staged public Helm render and byte-associated Trivy report",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry",
+      "review_at": "2026-12-12T00:00:00Z",
+      "exception_id": "C-CM-DATA",
+      "environment": "local ConnectBridge development",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Assignment C Promotion Approval, 2026-12-05, C-CM-DATA",
+        "at": "2026-12-05T11:29:43+00:00"
+      }
+    },
+    {
+      "kind": "misconfiguration",
+      "match": {
+        "scope": "config-helm-rendered",
+        "id": "KSV-0109",
+        "resource": "identity.yaml",
+        "fingerprint": "2d2f504caabb7bc48a35673f608717db34b90f280037292875d7f5183f437dcd"
+      },
+      "reason": "The exact flagged text is a public endpoint or shell/SQL reference to values injected from a Secret. The public render contains no embedded credential value.",
+      "evidence": "Assignment C staged public Helm render and byte-associated Trivy report",
+      "compensating_controls": "Non-root Helm Pods, dropped capabilities, RuntimeDefault seccomp, no API token mounts and restricted network paths.",
+      "remediation_status": "False positive in this exact scope",
+      "expires_at": "2026-12-19T00:00:00Z",
+      "required_approval": "Explicit repository owner approval of the exact exception and expiry",
+      "review_at": "2026-12-12T00:00:00Z",
+      "exception_id": "C-CM-IDENTITY",
+      "environment": "local ConnectBridge development",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Assignment C Promotion Approval, 2026-12-05, C-CM-IDENTITY",
+        "at": "2026-12-05T11:29:43+00:00"
+      }
+    }
+  ]
+}

@@ -9,6 +9,10 @@
   {{- end }}
 {{- end }}
 {{- $images := .Files.Get "files/images.json" | fromJson -}}
+{{- $optimizedManifest := .Values.keycloakOptimizedManifest -}}
+{{- if and (eq .Values.profile "identity") $optimizedManifest (ne $optimizedManifest $images.keycloak.manifest) -}}
+  {{- fail "keycloakOptimizedManifest must match the verified optimized Keycloak image in the chart lock" -}}
+{{- end -}}
 {{- range $name := $names }}
 {{- $workload := index $.Values.workloads $name }}
 {{- $component := dict "name" $name "root" $ "workload" $workload "images" $images }}
@@ -19,7 +23,8 @@
 {{- $mounts := dict "postgresql" "/docker-entrypoint-initdb.d" "identity-db" "/docker-entrypoint-initdb.d" "keycloak" "/opt/connectbridge" "rabbitmq" "/etc/rabbitmq/conf.d/90-connectbridge.conf" "kong" "/etc/kong/connectbridge.yaml" }}
 {{- $subPaths := dict "rabbitmq" "90-connectbridge.conf" "kong" "connectbridge.yaml" }}
 {{- $isDb := has $name (list "postgresql" "identity-db") }}
-{{- $security := include "connectbridge.security" (dict "readOnly" (not (eq $name "keycloak"))) }}
+{{- $optimizedKeycloak := and (eq $name "keycloak") (ne $optimizedManifest "") }}
+{{- $security := include "connectbridge.security" (dict "readOnly" (or (ne $name "keycloak") $optimizedKeycloak)) }}
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -143,7 +148,11 @@ spec:
           image: {{ include "connectbridge.image" $component }}
           imagePullPolicy: Never
           {{- if eq $name "keycloak" }}
+          {{- if $optimizedKeycloak }}
+          args: ["start", "--optimized", "--import-realm"]
+          {{- else }}
           args: ["start", "--import-realm"]
+          {{- end }}
           {{- end }}
           ports:
             - name: service
@@ -203,6 +212,10 @@ spec:
             - name: private-files
               mountPath: /opt/keycloak/data/import
               readOnly: true
+            {{- if $optimizedKeycloak }}
+            - name: keycloak-tmp
+              mountPath: /opt/keycloak/data/tmp
+            {{- end }}
             {{- else if eq $name "kong" }}
             - name: runtime
               mountPath: /kong-runtime
@@ -211,6 +224,11 @@ spec:
         - name: tmp
           emptyDir:
             sizeLimit: 32Mi
+        {{- if $optimizedKeycloak }}
+        - name: keycloak-tmp
+          emptyDir:
+            sizeLimit: 32Mi
+        {{- end }}
         {{- if $isDb }}
         - name: postgres-socket
           emptyDir:

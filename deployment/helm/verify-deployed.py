@@ -5,11 +5,15 @@ import json
 from pathlib import Path
 import subprocess
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[2]
 kube = ["kubectl", "--kubeconfig", str(ROOT / "data/runtime/config/kubeconfig.yaml"), "--context", "kind-connectbridge"]
 node = ["docker", "exec", "connectbridge-control-plane"]
 crt = node + ["ctr", "-n", "k8s.io", "content", "get"]
-images = json.loads((Path(__file__).resolve().parent / "connectbridge/files/images.json").read_text())
+chart = Path(__file__).resolve().parent / "connectbridge"
+images = json.loads((chart / "files/images.json").read_text())
+optimized_manifest = yaml.safe_load((chart / "values.yaml").read_text()).get("keycloakOptimizedManifest")
 
 
 def read(*args):
@@ -47,7 +51,13 @@ def main():
         assert status["phase"] == "Running" and all(x["ready"] for x in status["containerStatuses"]), name
         assert spec["serviceAccountName"] == name and not spec["automountServiceAccountToken"]
         assert spec["securityContext"]["runAsNonRoot"] and spec["securityContext"]["seccompProfile"]["type"] == "RuntimeDefault"
-        root_writable = name == "keycloak"
+        optimized_keycloak = name == "keycloak" and bool(optimized_manifest)
+        if optimized_keycloak:
+            assert optimized_manifest == images["keycloak"]["manifest"]
+            assert main["args"] == ["start", "--optimized", "--import-realm"]
+            assert {mount["mountPath"] for mount in main["volumeMounts"] if not mount.get("readOnly")} == {
+                "/tmp", "/opt/keycloak/data/tmp"}
+        root_writable = name == "keycloak" and not optimized_keycloak
         assert main["securityContext"]["readOnlyRootFilesystem"] != root_writable
         assert all(main[x] for x in ("livenessProbe", "startupProbe", "readinessProbe"))
         assert main["resources"]["requests"] and main["resources"]["limits"]
@@ -77,10 +87,11 @@ def main():
         restarts = sum(c["restartCount"] for c in actual.values())
         print(f"PASS {ns}/{name}: Ready, probes, limits, security, restarts={restarts} "
               f"(0 new), config {expected}", flush=True)
-        permission = subprocess.run(kube + ["-n", ns, "auth", "can-i", "get", "secrets", "--as",
-                                            f"system:serviceaccount:{ns}:{name}"],
-                                    capture_output=True, text=True, timeout=10)
-        assert permission.returncode == 1 and permission.stdout.strip() == "no"
+        for verb in ("get", "list", "watch"):
+            permission = subprocess.run(kube + ["-n", ns, "auth", "can-i", verb, "secrets", "--as",
+                                                f"system:serviceaccount:{ns}:{name}"],
+                                        capture_output=True, text=True, timeout=10)
+            assert permission.returncode == 1 and permission.stdout.strip() == "no", (name, verb)
     assert len(named) == 9, named
     assert all(svc["spec"]["type"] == "ClusterIP" and not svc["spec"].get("externalIPs")
                for svc in read(*kube, "get", "svc", "-A", "-o", "json")["items"]

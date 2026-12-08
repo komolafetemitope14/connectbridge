@@ -3,7 +3,7 @@
 ## Secure Enterprise Middleware and API Integration Platform
 
 ![Status](https://img.shields.io/badge/Status-Active_Development-orange)
-![Progress](https://img.shields.io/badge/Progress-66.67%25-blue)
+![Progress](https://img.shields.io/badge/Progress-72.22%25-blue)
 ![Java](https://img.shields.io/badge/Java-21-red)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.3-green)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-1.37.0-326CE5)
@@ -12,11 +12,11 @@
 ![Tests](https://img.shields.io/badge/Java_Tests-93_Passed-brightgreen)
 ![Infrastructure](https://img.shields.io/badge/Infrastructure-Local-success)
 
-**Latest Completed Phase:** Phase 11 — Helm Application Deployment
+**Latest Completed Phase:** Phase 12 — Consolidated Trivy Security Scanning
 
-**Overall Progress:** 66.67%
+**Overall Progress:** 72.22%
 
-**Last Updated:** December 5, 2026
+**Last Updated:** December 8, 2026
 
 ---
 
@@ -198,7 +198,7 @@ flowchart TD
     AN["Ansible"] -.-> Host
     HELM["Helm"] -.-> Cluster
 
-    TRIVY["Trivy - Consolidated Security Gates Planned"] -.-> Cluster
+    TRIVY["Trivy - Local Released-Lock Security Gate"] -.-> Cluster
 
     Cluster -.-> ALLOY["Grafana Alloy - Planned"]
     ALLOY -.-> LOKI["Grafana Loki - Planned"]
@@ -303,7 +303,7 @@ sequenceDiagram
 | Infrastructure as Code | Terraform | Implemented |
 | Configuration Management | Ansible | Implemented |
 | Kubernetes Packaging | Helm | Implemented |
-| Security Scanning | Trivy | Used; Consolidation Planned |
+| Security Scanning | Trivy | Implemented with a local release gate |
 | Log Collection | Grafana Alloy | Planned |
 | Centralized Logging | Grafana Loki | Planned |
 | Operational Dashboards | Grafana | Planned |
@@ -537,7 +537,7 @@ Four persistent volume claims provide storage for:
 
 ### Current Deployment Status
 
-The Phase 11 release checkpoint recorded the following on the local Kind cluster:
+The Phase 12 release checkpoint verified the following on the local Kind cluster:
 
 - Nine healthy ConnectBridge workloads.
 - Nine healthy Kubernetes system Pods.
@@ -551,7 +551,12 @@ The Phase 11 release checkpoint recorded the following on the local Kind cluster
 - Persistent data retention during workload replacement.
 - Controlled Middleware outage and recovery.
 
-Assignment C verified a controlled Middleware Helm upgrade from revision 4
+The deployed Helm revisions are data 1, identity 5, messaging 4,
+application 7 and gateway 2. Seven hardened images were promoted in
+Assignment C. The data release and both database workloads retain the same
+verified PostgreSQL image. [Phase 12 verification](docs/phase-12-verification.md)
+
+Phase 11 Assignment C verified a controlled Middleware Helm upgrade from revision 4
 to revision 5, then restored revision 4's configuration as revision 6.
 The Recreate deployment strategy caused brief Middleware downtime during
 Pod replacement.
@@ -794,14 +799,35 @@ The repository must not contain:
 
 ### Vulnerability Management
 
-Trivy has been used during implementation to scan application
-dependencies, container images and source files.
+Trivy assessments cover the eight locked Linux amd64 images, OS and
+recognized embedded libraries, image and source secrets, Maven POMs,
+packaged JARs, recorded test-classpath dependencies and infrastructure
+configuration. Native Compose, Ansible and Terraform checks supplement
+the scanner. Source evidence includes file checksums, positive controls
+for Markdown and byte-for-byte coverage of tracked symlink targets.
 
-Identified vulnerabilities and remediation limitations are documented
-in the relevant phase verification reports.
+The automated local release gate checks image identity, scanner results,
+source checksums and a maximum data age of 48 hours for the vulnerability
+database and 96 hours for the Java index. Critical vulnerabilities and
+detected secrets block release. High vulnerabilities and High or Critical
+configuration findings require the policy's exact approved scope.
+[Gate implementation](security/trivy/gate.py) · [Security policy](security/trivy/policy.json)
 
-Consolidated security scanning and formal security gates remain
-planned for Phase 12.
+Using the same December 5 intelligence, the image hardening removed 88
+package/advisory rows, reducing the count from 539 to 451. The December 8
+released-lock assessment reported 508 rows after the intelligence refresh,
+including two approved Keycloak High findings and six scanner-listed fixes.
+The Guava finding remains an accepted residual risk for local development.
+The other Keycloak High has a verified vendor CA backport. Three exact
+ConfigMap findings have approved false-positive dispositions. All five
+exceptions are reviewed on December 12 and expire December 19, 2026 at
+00:00 UTC. [Phase 12 verification](docs/phase-12-verification.md)
+
+The chart lock and provenance index record the approved Docker digest,
+platform manifest, runtime config identity and local Kind alias.
+Replicating the exact deployment requires the retained OCI artifacts.
+Fresh-checkout reconstruction remains untested.
+[Image lock](deployment/helm/connectbridge/files/images.json) · [Image provenance](deployment/helm/image-provenance.json)
 
 ---
 
@@ -870,10 +896,8 @@ rather than continuous production monitoring.
 | Validation Area | Recorded Result |
 |---|---|
 | Kubernetes Infrastructure Acceptance Tests | 39/39 passed |
-| Java Regression Tests at Phase 11 | 93 passed |
-| Java Test Failures at Phase 11 | 0 |
-| Java Test Errors at Phase 11 | 0 |
-| Java Test Skips at Phase 11 | 0 |
+| Java 21 Regression Tests at Phase 12 | 93 passed, 0 failures, 0 errors, 0 skipped |
+| Security Gate Tests | 26 passed, including 18 synthetic integration cases |
 | ConnectBridge Kubernetes Workloads | 9/9 healthy |
 | Kubernetes System Pods | 9/9 healthy |
 | Helm Releases | 5 deployed |
@@ -881,7 +905,7 @@ rather than continuous production monitoring.
 | Locked Container Images | 8 verified |
 | Permitted Network Paths | 14 passed |
 | Denied Network Paths | 5 passed |
-| Completed Orders at Phase 11 Checkpoint | 6 |
+| Completed Orders at Phase 12 Checkpoint | 8 |
 | Persisted Invoices | 1 per completed order |
 | Authenticated End-to-End Workflow | Passed |
 | Controlled Middleware Outage Recovery | Passed |
@@ -889,9 +913,11 @@ rather than continuous production monitoring.
 
 ### Business Transaction Integrity
 
-All four baseline orders and both orders created during Assignment C
-remained intact at the final checkpoint. Each of the six completed orders
-had exactly one persisted invoice.
+All six original orders and invoices remained intact. The two verification
+orders reached `COMPLETED` with one invoice each. Both outbox events per
+order were published, with a single persisted deduplication row for each
+corresponding consumer and the original correlation ID.
+[Phase 12 runtime evidence](docs/phase-12-verification.md#promotion-and-runtime-regression)
 
 ### Security Validation
 
@@ -1180,7 +1206,7 @@ sessions or documented Docker Compose deployment.
 
 ### Overall Progress
 
-**66.67% — 12 of 18 phases completed**
+**72.22% — 13 of 18 phases completed**
 
 The percentage is calculated using equally weighted implementation
 phases and the current phase's completed milestones. It is not an
@@ -1200,7 +1226,7 @@ estimate of remaining engineering effort.
 | 9 | Keycloak Authentication and Authorization | Completed |
 | 10 | Kong API Gateway Integration | Completed |
 | 11 | Helm Application Deployment | Completed |
-| 12 | Consolidated Trivy Security Scanning | Pending |
+| 12 | Consolidated Trivy Security Scanning | Completed |
 | 13 | Grafana, Alloy and Loki Observability | Pending |
 | 14 | GitHub Actions CI Pipeline | Pending |
 | 15 | Integration, Security and Reliability Testing | Pending |
@@ -1231,7 +1257,7 @@ estimate of remaining engineering effort.
 - [x] Kubernetes NetworkPolicy validation
 - [x] Persistent volume validation
 - [x] Helm upgrade and rollback verification
-- [ ] Consolidated Trivy security scanning
+- [x] Consolidated Trivy security scanning
 - [ ] Grafana Alloy and Loki integration
 - [ ] Grafana operational dashboards
 - [ ] GitHub Actions CI pipeline
@@ -1241,12 +1267,14 @@ estimate of remaining engineering effort.
 - [ ] User acceptance testing
 - [ ] Final documentation and release
 
-### Latest Completed Milestone: Phase 11
+### Latest Completed Milestone
 
-Phase 11 passed all 12 milestones. The next implementation phase is
-Phase 12, Consolidated Trivy Security Scanning.
+Phase 12 completed the local security inventory, image remediation,
+provenance verification, policy tests and released-lock assessment.
+The repository owner approved the local release. Phase 13 covers Grafana,
+Alloy and Loki observability. [Phase 12 verification](docs/phase-12-verification.md)
 
-Completed milestones include:
+Phase 11 completed the Helm deployment and rollback milestones:
 
 - Helm chart implementation.
 - Locked container image preparation.
@@ -1294,6 +1322,7 @@ Completed milestones include:
 | [Phase 9 Verification](docs/phase-9-verification.md) | Identity management and authorization |
 | [Phase 10 Verification](docs/phase-10-verification.md) | API Gateway implementation |
 | [Phase 11 Verification](docs/phase-11-verification.md) | Helm and Kubernetes application deployment |
+| [Phase 12 Verification](docs/phase-12-verification.md) | Security scanning, image promotion and local release gate |
 
 Additional documentation and verification records are maintained
 throughout the repository.
@@ -1318,10 +1347,13 @@ The current implementation has the following limitations:
   reservation.
 - Messaging provides at-least-once delivery rather than exactly-once
   delivery.
-- Some container image vulnerabilities remain documented for
-  further remediation.
-- Some locally built image artifacts require additional preparation
-  on fresh environments.
+- Container vulnerabilities remain, including the time-limited Keycloak
+  Guava exception. Trivy coverage depends on recognized packages and rule
+  support. Native Compose and Ansible checks supplement limited scanner
+  detection for these formats.
+- Exact local image locks require retained OCI content. Fresh-checkout
+  reconstruction and portable signed provenance remain open.
+- A maintained and compatible Kong OSS replacement remains unverified.
 - Persistent volumes use a Delete reclaim policy and must be
   handled carefully.
 - Persistent volume retention during release uninstall has not
