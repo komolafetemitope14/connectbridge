@@ -1,0 +1,35 @@
+{
+  "uid": "connectbridge-application-logs",
+  "title": "ConnectBridge application logs",
+  "schemaVersion": 39,
+  "editable": false,
+  "time": {"from": "now-1h", "to": "now"},
+  "templating": {
+    "list": [
+      {
+        "name": "correlation",
+        "label": "Correlation ID (regex)",
+        "type": "textbox",
+        "query": ".*",
+        "current": {"text": ".*", "value": ".*"}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "logs",
+      "title": "Application logs",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 18},
+      "datasource": {"type": "loki", "uid": "connectbridge-loki"},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{namespace=\"connectbridge-app\",environment=\"dev\"} | json | __error__=\"\" | correlationId=~${correlation:doublequote}",
+          "queryType": "range",
+          "maxLines": 100
+        }
+      ]
+    }
+  ]
+}

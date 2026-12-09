@@ -1,0 +1,27 @@
+storageClass: standard
+storage: 2Gi
+retentionTime: 48h
+retentionSize: 1GB
+alerting:
+  enabled: true
+targets:
+  applications: true
+  gateway: true
+  messaging: true
+  identity: true
+  databases: true
+resources:
+  prometheus:
+    requests:
+      cpu: 75m
+      memory: 96Mi
+    limits:
+      cpu: 400m
+      memory: 384Mi
+  exporter:
+    requests:
+      cpu: 15m
+      memory: 24Mi
+    limits:
+      cpu: 150m
+      memory: 96Mi

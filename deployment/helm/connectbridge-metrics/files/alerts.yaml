@@ -1,0 +1,130 @@
+groups:
+  - name: connectbridge-operations
+    interval: 30s
+    rules:
+      - alert: ScrapeTargetUnavailable
+        expr: |
+          min by (job) (up{job=~"prometheus|crm|inventory|billing|middleware|kong|rabbitmq|keycloak|postgresql|identity-db"}) == 0
+          or absent(up{job="prometheus"})
+          or absent(up{job="crm"})
+          or absent(up{job="inventory"})
+          or absent(up{job="billing"})
+          or absent(up{job="middleware"})
+          or absent(up{job="kong"})
+          or absent(up{job="rabbitmq"})
+          or absent(up{job="keycloak"})
+          or absent(up{job="postgresql"})
+          or absent(up{job="identity-db"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: A required scrape target is unavailable
+          description: Check target discovery, endpoint readiness and the private scrape path.
+          runbook: docs/observability-runbooks.md#service-or-scrape-target-unavailable
+
+      - alert: ApplicationHighServerErrorRate
+        expr: |
+          (
+            sum by (job) (increase(http_server_requests_seconds_count{job=~"crm|inventory|billing|middleware",status=~"5..",uri!~"/actuator(/.*)?"}[5m]))
+            /
+            sum by (job) (increase(http_server_requests_seconds_count{job=~"crm|inventory|billing|middleware",uri!~"/actuator(/.*)?"}[5m]))
+          ) > 0.05
+          and on (job)
+          sum by (job) (increase(http_server_requests_seconds_count{job=~"crm|inventory|billing|middleware",uri!~"/actuator(/.*)?"}[5m])) >= 20
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: Application HTTP server errors exceed five percent
+          description: Compare 5xx responses by route and check correlated application and dependency logs.
+          runbook: docs/observability-runbooks.md#elevated-http-server-errors
+
+      - alert: ApplicationHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (job, le) (rate(http_server_requests_seconds_bucket{job=~"crm|inventory|billing|middleware",uri!~"/actuator(/.*)?"}[5m]))
+          ) > 1
+          and on (job)
+          sum by (job) (increase(http_server_requests_seconds_count{job=~"crm|inventory|billing|middleware",uri!~"/actuator(/.*)?"}[5m])) >= 20
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: Application p95 request latency exceeds one second
+          description: Compare latency and traffic by route and check dependency timing and application resource pressure.
+          runbook: docs/observability-runbooks.md#excessive-http-latency
+
+      - alert: CamelRouteFailures
+        expr: |
+          sum by (routeId) (increase(camel_exchanges_failed_total{job="middleware",routeId=~"order-enrichment|crm-eligibility|inventory-availability"}[5m])) >= 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: A Camel route is recording repeated exchange failures
+          description: Inspect the named route and distinguish business rejections from dependency and processing failures.
+          runbook: docs/observability-runbooks.md#camel-integration-failures-and-retries
+
+      - alert: MiddlewareDependencyRetries
+        expr: |
+          sum by (dependency) (increase(connectbridge_dependency_retry_attempts_total{job="middleware",dependency=~"crm|inventory"}[5m])) >= 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Middleware is repeatedly retrying a dependency
+          description: Check the named dependency health, timeouts and the retry exhaustion counter.
+          runbook: docs/observability-runbooks.md#camel-integration-failures-and-retries
+
+      - alert: RabbitMQBusinessQueueBacklog
+        expr: |
+          max by (queue) (rabbitmq_detailed_queue_messages_ready{job="rabbitmq",vhost="/connectbridge",queue=~"billing[.](requests|results)"}) > 20
+          or max by (queue) (rabbitmq_detailed_queue_consumers{job="rabbitmq",vhost="/connectbridge",queue=~"billing[.](requests|results)"}) == 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: A billing queue has a backlog or no consumers
+          description: Confirm queue depth and active manual-ack consumers, then inspect the affected consumer and outbox logs.
+          runbook: docs/observability-runbooks.md#rabbitmq-business-queue-backlog
+
+      - alert: RabbitMQDeadLetterMessages
+        expr: |
+          max by (queue) (rabbitmq_detailed_queue_messages_ready{job="rabbitmq",vhost="/connectbridge",queue=~"billing[.](requests|results)[.]dlq"}) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: A billing dead-letter queue contains messages
+          description: Inspect the failure through the authorized operations API and record the cause before considering replay.
+          runbook: docs/observability-runbooks.md#dead-letter-queue-activity
+
+      - alert: PostgreSQLExporterConnectivity
+        expr: |
+          (
+            min by (job) (pg_up{job=~"postgresql|identity-db"}) == 0
+            and on (job) max by (job) (up{job=~"postgresql|identity-db"}) == 1
+          )
+          or (
+            max by (job) (up{job=~"postgresql|identity-db"}) == 1
+            unless on (job) count by (job) (pg_up{job=~"postgresql|identity-db"})
+          )
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: A reachable exporter cannot verify PostgreSQL connectivity
+          description: Check exporter logs, service endpoints, credential references and database grants for the affected job.
+          runbook: docs/observability-runbooks.md#postgresql-exporter-and-connectivity
+
+      - alert: PrometheusResidentMemoryHigh
+        expr: |
+          max by (job) (process_resident_memory_bytes{job="prometheus"}) > 300 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Prometheus process RSS exceeds 300 MiB
+          description: Check container memory, scrape cardinality, rule evaluation and active queries against the 384 MiB limit.
+          runbook: docs/observability-runbooks.md#prometheus-storage-and-resource-pressure

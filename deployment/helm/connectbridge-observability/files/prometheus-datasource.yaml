@@ -1,0 +1,12 @@
+apiVersion: 1
+datasources:
+  - name: ConnectBridge Prometheus
+    uid: connectbridge-prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus.connectbridge-metrics.svc.cluster.local:9090
+    isDefault: false
+    editable: false
+    jsonData:
+      httpMethod: POST
+      timeInterval: 30s

@@ -8,7 +8,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -34,6 +36,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -53,7 +56,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "server.address=127.0.0.1"
+    properties = {"server.address=127.0.0.1",
+            "management.server.address=127.0.0.1", "management.endpoints.web.exposure.include=health,prometheus"}
 )
 class MiddlewareApplicationTests {
     @MockitoBean
@@ -103,6 +107,7 @@ class MiddlewareApplicationTests {
     @Autowired BillingResultHandler results;
     @MockitoSpyBean OrderRepository repository;
     @LocalServerPort int port;
+    @LocalManagementPort int managementPort;
     private final HttpClient client = HttpClient.newHttpClient();
 
     @Autowired CamelContext camel;
@@ -170,6 +175,29 @@ class MiddlewareApplicationTests {
         } finally {
             BEHAVIOR.set(Behavior.NORMAL);
         }
+    }
+
+    @Test
+    void exportsHttpCamelAndRetryMetricsOnTheManagementPort() throws Exception {
+        String correlation = key();
+        BEHAVIOR.set(Behavior.RECOVER_INVENTORY);
+        try {
+            assertThat(submit(SINGLE, key(), correlation).statusCode()).isEqualTo(202);
+        } finally {
+            BEHAVIOR.set(Behavior.NORMAL);
+        }
+
+        String path = "/actuator/prometheus";
+        var metrics = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + managementPort + path))
+                .GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(metrics.statusCode()).isEqualTo(200);
+        assertThat(metrics.body()).contains("http_server_requests_seconds_count", "camel_exchanges",
+                "order-enrichment", "connectbridge_dependency_retry_attempts_total",
+                "connectbridge_dependency_retry_exhausted_total", "dependency=\"inventory\"")
+                .doesNotContain(correlation, "CUST-001", "PROD-001");
+        var businessPort = client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .GET().build(), HttpResponse.BodyHandlers.discarding());
+        assertThat(businessPort.statusCode()).isEqualTo(401);
     }
 
     @ParameterizedTest
@@ -255,8 +283,18 @@ class MiddlewareApplicationTests {
         return DEPENDENCY_CALLS.stream().filter((endpoint + ":" + correlation)::equals).count();
     }
 
+    private static int availableManagementPort() {
+        try (var socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            return socket.getLocalPort();
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
     @DynamicPropertySource
     static void configureStubs(DynamicPropertyRegistry properties) {
+        int managementPort = availableManagementPort();
+        properties.add("management.server.port", () -> managementPort);
         properties.add("connectbridge.dependencies.token-url", () -> stubUrl() + "/token");
         properties.add("CONNECTBRIDGE_CRM_CLIENT_SECRET", () -> "test-crm");
         properties.add("CONNECTBRIDGE_INVENTORY_CLIENT_SECRET", () -> "test-inventory");

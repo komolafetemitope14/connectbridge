@@ -1,0 +1,6 @@
+apiVersion: v2
+name: connectbridge-observability
+description: Local single-node log collection, storage and exploration
+type: application
+version: 0.1.0
+kubeVersion: ">=1.25.0-0"

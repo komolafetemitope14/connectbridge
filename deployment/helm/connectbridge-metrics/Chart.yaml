@@ -1,0 +1,5 @@
+apiVersion: v2
+name: connectbridge-metrics
+description: Private Prometheus and PostgreSQL metrics for ConnectBridge Kind
+type: application
+version: 0.1.0

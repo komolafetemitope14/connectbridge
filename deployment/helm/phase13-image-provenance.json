@@ -1,0 +1,413 @@
+{
+  "schema": 1,
+  "scope": "Locally accepted Phase 13 release. Original scan hashes identify private, ignored evidence.",
+  "images": {
+    "alloy": {
+      "source": "connectbridge-phase13-glibc/alloy@sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+      "manifest": "sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+      "config": "sha256:0b7610f8613c3fb37b5281dc521356a8f8be7f5cb2b884f7f848b9619f8b3e20",
+      "tag": "docker.io/connectbridge-local/alloy:lock-6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/alloy@sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+        "manifest": "sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+        "config": "sha256:0b7610f8613c3fb37b5281dc521356a8f8be7f5cb2b884f7f848b9619f8b3e20",
+        "base_source": "grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189",
+        "base_platform_manifest": "sha256:f520f92be9ec37af83df426692d578411f039b0663e0456812c8f39015af8f8f",
+        "base_config": "sha256:cfc0490b734a80d8622fd0305d7835470e2b404c886c5ffe1698ef454de3739c",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          }
+        },
+        "report_sha256": "sha256:d32708fc9a61e2638b2c9e38666645e0ba1391cb74773e668468eea29394e776"
+      }
+    },
+    "billing": {
+      "source": "connectbridge-phase13-metrics/billing@sha256:10e1ff8ed2270f14e084e23fa428196292d3304c435d2d5337ece748f116a8a2",
+      "manifest": "sha256:10e1ff8ed2270f14e084e23fa428196292d3304c435d2d5337ece748f116a8a2",
+      "config": "sha256:d7e925c91c05ae0d5412c6131336740e1fed73b48c64fc55422f10b7b30d5f54",
+      "tag": "docker.io/connectbridge-local/billing:lock-10e1ff8ed2270f14e084e23fa428196292d3304c435d2d5337ece748f116a8a2",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/billing@sha256:5cae5d95a413f71502bcdb1b603c2343ca76e82958986619e85edfdc0b490309",
+        "manifest": "sha256:5cae5d95a413f71502bcdb1b603c2343ca76e82958986619e85edfdc0b490309",
+        "config": "sha256:7797f50022d2514060d58a7c0ffd8cfb22b76f24f32bde9c1ab1b7916dad893b",
+        "base_source": "connectbridge-phase12-b/billing@sha256:6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0",
+        "base_platform_manifest": "sha256:6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0",
+        "base_config": "sha256:cbfb71b49dc28396f09a25e31bc577b2d7e8b3a263b1008dc420275a99f69278",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13",
+          "locales": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "locales": {
+            "file": "locales_2.39-0ubuntu8.13_all.deb",
+            "sha256": "sha256:235236bc5c63de7e79a1ae940a808b3e3418ea631fb9ecbe8dab7358965e64aa",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/locales_2.39-0ubuntu8.13_all.deb"
+          }
+        },
+        "report_sha256": "sha256:3725999af4cfe3f73a87a428fe7da97124b98074c3aec9b2bc0addbfc795a468"
+      },
+      "application_rebuild": {
+        "base_source": "connectbridge-phase13-glibc/billing@sha256:5cae5d95a413f71502bcdb1b603c2343ca76e82958986619e85edfdc0b490309",
+        "base_platform_manifest": "sha256:5cae5d95a413f71502bcdb1b603c2343ca76e82958986619e85edfdc0b490309",
+        "base_config": "sha256:7797f50022d2514060d58a7c0ffd8cfb22b76f24f32bde9c1ab1b7916dad893b",
+        "dockerfile": "security/trivy/candidates/application-metrics.Dockerfile",
+        "dockerfile_sha256": "sha256:72ba2f950a6e7651d11a712f6b74965091bf26014bdd2e1ba3d78c0d648c959f",
+        "jar_sha256": "sha256:3d2bfc39b6d78c844b7d1bed03a3ce71bc91463248926fc9e016327c2528f430",
+        "report_sha256": "sha256:f62b6e62c661ad69c9260eb3f9d1bc5398b540170fbecbde4f9f6f82461d0870",
+        "original_dockerfile": "FROM verified-base\nCOPY --from=application-jar --chown=10001:10001 /application.jar /app/application.jar\n",
+        "current_dockerfile_sha256": "sha256:a1a1304345d6ef913ebd040e20e291c64397e0673e2c5fea535091a5bb2222f6"
+      }
+    },
+    "crm": {
+      "source": "connectbridge-phase13-metrics/crm@sha256:cb17964090a04030429f15531eebcee2266461cb428ca5e2fa79cd48ab4c1696",
+      "manifest": "sha256:cb17964090a04030429f15531eebcee2266461cb428ca5e2fa79cd48ab4c1696",
+      "config": "sha256:f57856d3f6dd2aa27cb3e54049d5c053ade268df14447d2bbee179eb144efed6",
+      "tag": "docker.io/connectbridge-local/crm:lock-cb17964090a04030429f15531eebcee2266461cb428ca5e2fa79cd48ab4c1696",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/crm@sha256:5e91e95162fbbe37f1d86218ad025045b24b3cba3f541e25cd3b79a1b0567513",
+        "manifest": "sha256:5e91e95162fbbe37f1d86218ad025045b24b3cba3f541e25cd3b79a1b0567513",
+        "config": "sha256:b56397f92202a94c3ff2f0e9078eb0cddf113d9eeb2bb5519175ad24ed0e88a2",
+        "base_source": "connectbridge-phase12-b/crm@sha256:428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e",
+        "base_platform_manifest": "sha256:428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e",
+        "base_config": "sha256:173715530268550748ffff6dcb2e05e8307254fef624539960d47e0bb0264aa9",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13",
+          "locales": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "locales": {
+            "file": "locales_2.39-0ubuntu8.13_all.deb",
+            "sha256": "sha256:235236bc5c63de7e79a1ae940a808b3e3418ea631fb9ecbe8dab7358965e64aa",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/locales_2.39-0ubuntu8.13_all.deb"
+          }
+        },
+        "report_sha256": "sha256:a2c48285669c084a3402b02bc7608db6e81d0c8870a071caacf2a2dbe1c1136c"
+      },
+      "application_rebuild": {
+        "base_source": "connectbridge-phase13-glibc/crm@sha256:5e91e95162fbbe37f1d86218ad025045b24b3cba3f541e25cd3b79a1b0567513",
+        "base_platform_manifest": "sha256:5e91e95162fbbe37f1d86218ad025045b24b3cba3f541e25cd3b79a1b0567513",
+        "base_config": "sha256:b56397f92202a94c3ff2f0e9078eb0cddf113d9eeb2bb5519175ad24ed0e88a2",
+        "dockerfile": "security/trivy/candidates/application-metrics.Dockerfile",
+        "dockerfile_sha256": "sha256:72ba2f950a6e7651d11a712f6b74965091bf26014bdd2e1ba3d78c0d648c959f",
+        "jar_sha256": "sha256:903bd0118ab352565c87c2e03c9e6f189802cde9e5a71769349cf10645b53385",
+        "report_sha256": "sha256:52a940dcb5c9c6119e03705b9c3d0406968cbf404271b293d0fc6f90920e9ddd",
+        "original_dockerfile": "FROM verified-base\nCOPY --from=application-jar --chown=10001:10001 /application.jar /app/application.jar\n",
+        "current_dockerfile_sha256": "sha256:a1a1304345d6ef913ebd040e20e291c64397e0673e2c5fea535091a5bb2222f6"
+      }
+    },
+    "grafana": {
+      "source": "connectbridge-phase13-glibc/grafana@sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+      "manifest": "sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+      "config": "sha256:f896aaf2835ad8a36e26c3a288525480cff1582fa2775e2d73f13f748630d01e",
+      "tag": "docker.io/connectbridge-local/grafana:lock-92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/grafana@sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+        "manifest": "sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+        "config": "sha256:f896aaf2835ad8a36e26c3a288525480cff1582fa2775e2d73f13f748630d01e",
+        "base_source": "grafana/grafana@sha256:65d9af843625316b85b9cb89aad4c70f12db7238630a1cc7e66a20fc94205855",
+        "base_platform_manifest": "sha256:f2d699e83b60c9c5e2b38b4838d2757952bf1ac3eabc180b945e5e56972a3f25",
+        "base_config": "sha256:7628add99bd80e1bec855cf224dca2edc85194d63bbf6582c9324e61e19c5af1",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          }
+        },
+        "report_sha256": "sha256:b289dfd1d70cfba8b7720bb8ee6ba121fb3928bb7814ac7605a42fb7f19bffaf"
+      }
+    },
+    "inventory": {
+      "source": "connectbridge-phase13-metrics/inventory@sha256:d19f65daf7c7a4f233fb97591541c2a87a95f6b0a36b4f0e255d4d8a7246e15d",
+      "manifest": "sha256:d19f65daf7c7a4f233fb97591541c2a87a95f6b0a36b4f0e255d4d8a7246e15d",
+      "config": "sha256:63ea7aab7c1a5b1e9c7f20e1109f0ac6f0ba52217711965f17b60f0327ea1e0d",
+      "tag": "docker.io/connectbridge-local/inventory:lock-d19f65daf7c7a4f233fb97591541c2a87a95f6b0a36b4f0e255d4d8a7246e15d",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/inventory@sha256:2aeb9c7a3fb646297a6128275892f1ea485717adf67c014862f1b11fd3375054",
+        "manifest": "sha256:2aeb9c7a3fb646297a6128275892f1ea485717adf67c014862f1b11fd3375054",
+        "config": "sha256:d70d1f65235a51eef4e2ebb3dca9c94903fd5ce95747c513af3b569c83692dad",
+        "base_source": "connectbridge-phase12-b/inventory@sha256:4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd",
+        "base_platform_manifest": "sha256:4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd",
+        "base_config": "sha256:2935d76fcf86451c01831a75991f51d8063057b996cf400ee5d3142804698d25",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13",
+          "locales": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "locales": {
+            "file": "locales_2.39-0ubuntu8.13_all.deb",
+            "sha256": "sha256:235236bc5c63de7e79a1ae940a808b3e3418ea631fb9ecbe8dab7358965e64aa",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/locales_2.39-0ubuntu8.13_all.deb"
+          }
+        },
+        "report_sha256": "sha256:e02f36a4cbae0857116eeb4b4f91d815f3c9e01bd7fb38207975ebe3503a5238"
+      },
+      "application_rebuild": {
+        "base_source": "connectbridge-phase13-glibc/inventory@sha256:2aeb9c7a3fb646297a6128275892f1ea485717adf67c014862f1b11fd3375054",
+        "base_platform_manifest": "sha256:2aeb9c7a3fb646297a6128275892f1ea485717adf67c014862f1b11fd3375054",
+        "base_config": "sha256:d70d1f65235a51eef4e2ebb3dca9c94903fd5ce95747c513af3b569c83692dad",
+        "dockerfile": "security/trivy/candidates/application-metrics.Dockerfile",
+        "dockerfile_sha256": "sha256:72ba2f950a6e7651d11a712f6b74965091bf26014bdd2e1ba3d78c0d648c959f",
+        "jar_sha256": "sha256:1d6b4081639c4df2c2eb7febce4800dbb4e1e663e78924fc419b9a421817ab94",
+        "report_sha256": "sha256:16b7361506024fcb41b97217b86499b411af8598064c72e490d67efbcc71425d",
+        "original_dockerfile": "FROM verified-base\nCOPY --from=application-jar --chown=10001:10001 /application.jar /app/application.jar\n",
+        "current_dockerfile_sha256": "sha256:a1a1304345d6ef913ebd040e20e291c64397e0673e2c5fea535091a5bb2222f6"
+      }
+    },
+    "keycloak": {
+      "source": "connectbridge-phase12-b/keycloak@sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
+      "manifest": "sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
+      "config": "sha256:7926c0b391b3128b97a1aa52d4b336920d1059167f961800ca11b0f85ee97684",
+      "tag": "docker.io/connectbridge-local/keycloak:lock-c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
+      "platform": "linux/amd64",
+      "build_record": "deployment/helm/image-provenance.json"
+    },
+    "kong": {
+      "source": "connectbridge-phase13-glibc/kong@sha256:2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081",
+      "manifest": "sha256:2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081",
+      "config": "sha256:b3e199f5fef448f33e1284c379982eb12dc8f8d96918b9ebc506258f37bbcea0",
+      "tag": "docker.io/connectbridge-local/kong:lock-2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/kong@sha256:2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081",
+        "manifest": "sha256:2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081",
+        "config": "sha256:b3e199f5fef448f33e1284c379982eb12dc8f8d96918b9ebc506258f37bbcea0",
+        "base_source": "connectbridge-phase12-b/kong@sha256:346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0",
+        "base_platform_manifest": "sha256:346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0",
+        "base_config": "sha256:81128816c6b9c2da5573ea3319c1e806e6e5003dbb74e5f7dcc7d69a7e90bbc2",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          }
+        },
+        "report_sha256": "sha256:df3318cc79fc390574ae9bee9b6a012c31b4cefbf9d405847a765f70e6b47a34"
+      }
+    },
+    "loki": {
+      "source": "grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+      "manifest": "sha256:a553c31d41ebd82bc676c87835bbfd6d7625b5382d1884fe124fc81de01c3461",
+      "config": "sha256:d19c30c3537546ddcc49f437eeb70d730e9eae7f87abeadd97fab83a1cd8844b",
+      "tag": "docker.io/connectbridge-local/loki:lock-4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+      "platform": "linux/amd64",
+      "build_record": "upstream image pinned by the observability chart"
+    },
+    "middleware": {
+      "source": "connectbridge-phase13-metrics/middleware@sha256:9bd89915694271b9559cf0aa4614442bd2d15d0c1f58f267bb0e95fd6e91e854",
+      "manifest": "sha256:9bd89915694271b9559cf0aa4614442bd2d15d0c1f58f267bb0e95fd6e91e854",
+      "config": "sha256:a823713e031e83b9957130a14895f13164dbf25f614c1ecc6e25992d7b5e3f46",
+      "tag": "docker.io/connectbridge-local/middleware:lock-9bd89915694271b9559cf0aa4614442bd2d15d0c1f58f267bb0e95fd6e91e854",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/middleware@sha256:65828366846c2e424cfd63848adbfac4bb48403c4fb2105ff97115ddba4e8ff8",
+        "manifest": "sha256:65828366846c2e424cfd63848adbfac4bb48403c4fb2105ff97115ddba4e8ff8",
+        "config": "sha256:4bd39de396bea86532f063937e553b7a8bc74a125ab35817f55c2c815fad4f56",
+        "base_source": "connectbridge-phase12-b/middleware@sha256:93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93",
+        "base_platform_manifest": "sha256:93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93",
+        "base_config": "sha256:543c964076c59b2df837ef51a608716a32587bed0097d0015910ef31708aa12e",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.39-0ubuntu8.13",
+          "libc6": "2.39-0ubuntu8.13",
+          "locales": "2.39-0ubuntu8.13"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:12b06e00f91375635149b5f6a20da4bb85da6f916a57128dbb429653764fb18b",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.39-0ubuntu8.13_amd64.deb",
+            "sha256": "sha256:e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb"
+          },
+          "locales": {
+            "file": "locales_2.39-0ubuntu8.13_all.deb",
+            "sha256": "sha256:235236bc5c63de7e79a1ae940a808b3e3418ea631fb9ecbe8dab7358965e64aa",
+            "version": "2.39-0ubuntu8.13",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/locales_2.39-0ubuntu8.13_all.deb"
+          }
+        },
+        "report_sha256": "sha256:e55ea7de3b0c64d8b7142e881bf566569a41dd8b013b862537f0bf99c688db7a"
+      },
+      "application_rebuild": {
+        "base_source": "connectbridge-phase13-glibc/middleware@sha256:65828366846c2e424cfd63848adbfac4bb48403c4fb2105ff97115ddba4e8ff8",
+        "base_platform_manifest": "sha256:65828366846c2e424cfd63848adbfac4bb48403c4fb2105ff97115ddba4e8ff8",
+        "base_config": "sha256:4bd39de396bea86532f063937e553b7a8bc74a125ab35817f55c2c815fad4f56",
+        "dockerfile": "security/trivy/candidates/application-metrics.Dockerfile",
+        "dockerfile_sha256": "sha256:72ba2f950a6e7651d11a712f6b74965091bf26014bdd2e1ba3d78c0d648c959f",
+        "jar_sha256": "sha256:7144a4c7138bc02d3def16dbc5bc671e93843d0792b53b3461f8a8f7c5c4d9a8",
+        "report_sha256": "sha256:64bd0f1f4683d0676e223df52afb8534dc1dedd0a8ba08393d680d997b41624a",
+        "original_dockerfile": "FROM verified-base\nCOPY --from=application-jar --chown=10001:10001 /application.jar /app/application.jar\n",
+        "current_dockerfile_sha256": "sha256:a1a1304345d6ef913ebd040e20e291c64397e0673e2c5fea535091a5bb2222f6"
+      }
+    },
+    "postgres-exporter": {
+      "source": "connectbridge-local/postgres-exporter-minimal@sha256:4c73d17e47ca6d9a6ddd28d45ef3fb3c9d1ddc1b41907f81295e0405de303d7b",
+      "manifest": "sha256:e4197b3783110ed23d60dd2dedf0c93d68d85025796bdeba5f37f325c0d3fd2e",
+      "config": "sha256:ae372d250669b72a15af3fa1ace6fd923bba8fb42acce2d6a92347551268b7a6",
+      "tag": "docker.io/connectbridge-local/postgres-exporter:lock-4c73d17e47ca6d9a6ddd28d45ef3fb3c9d1ddc1b41907f81295e0405de303d7b",
+      "platform": "linux/amd64",
+      "build_record": "security/trivy/candidates/metrics/minimal-provenance.json"
+    },
+    "postgresql": {
+      "source": "connectbridge-phase6/postgres@sha256:6aad1e9a520924daa1ec3443305a9e7b8b5f5bfd9c9360df0e392a47b5725c79",
+      "manifest": "sha256:488fa9eb8fd9c14696625d1bc647d5f1dffb0e8c57b8df7ad7815960ae19f3c5",
+      "config": "sha256:60f90283ce917ab6c66582eeaf0c5e2b843de02b091ecd4c47a1545af7d06fcc",
+      "tag": "docker.io/connectbridge-local/postgresql:lock-6aad1e9a520924daa1ec3443305a9e7b8b5f5bfd9c9360df0e392a47b5725c79",
+      "platform": "linux/amd64",
+      "build_record": "deployment/helm/image-provenance.json"
+    },
+    "prometheus": {
+      "source": "connectbridge-local/prometheus-minimal@sha256:2f8664c364311a09f346e15459da80be4d594afb30b88f810440b7b2aa64df6d",
+      "manifest": "sha256:e431e2b24188aeb979b6dda923b16ae3eb4746475dde062cc363bbd2061b262e",
+      "config": "sha256:0ae7b29ea25266217cc2bc14895246d0f8848804f74b6e375ef97b4ed1f7ecf1",
+      "tag": "docker.io/connectbridge-local/prometheus:lock-2f8664c364311a09f346e15459da80be4d594afb30b88f810440b7b2aa64df6d",
+      "platform": "linux/amd64",
+      "build_record": "security/trivy/candidates/metrics/minimal-provenance.json"
+    },
+    "rabbitmq": {
+      "source": "connectbridge-phase13-glibc/rabbitmq@sha256:4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c",
+      "manifest": "sha256:4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c",
+      "config": "sha256:4c49c30cefb75d81f9e7503712f13c6a540c7c80c03169fab7a5148af3bcc496",
+      "tag": "docker.io/connectbridge-local/rabbitmq:lock-4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c",
+      "platform": "linux/amd64",
+      "glibc_rebuild": {
+        "digest_reference": "connectbridge-phase13-glibc/rabbitmq@sha256:4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c",
+        "manifest": "sha256:4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c",
+        "config": "sha256:4c49c30cefb75d81f9e7503712f13c6a540c7c80c03169fab7a5148af3bcc496",
+        "base_source": "connectbridge-phase12-b/rabbitmq@sha256:9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2",
+        "base_platform_manifest": "sha256:9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2",
+        "base_config": "sha256:55680b47f4c400ff22cc9f75161e7d1c611afb6b5dde61707c97ec1d22465dd5",
+        "dockerfile": "security/trivy/candidates/glibc.Dockerfile",
+        "dockerfile_sha256": "sha256:48b05d600f08e234f2063e3aa41b069776cfc4e4bd12c4328b3eac42a96d94cd",
+        "apt_pins": {
+          "libc-bin": "2.43-2ubuntu2.8",
+          "libc-gconv-modules-extra": "2.43-2ubuntu2.8",
+          "libc6": "2.43-2ubuntu2.8"
+        },
+        "vendor_packages": {
+          "libc-bin": {
+            "file": "libc-bin_2.43-2ubuntu2.8_amd64.deb",
+            "sha256": "sha256:f890c70313734279294846091b35cfe51d02a462795e86b7768b22535bb2defb",
+            "version": "2.43-2ubuntu2.8",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-bin_2.43-2ubuntu2.8_amd64.deb"
+          },
+          "libc-gconv-modules-extra": {
+            "file": "libc-gconv-modules-extra_2.43-2ubuntu2.8_amd64.deb",
+            "sha256": "sha256:bc4cc8e34b91444100fe7b5e184efbe41bb2fb1cff8bcbcb3f401b8f8a773a61",
+            "version": "2.43-2ubuntu2.8",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc-gconv-modules-extra_2.43-2ubuntu2.8_amd64.deb"
+          },
+          "libc6": {
+            "file": "libc6_2.43-2ubuntu2.8_amd64.deb",
+            "sha256": "sha256:1e4e2e2194a5fb6261d733097117a9df7437211d14bbe05c573c1047ce2b549e",
+            "version": "2.43-2ubuntu2.8",
+            "url": "https://security.ubuntu.com/ubuntu/pool/main/g/glibc/libc6_2.43-2ubuntu2.8_amd64.deb"
+          }
+        },
+        "report_sha256": "sha256:6d134b00e9257e9c53f4947ff53c80b8cea1aedf64f471dfc8ca083b6cc094d0"
+      }
+    }
+  }
+}

@@ -200,9 +200,9 @@ flowchart TD
 
     TRIVY["Trivy - Local Released-Lock Security Gate"] -.-> Cluster
 
-    Cluster -.-> ALLOY["Grafana Alloy - Planned"]
-    ALLOY -.-> LOKI["Grafana Loki - Planned"]
-    LOKI -.-> GRAFANA["Grafana - Planned"]
+    Cluster --> ALLOY["Grafana Alloy - Application Logs"]
+    ALLOY --> LOKI["Grafana Loki - Persistent Log Storage"]
+    LOKI --> GRAFANA["Grafana - Authenticated Log Exploration"]
 
     CI["GitHub Actions - Planned"] -.-> HELM
 
@@ -304,8 +304,9 @@ sequenceDiagram
 | Configuration Management | Ansible | Implemented |
 | Kubernetes Packaging | Helm | Implemented |
 | Security Scanning | Trivy | Implemented with a local release gate |
-| Log Collection | Grafana Alloy | Planned |
-| Centralized Logging | Grafana Loki | Planned |
+| Log Collection | Grafana Alloy | Implemented for the four application containers |
+| Centralized Logging | Grafana Loki | Implemented with local persistent storage |
+| Log Exploration | Grafana | Implemented through a provisioned Loki datasource |
 | Operational Dashboards | Grafana | Planned |
 | Build Management | Maven | Implemented |
 | Continuous Integration | GitHub Actions | Planned |
@@ -487,7 +488,7 @@ nine application and infrastructure workloads.
 | connectbridge-identity | Keycloak and identity PostgreSQL |
 | connectbridge-messaging | RabbitMQ |
 | connectbridge-gateway | Kong API Gateway |
-| connectbridge-observability | Reserved for observability components |
+| connectbridge-observability | Grafana Alloy, Loki and Grafana |
 
 ### Helm Releases
 
@@ -799,18 +800,20 @@ The repository must not contain:
 
 ### Vulnerability Management
 
-Trivy assessments cover the eight locked Linux amd64 images, OS and
-recognized embedded libraries, image and source secrets, Maven POMs,
+Trivy assessments cover the eight original and three observability Linux amd64
+image locks, OS and recognized embedded libraries, image and source secrets, Maven POMs,
 packaged JARs, recorded test-classpath dependencies and infrastructure
 configuration. Native Compose, Ansible and Terraform checks supplement
 the scanner. Source evidence includes file checksums, positive controls
 for Markdown and byte-for-byte coverage of tracked symlink targets.
 
 The automated local release gate checks image identity, scanner results,
-source checksums and a maximum data age of 48 hours for the vulnerability
+the observability Helm render, source checksums and a maximum data age of 48 hours for the vulnerability
 database and 96 hours for the Java index. Critical vulnerabilities and
 detected secrets block release. High vulnerabilities and High or Critical
 configuration findings require the policy's exact approved scope.
+Approved observability dispositions also require live control evidence
+that matches the scanned Alloy report and observability Helm render.
 [Gate implementation](security/trivy/gate.py) · [Security policy](security/trivy/policy.json)
 
 Using the same December 5 intelligence, the image hardening removed 88
@@ -1206,11 +1209,9 @@ sessions or documented Docker Compose deployment.
 
 ### Overall Progress
 
-**72.22% — 13 of 18 phases completed**
-
-The percentage is calculated using equally weighted implementation
-phases and the current phase's completed milestones. It is not an
-estimate of remaining engineering effort.
+**77.78% locally accepted** (14 of 18 phases) and **72.22% published**
+(13 of 18 phases through Phase 12). These counts weight each roadmap
+phase equally.
 
 | Phase | Implementation | Status |
 |---|---|---|
@@ -1227,7 +1228,7 @@ estimate of remaining engineering effort.
 | 10 | Kong API Gateway Integration | Completed |
 | 11 | Helm Application Deployment | Completed |
 | 12 | Consolidated Trivy Security Scanning | Completed |
-| 13 | Grafana, Alloy and Loki Observability | Pending |
+| 13 | Logging, metrics and native Prometheus alerting | Owner accepted locally, publication pending |
 | 14 | GitHub Actions CI Pipeline | Pending |
 | 15 | Integration, Security and Reliability Testing | Pending |
 | 16 | User Acceptance Testing | Pending |
@@ -1258,7 +1259,9 @@ estimate of remaining engineering effort.
 - [x] Persistent volume validation
 - [x] Helm upgrade and rollback verification
 - [x] Consolidated Trivy security scanning
-- [ ] Grafana Alloy and Loki integration
+- [x] Grafana Alloy and Loki integration for centralized application logs
+- [x] Private Prometheus metrics and native alert evaluation
+- [x] Controlled alert detection and recovery
 - [ ] Grafana operational dashboards
 - [ ] GitHub Actions CI pipeline
 - [ ] Comprehensive integration and security testing
@@ -1268,6 +1271,27 @@ estimate of remaining engineering effort.
 - [ ] Final documentation and release
 
 ### Latest Completed Milestone
+
+Phase 13 Assignment A passed its local rollout and security acceptance.
+Eight patched images resolved CVE-2026-136270. Grafana 13.4.0 and Alloy
+1.22.0 serve the verified correlation-ID dashboard and log pipeline. The
+released security gate passed, and all seven persistent volume pairs and
+the original business records were preserved. Assignment B adds a private
+Prometheus release and two PostgreSQL exporters. All ten scrape targets
+passed locally, and Prometheus retained historical data across a restart.
+The owner accepted Assignment B under the Loki-only Grafana scope.
+The owner accepted Assignment C and closed Phase 13 under the agreed
+simplified scope. Prometheus evaluates nine local alerts.
+A controlled exporter outage produced a pending alert, a firing alert
+and a verified resolution. Prometheus retains data for up to 48 hours
+or 1 GiB on a 2 GiB claim. Grafana remains Loki-only. External notification
+delivery and Grafana metrics dashboards are outside the authorized scope.
+The exact local image locks require access to the verified OCI artifacts.
+Installation, image reconstruction, and evidence locations are documented
+separately. [Observability operations](observability/README.md)
+
+[Phase 13 verification](docs/phase-13-verification.md) ·
+[Alert runbooks](docs/observability-runbooks.md)
 
 Phase 12 completed the local security inventory, image remediation,
 provenance verification, policy tests and released-lock assessment.
@@ -1323,6 +1347,7 @@ Phase 11 completed the Helm deployment and rollback milestones:
 | [Phase 10 Verification](docs/phase-10-verification.md) | API Gateway implementation |
 | [Phase 11 Verification](docs/phase-11-verification.md) | Helm and Kubernetes application deployment |
 | [Phase 12 Verification](docs/phase-12-verification.md) | Security scanning, image promotion and local release gate |
+| [Phase 13 Verification](docs/phase-13-verification.md) | Local observability infrastructure and log verification |
 
 Additional documentation and verification records are maintained
 throughout the repository.
@@ -1358,7 +1383,10 @@ The current implementation has the following limitations:
   handled carefully.
 - Persistent volume retention during release uninstall has not
   been established.
-- Centralized observability is not yet implemented.
+- Centralized application logs use the local single-node store.
+  Prometheus collects private metrics and evaluates alerts locally.
+  Grafana's Prometheus datasource, metrics dashboards and external alert
+  delivery remain deferred.
 - Continuous integration automation remains planned.
 - Sustained performance benchmarks remain incomplete.
 - Backup and disaster recovery objectives have not been fully
@@ -1406,7 +1434,7 @@ across multiple infrastructure and software disciplines.
 - Persistent storage validation.
 - Resource utilization analysis.
 - Operational documentation.
-- Planned centralized observability.
+- Centralized application logging and correlation searches.
 
 ### Platform Engineering
 

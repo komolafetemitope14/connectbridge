@@ -1,0 +1,10 @@
+{
+  "prometheus": {
+    "source": "connectbridge-local/prometheus-minimal@sha256:2f8664c364311a09f346e15459da80be4d594afb30b88f810440b7b2aa64df6d",
+    "manifest": "sha256:e431e2b24188aeb979b6dda923b16ae3eb4746475dde062cc363bbd2061b262e"
+  },
+  "postgres-exporter": {
+    "source": "connectbridge-local/postgres-exporter-minimal@sha256:4c73d17e47ca6d9a6ddd28d45ef3fb3c9d1ddc1b41907f81295e0405de303d7b",
+    "manifest": "sha256:e4197b3783110ed23d60dd2dedf0c93d68d85025796bdeba5f37f325c0d3fd2e"
+  }
+}

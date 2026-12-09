@@ -93,7 +93,9 @@ class ResourceServerConfiguration {
 
     @Bean
     SecurityFilterChain connectBridgeFilterChain(HttpSecurity http, JsonMapper json,
-            @Value("${connectbridge.security.audience}") String audience) throws Exception {
+            @Value("${connectbridge.security.audience}") String audience,
+            @Value("${management.server.port:-1}") int managementPort,
+            @Value("${server.port:8080}") int applicationPort) throws Exception {
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
             if (!(jwt.getClaims().get("permissions") instanceof List<?> permissions)) {
@@ -120,6 +122,12 @@ class ResourceServerConfiguration {
                     auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                             .requestMatchers(HttpMethod.GET, "/actuator/health/liveness",
                                     "/actuator/health/readiness").permitAll();
+                    if (managementPort > 0 && managementPort != applicationPort) {
+                        auth.requestMatchers(request -> HttpMethod.GET.matches(request.getMethod())
+                                && request.getLocalPort() == managementPort
+                                && request.getRequestURI().equals(request.getContextPath() + "/actuator/prometheus"))
+                                .permitAll();
+                    }
                     PERMISSIONS.getOrDefault(audience, List.of()).forEach(permission ->
                             auth.requestMatchers(permission.method(), permission.path())
                                     .hasAuthority(permission.authority()));

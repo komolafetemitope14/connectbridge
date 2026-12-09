@@ -1,0 +1,128 @@
+{{- if .Values.targets.databases }}
+{{- $inventory := .Files.Get "files/targets.yaml" | fromYaml }}
+{{- range $inventory.databases }}
+{{- $name := printf "%s-exporter" .name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "connectbridge.metrics.labels" $name | nindent 4 }}
+  ports:
+    - {name: metrics, port: 9187, targetPort: metrics}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "connectbridge.metrics.labels" $name | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "connectbridge.metrics.labels" $name | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres-exporter
+          image: {{ include "connectbridge.metrics.image" (dict "root" $ "name" "postgres-exporter") | quote }}
+          imagePullPolicy: Never
+          args: [--web.listen-address=:9187, --config.file=/etc/connectbridge/exporter.yml]
+          ports:
+            - {name: metrics, containerPort: 9187}
+          env:
+            - name: DATA_SOURCE_URI
+              value: {{ printf "%s.connectbridge-%s.svc.cluster.local:5432/postgres?sslmode=disable&connect_timeout=3" .name .profile | quote }}
+            - name: DATA_SOURCE_USER
+              value: {{ .username | quote }}
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $name }}-credentials
+                  key: password
+          readinessProbe:
+            httpGet: {path: /, port: metrics}
+          livenessProbe:
+            httpGet: {path: /, port: metrics}
+          resources:
+            {{- toYaml $.Values.resources.exporter | nindent 12 }}
+          securityContext:
+            {{- include "connectbridge.metrics.security" . | nindent 12 }}
+          volumeMounts:
+            - {name: exporter-config, mountPath: /etc/connectbridge, readOnly: true}
+      volumes:
+        - name: exporter-config
+          configMap:
+            name: postgres-exporter-config
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "connectbridge.metrics.labels" $name | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "connectbridge.metrics.labels" "prometheus" | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 9187}
+  egress:
+    - {{- include "connectbridge.metrics.dns" . | nindent 6 }}
+    - to:
+        - {{- include "connectbridge.metrics.peer" . | nindent 10 }}
+      ports:
+        - {protocol: TCP, port: 5432}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .name }}-from-metrics-exporter
+  namespace: connectbridge-{{ .profile }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .name }}
+      app.kubernetes.io/part-of: connectbridge
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Release.Namespace }}
+          podSelector:
+            matchLabels:
+              {{- include "connectbridge.metrics.labels" $name | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 5432}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-exporter-config
+  namespace: {{ .Release.Namespace }}
+data:
+  exporter.yml: |
+    auth_modules: {}
+{{- end }}

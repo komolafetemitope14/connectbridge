@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check shared configuration, image locks and Secret wiring across all rendered profiles."""
+import argparse
 import base64
 import hashlib
 import importlib.util
@@ -42,6 +43,9 @@ def render():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compose-baseline", type=Path, help="released image lock used by the local Compose baseline")
+    args = parser.parse_args()
     objects = render()
     private = synthetic_secrets()
     images = json.loads((CHART / "files/images.json").read_text())
@@ -54,7 +58,11 @@ def main():
                         **{name: f"CB_PHASE9_{name.upper()}_IMAGE" for name in ("crm", "inventory", "billing", "middleware")}}
         compose = dict(line.split("=", 1) for line in phase12.read_text().splitlines()
                        if line and not line.startswith("#"))
-        assert compose == {key: images[name]["source"] for name, key in compose_keys.items()}
+        if args.compose_baseline:
+            compose_images = json.loads(args.compose_baseline.read_text())
+        else:
+            compose_images = json.loads((HERE / "image-provenance.json").read_text())["images"]
+        assert compose == {key: compose_images[name]["source"] for name, key in compose_keys.items()}
     else:
         for name, image in images.items():
             assert image["source"] in (phase10 if name == "kong" else phase9), name

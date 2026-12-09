@@ -45,6 +45,12 @@ server:
   shutdown: graceful
 
 management:
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
   health:
     rabbit:
       enabled: false
@@ -101,6 +107,10 @@ connectbridge:
     max-retry-delay: ${CB_MAX_RETRY_DELAY:250ms}
 
 camel:
+  metrics:
+    enable-route-policy: true
+    enable-exchange-event-notifier: false
+    enable-message-history: false
   main:
     shutdown-timeout: 20
     log-mask: true

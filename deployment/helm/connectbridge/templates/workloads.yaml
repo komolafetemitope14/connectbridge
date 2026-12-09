@@ -3,6 +3,9 @@
 {{- if ne .Release.Namespace (printf "connectbridge-%s" .Values.profile) -}}
   {{- fail (printf "profile %s requires namespace connectbridge-%s" .Values.profile .Values.profile) -}}
 {{- end -}}
+{{- if and .Values.metrics.enabled (not .Values.networkPolicy) -}}
+{{- fail "private metrics endpoints require networkPolicy" -}}
+{{- end -}}
 {{- range .Values.paused }}
   {{- if not (has . $names) }}
     {{- fail (printf "cannot pause workload %s outside the selected profile" .) }}
@@ -157,6 +160,10 @@ spec:
           ports:
             - name: service
               containerPort: {{ $workload.port }}
+            {{- if and $.Values.metrics.enabled (eq $.Values.profile "app") }}
+            - name: metrics
+              containerPort: 9091
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ $name }}

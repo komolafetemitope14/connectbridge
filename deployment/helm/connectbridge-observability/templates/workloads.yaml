@@ -1,0 +1,241 @@
+{{- if ne .Release.Namespace "connectbridge-observability" -}}
+{{- fail "Install this chart in connectbridge-observability" -}}
+{{- end -}}
+{{- $images := .Files.Get "files/images.json" | fromJson -}}
+{{- range $name, $workload := .Values.workloads }}
+{{- $image := index $images $name }}
+{{- $digest := $image.source | splitList "@" | last | trimPrefix "sha256:" }}
+{{- $config := $.Files.Get (printf "files/%s" $workload.config) }}
+{{- $checksumInput := $config }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-config
+  namespace: {{ $.Release.Namespace }}
+data:
+  {{ $workload.config }}: |
+    {{- $config | trimSuffix "\n" | nindent 4 }}
+{{- if eq $name "grafana" }}
+{{- $provider := $.Files.Get "files/grafana-dashboards.yaml" }}
+{{- $dashboard := $.Files.Get "files/connectbridge-application-logs.json" }}
+{{- $checksumInput = printf "%s\n%s\n%s" $config $provider $dashboard }}
+  grafana-dashboards.yaml: |
+    {{- $provider | trimSuffix "\n" | nindent 4 }}
+  connectbridge-application-logs.json: |
+    {{- $dashboard | trimSuffix "\n" | nindent 4 }}
+{{- if $.Values.grafanaPrometheus.enabled }}
+{{- $prometheus := $.Files.Get "files/prometheus-datasource.yaml" }}
+{{- $checksumInput = printf "%s\n%s" $checksumInput $prometheus }}
+  prometheus-datasource.yaml: |
+    {{- $prometheus | trimSuffix "\n" | nindent 4 }}
+{{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-data
+  namespace: {{ $.Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ $.Values.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ $workload.storage }}
+{{- if ne $name "alloy" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/part-of: connectbridge-observability
+  ports:
+    - name: http
+      port: {{ $workload.port }}
+      targetPort: http
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/part-of: connectbridge-observability
+spec:
+  replicas: {{ if has $name $.Values.paused }}0{{ else }}1{{ end }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+      app.kubernetes.io/part-of: connectbridge-observability
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/part-of: connectbridge-observability
+      annotations:
+        checksum/config: {{ sha256sum $checksumInput }}
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $workload.uid }}
+        runAsGroup: {{ $workload.uid }}
+        fsGroup: {{ $workload.uid }}
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: {{ printf "docker.io/connectbridge-local/%s:lock-%s" $name $digest | quote }}
+          imagePullPolicy: Never
+          {{- if eq $name "loki" }}
+          args: ["-config.file=/etc/connectbridge/loki.yaml", "-target=all"]
+          {{- else if eq $name "alloy" }}
+          args:
+            - run
+            - --disable-reporting
+            - --server.http.listen-addr=0.0.0.0:12345
+            - --storage.path=/var/lib/alloy
+            - /etc/connectbridge/config.alloy
+          {{- end }}
+          env:
+            {{- range $key, $value := $workload.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- if eq $name "grafana" }}
+            - name: GF_SERVER_ROOT_URL
+              value: {{ $.Values.grafanaRootURL | quote }}
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.grafanaAdminSecret }}
+                  key: admin-password
+            - name: GF_SECURITY_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.grafanaAdminSecret }}
+                  key: secret-key
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ $workload.port }}
+          startupProbe:
+            httpGet:
+              path: {{ $workload.ready }}
+              port: http
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: {{ $workload.ready }}
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: {{ $workload.live }}
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 2
+          resources:
+            {{- toYaml $workload.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: {{ $workload.dataPath }}
+            - name: tmp
+              mountPath: /tmp
+            - name: config
+              mountPath: {{ $workload.configDir }}
+              readOnly: true
+            {{- if eq $name "grafana" }}
+            - name: dashboard-provisioning
+              mountPath: /etc/grafana/provisioning/dashboards
+              readOnly: true
+            - name: dashboards
+              mountPath: /etc/grafana/connectbridge-dashboards
+              readOnly: true
+            {{- end }}
+            {{- if eq $name "alloy" }}
+            - name: kubernetes-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $name }}-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+        - name: config
+          configMap:
+            name: {{ $name }}-config
+            {{- if eq $name "grafana" }}
+            items:
+              - key: {{ $workload.config }}
+                path: {{ $workload.config }}
+              {{- if $.Values.grafanaPrometheus.enabled }}
+              - key: prometheus-datasource.yaml
+                path: prometheus-datasource.yaml
+              {{- end }}
+        - name: dashboard-provisioning
+          configMap:
+            name: {{ $name }}-config
+            items:
+              - key: grafana-dashboards.yaml
+                path: grafana-dashboards.yaml
+        - name: dashboards
+          configMap:
+            name: {{ $name }}-config
+            items:
+              - key: connectbridge-application-logs.json
+                path: connectbridge-application-logs.json
+            {{- end }}
+        {{- if eq $name "alloy" }}
+        - name: kubernetes-api
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+        {{- end }}
+{{- end }}

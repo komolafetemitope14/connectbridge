@@ -1,0 +1,60 @@
+# Keep dependencies paused during the first rollout, then unpause one at a time.
+paused: []
+storageClass: standard
+grafanaAdminSecret: connectbridge-grafana-admin
+grafanaRootURL: http://127.0.0.1:3001/
+grafanaPrometheus:
+  enabled: false
+kubernetesAPI:
+  # Populate both identities from the actual kubernetes Service and EndpointSlice.
+  serviceIP: ""
+  servicePort: 443
+  endpointIP: ""
+  endpointPort: 6443
+workloads:
+  loki:
+    uid: 10001
+    port: 3100
+    ready: /ready
+    live: /loki/api/v1/status/buildinfo
+    storage: 5Gi
+    dataPath: /var/lib/loki
+    config: loki.yaml
+    configDir: /etc/connectbridge
+    resources: {requests: {cpu: 100m, memory: 192Mi}, limits: {cpu: 500m, memory: 512Mi}}
+    env:
+      GOMEMLIMIT: 320MiB
+  alloy:
+    uid: 65532
+    port: 12345
+    ready: /-/ready
+    live: /-/healthy
+    storage: 256Mi
+    dataPath: /var/lib/alloy
+    config: config.alloy
+    configDir: /etc/connectbridge
+    resources: {requests: {cpu: 75m, memory: 96Mi}, limits: {cpu: 500m, memory: 256Mi}}
+    env:
+      GOMEMLIMIT: 128MiB
+      HOME: /var/lib/alloy
+  grafana:
+    uid: 472
+    port: 3000
+    ready: /api/health
+    live: /api/health
+    storage: 1Gi
+    dataPath: /var/lib/grafana
+    config: loki-datasource.yaml
+    configDir: /etc/grafana/provisioning/datasources
+    resources: {requests: {cpu: 75m, memory: 384Mi}, limits: {cpu: 500m, memory: 512Mi}}
+    env:
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SECURITY_ADMIN_USER: cb-admin
+      GF_SECURITY_COOKIE_SAMESITE: strict
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_UNIFIED_ALERTING_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"

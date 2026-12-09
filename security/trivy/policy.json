@@ -127,6 +127,110 @@
         "reference": "Assignment C Promotion Approval, 2026-12-05, C-CM-IDENTITY",
         "at": "2026-12-05T11:29:43+00:00"
       }
+    },
+    {
+      "kind": "vulnerability",
+      "exception_id": "PHASE13-GRAFANA-CVE-2026-21728",
+      "match": {
+        "scope": "image-grafana",
+        "id": "CVE-2026-21728",
+        "package": "github.com/grafana/tempo",
+        "installed_version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+        "image_digest": "sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+        "target": "usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64"
+      },
+      "reason": "The exact embedded Tempo revision retains the vendor cap of 262144 results and its default-limit regression test.",
+      "evidence": "https://grafana.com/security/security-advisories/cve-2026-21728/ https://github.com/grafana/tempo/commit/650eb1985a0776789c8564122990f588a742356f https://github.com/grafana/tempo/tree/bcfe9f230c1de0f79cfd2110b38062e0f41c81e9 Image scan and ELF build-info bound to sha256:43b4a05bb4f8f320ea3aacfd196b756e3ef1b0a03ed9cafcb44da62e4b45d2df. grafana-source-disposition-evidence.json records exact source checks. Patched amd64 manifest sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505; CRI config sha256:f896aaf2835ad8a36e26c3a288525480cff1582fa2775e2d73f13f748630d01e; affected executable unchanged at sha256:43b4a05bb4f8f320ea3aacfd196b756e3ef1b0a03ed9cafcb44da62e4b45d2df.",
+      "compensating_controls": "Keep the provisioned Loki-only datasource, authenticated loopback access, and Grafana egress limited to Loki and cluster DNS.",
+      "remediation_status": "Source-supported scanner version-range disposition. Digest-specific vendor attestation is unavailable.",
+      "environment": "local ConnectBridge development",
+      "required_approval": "Exact image, binary, installed version and advisory as authorized by the ConnectBridge owner",
+      "review_at": "2026-12-10T12:00:00+01:00",
+      "expires_at": "2026-12-15T12:00:00+01:00",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Final Phase 13 Assignment A Authorization and Promotion, December 9, 2026",
+        "at": "2026-12-09T10:29:51+01:00"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "exception_id": "PHASE13-GRAFANA-CVE-2026-28377",
+      "match": {
+        "scope": "image-grafana",
+        "id": "CVE-2026-28377",
+        "package": "github.com/grafana/tempo",
+        "installed_version": "v1.5.1-0.20260910130453-bcfe9f230c1d",
+        "image_digest": "sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+        "target": "usr/share/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_linux_amd64"
+      },
+      "reason": "The exact embedded Tempo revision uses flagext.Secret for SSE-C and retains the vendor YAML redaction regression test.",
+      "evidence": "https://grafana.com/security/security-advisories/cve-2026-28377/ https://github.com/grafana/tempo/commit/bb8ca663db34a0980c9758b40d918fda3b4dbec3 https://github.com/grafana/tempo/tree/bcfe9f230c1de0f79cfd2110b38062e0f41c81e9 Image scan and ELF build-info bound to sha256:43b4a05bb4f8f320ea3aacfd196b756e3ef1b0a03ed9cafcb44da62e4b45d2df. grafana-source-disposition-evidence.json records exact source checks. Patched amd64 manifest sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505; CRI config sha256:f896aaf2835ad8a36e26c3a288525480cff1582fa2775e2d73f13f748630d01e; affected executable unchanged at sha256:43b4a05bb4f8f320ea3aacfd196b756e3ef1b0a03ed9cafcb44da62e4b45d2df.",
+      "compensating_controls": "Keep the provisioned Loki-only datasource, authenticated loopback access, and Grafana egress limited to Loki and cluster DNS.",
+      "remediation_status": "Source-supported scanner version-range disposition. Digest-specific vendor attestation is unavailable.",
+      "environment": "local ConnectBridge development",
+      "required_approval": "Exact image, binary, installed version and advisory as authorized by the ConnectBridge owner",
+      "review_at": "2026-12-10T12:00:00+01:00",
+      "expires_at": "2026-12-15T12:00:00+01:00",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Final Phase 13 Assignment A Authorization and Promotion, December 9, 2026",
+        "at": "2026-12-09T10:29:51+01:00"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "exception_id": "PHASE13-ALLOY-GHSA-vf52-ppm4-c35w-configgrpc",
+      "match": {
+        "scope": "image-alloy",
+        "id": "GHSA-vf52-ppm4-c35w",
+        "package": "go.opentelemetry.io/collector/config/configgrpc",
+        "installed_version": "v1.70.0",
+        "image_digest": "sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+        "target": "usr/bin/alloy"
+      },
+      "reason": "The exact Alloy binary contains the affected dependency. The local log collector does not configure OpenTelemetry receivers or the affected request decompression paths.",
+      "evidence": "https://github.com/advisories/GHSA-vf52-ppm4-c35w. Run observability/verify-controls.py against the assessed render and image report. Patched amd64 manifest sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7; CRI config sha256:0b7610f8613c3fb37b5281dc521356a8f8be7f5cb2b884f7f848b9619f8b3e20; affected executable unchanged at sha256:f7fcb86dffeefcd748ef190e70a527a45d384346d66e305fb407da50f8b0985a.",
+      "compensating_controls": "Local development and log-only operation. No OTLP receivers or affected decompression paths, public Service or Ingress. Restrict administrative access and require least-privilege RBAC, verified network isolation and automated exact-match control evidence at the gate.",
+      "remediation_status": "Genuine High finding temporarily accepted. Terminate acceptance early if relevant controls or the image change, evidence becomes invalid, or a verified fixed Alloy release becomes available. No automatic renewal.",
+      "environment": "local ConnectBridge development",
+      "required_approval": "Exact image, binary, package, installed version and advisory as authorized by the ConnectBridge owner",
+      "review_at": "2026-12-10T12:00:00+01:00",
+      "expires_at": "2026-12-15T12:00:00+01:00",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Final Phase 13 Assignment A Authorization and Promotion, December 9, 2026",
+        "at": "2026-12-09T10:29:51+01:00"
+      }
+    },
+    {
+      "kind": "vulnerability",
+      "exception_id": "PHASE13-ALLOY-GHSA-vf52-ppm4-c35w-confighttp",
+      "match": {
+        "scope": "image-alloy",
+        "id": "GHSA-vf52-ppm4-c35w",
+        "package": "go.opentelemetry.io/collector/config/confighttp",
+        "installed_version": "v0.164.0",
+        "image_digest": "sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+        "target": "usr/bin/alloy"
+      },
+      "reason": "The exact Alloy binary contains the affected dependency. The local log collector does not configure OpenTelemetry receivers or the affected request decompression paths.",
+      "evidence": "https://github.com/advisories/GHSA-vf52-ppm4-c35w. Run observability/verify-controls.py against the assessed render and image report. Patched amd64 manifest sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7; CRI config sha256:0b7610f8613c3fb37b5281dc521356a8f8be7f5cb2b884f7f848b9619f8b3e20; affected executable unchanged at sha256:f7fcb86dffeefcd748ef190e70a527a45d384346d66e305fb407da50f8b0985a.",
+      "compensating_controls": "Local development and log-only operation. No OTLP receivers or affected decompression paths, public Service or Ingress. Restrict administrative access and require least-privilege RBAC, verified network isolation and automated exact-match control evidence at the gate.",
+      "remediation_status": "Genuine High finding temporarily accepted. Terminate acceptance early if relevant controls or the image change, evidence becomes invalid, or a verified fixed Alloy release becomes available. No automatic renewal.",
+      "environment": "local ConnectBridge development",
+      "required_approval": "Exact image, binary, package, installed version and advisory as authorized by the ConnectBridge owner",
+      "review_at": "2026-12-10T12:00:00+01:00",
+      "expires_at": "2026-12-15T12:00:00+01:00",
+      "approval": {
+        "status": "approved",
+        "by": "ConnectBridge repository owner",
+        "reference": "Final Phase 13 Assignment A Authorization and Promotion, December 9, 2026",
+        "at": "2026-12-09T10:29:51+01:00"
+      }
     }
   ]
 }

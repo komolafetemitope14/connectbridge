@@ -1,0 +1,265 @@
+rule_files:
+- ../deployment/helm/connectbridge-metrics/files/alerts.yaml
+evaluation_interval: 30s
+tests:
+- name: Healthy jobs, inactive retry queues, client errors, and management traffic
+  input_series:
+  - {series: 'up{job="prometheus"}', values: 1x24}
+  - {series: 'up{job="crm"}', values: 1x24}
+  - {series: 'up{job="inventory"}', values: 1x24}
+  - {series: 'up{job="billing"}', values: 1x24}
+  - {series: 'up{job="middleware"}', values: 1x24}
+  - {series: 'up{job="kong"}', values: 1x24}
+  - {series: 'up{job="rabbitmq"}', values: 1x24}
+  - {series: 'up{job="keycloak"}', values: 1x24}
+  - {series: 'up{job="postgresql"}', values: 1x24}
+  - {series: 'up{job="identity-db"}', values: 1x24}
+  - {series: 'http_server_requests_seconds_count{job="crm",status="404",uri="/api/v1/example"}', values: 0+8x24}
+  - {series: 'http_server_requests_seconds_count{job="crm",status="200",uri="/api/v1/example"}', values: 0+8x24}
+  - {series: 'http_server_requests_seconds_count{job="crm",status="503",uri="/api/v1/example"}', values: '0x24'}
+  - {series: 'http_server_requests_seconds_count{job="crm",status="503",uri="/actuator/health"}', values: 0+20x24}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.requests",vhost="/connectbridge"}', values: 20x24}
+  - {series: 'rabbitmq_detailed_queue_consumers{job="rabbitmq",queue="billing.requests",vhost="/connectbridge"}', values: 1x24}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.results.retry.1",vhost="/connectbridge"}', values: 30x24}
+  - {series: 'rabbitmq_detailed_queue_consumers{job="rabbitmq",queue="billing.results.retry.1",vhost="/connectbridge"}', values: '0x24'}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.results",vhost="/connectbridge"}', values: '0x24'}
+  - {series: 'rabbitmq_detailed_queue_consumers{job="rabbitmq",queue="billing.results",vhost="/connectbridge"}', values: 1x24}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.requests.dlq",vhost="/connectbridge"}', values: '0x24'}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.requests.dlq",vhost="/other"}', values: 50x24}
+  - {series: 'pg_up{job="postgresql"}', values: 1x24}
+  - {series: 'pg_up{job="identity-db"}', values: 1x24}
+  - {series: 'process_resident_memory_bytes{job="prometheus"}', values: 314572800x24}
+  alert_rule_test:
+  - eval_time: 9m
+    alertname: ScrapeTargetUnavailable
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: ApplicationHighServerErrorRate
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: ApplicationHighLatency
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: CamelRouteFailures
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: MiddlewareDependencyRetries
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: RabbitMQBusinessQueueBacklog
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: RabbitMQDeadLetterMessages
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts: []
+  - eval_time: 9m
+    alertname: PrometheusResidentMemoryHigh
+    exp_alerts: []
+- name: Unavailable and missing jobs stay pending for one minute and then recover
+  input_series:
+  - {series: 'up{job="prometheus"}', values: 1x24}
+  - {series: 'up{job="inventory"}', values: 1x24}
+  - {series: 'up{job="billing"}', values: 1x24}
+  - {series: 'up{job="middleware"}', values: 1x24}
+  - {series: 'up{job="kong"}', values: 1x24}
+  - {series: 'up{job="rabbitmq"}', values: 1x24}
+  - {series: 'up{job="keycloak"}', values: 1x24}
+  - {series: 'up{job="identity-db"}', values: 1x24}
+  - {series: 'up{job="postgresql"}', values: 1x1 0x3 1x8}
+  - {series: 'up{job="crm"}', values: 1x1 stale _x3 1x8}
+  alert_rule_test:
+  - eval_time: 90s
+    alertname: ScrapeTargetUnavailable
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: ScrapeTargetUnavailable
+    exp_alerts:
+    - exp_labels: {severity: critical, job: crm}
+      exp_annotations: &id001
+        summary: A required scrape target is unavailable
+        description: Check target discovery, endpoint readiness and the private scrape path.
+        runbook: docs/observability-runbooks.md#service-or-scrape-target-unavailable
+    - exp_labels: {severity: critical, job: postgresql}
+      exp_annotations: *id001
+  - eval_time: 4m
+    alertname: ScrapeTargetUnavailable
+    exp_alerts: []
+  promql_expr_test:
+  - expr: ALERTS{alertname="ScrapeTargetUnavailable",alertstate="pending"}
+    eval_time: 90s
+    exp_samples:
+    - {labels: 'ALERTS{alertname="ScrapeTargetUnavailable",alertstate="pending",job="crm",severity="critical"}', value: 1}
+    - {labels: 'ALERTS{alertname="ScrapeTargetUnavailable",alertstate="pending",job="postgresql",severity="critical"}', value: 1}
+- name: Sustained server error ratio through a counter reset; low traffic excluded
+  input_series:
+  - {series: 'http_server_requests_seconds_count{job="crm",status="200",uri="/api/v1/example"}', values: 0+8x4 0+8x24}
+  - {series: 'http_server_requests_seconds_count{job="crm",status="503",uri="/api/v1/example"}', values: 0+2x4 0+2x24}
+  - {series: 'http_server_requests_seconds_count{job="inventory",status="503",uri="/api/v1/example"}', values: 0+1x26}
+  - {series: 'http_server_requests_seconds_count{job="inventory",status="200",uri="/api/v1/example"}', values: '0x26'}
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: ApplicationHighServerErrorRate
+    exp_alerts: []
+  - eval_time: 8m
+    alertname: ApplicationHighServerErrorRate
+    exp_alerts:
+    - exp_labels: {severity: warning, job: crm}
+      exp_annotations:
+        summary: Application HTTP server errors exceed five percent
+        description: Compare 5xx responses by route and check correlated application and dependency logs.
+        runbook: docs/observability-runbooks.md#elevated-http-server-errors
+- name: Slow HTTP histogram with sufficient traffic; slow low traffic stays quiet
+  input_series:
+  - {series: 'http_server_requests_seconds_count{job="middleware",status="200",uri="/api/v1/example"}', values: 0+8x24}
+  - {series: 'http_server_requests_seconds_count{job="inventory",status="200",uri="/api/v1/example"}', values: 0+1x24}
+  - {series: 'http_server_requests_seconds_bucket{job="middleware",status="200",le="0.5",uri="/api/v1/example"}', values: '0x24'}
+  - {series: 'http_server_requests_seconds_bucket{job="middleware",status="200",le="2",uri="/api/v1/example"}', values: 0+8x24}
+  - {series: 'http_server_requests_seconds_bucket{job="middleware",status="200",le="+Inf",uri="/api/v1/example"}', values: 0+8x24}
+  - {series: 'http_server_requests_seconds_bucket{job="inventory",status="200",le="0.5",uri="/api/v1/example"}', values: '0x24'}
+  - {series: 'http_server_requests_seconds_bucket{job="inventory",status="200",le="2",uri="/api/v1/example"}', values: 0+1x24}
+  - {series: 'http_server_requests_seconds_bucket{job="inventory",status="200",le="+Inf",uri="/api/v1/example"}', values: 0+1x24}
+  alert_rule_test:
+  - eval_time: 3m
+    alertname: ApplicationHighLatency
+    exp_alerts: []
+  - eval_time: 8m
+    alertname: ApplicationHighLatency
+    exp_alerts:
+    - exp_labels: {severity: warning, job: middleware}
+      exp_annotations:
+        summary: Application p95 request latency exceeds one second
+        description: Compare latency and traffic by route and check dependency timing and application resource pressure.
+        runbook: docs/observability-runbooks.md#excessive-http-latency
+- name: Repeated Camel failures and retries with aggregate and reset exclusions
+  input_series:
+  - {series: 'camel_exchanges_failed_total{job="middleware",routeId="order-enrichment"}', values: 0+2x24}
+  - {series: 'camel_exchanges_failed_total{job="middleware"}', values: 0+10x24}
+  - {series: 'camel_exchanges_failed_total{job="middleware",routeId="crm-eligibility"}', values: 100x3 0x20}
+  - {series: 'connectbridge_dependency_retry_attempts_total{job="middleware",dependency="inventory"}', values: 0+2x24}
+  - {series: 'connectbridge_dependency_retry_attempts_total{job="middleware",dependency="crm"}', values: 100x3 0x20}
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CamelRouteFailures
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: MiddlewareDependencyRetries
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: CamelRouteFailures
+    exp_alerts:
+    - exp_labels: {severity: warning, routeId: order-enrichment}
+      exp_annotations:
+        summary: A Camel route is recording repeated exchange failures
+        description: Inspect the named route and distinguish business rejections from dependency and processing failures.
+        runbook: docs/observability-runbooks.md#camel-integration-failures-and-retries
+  - eval_time: 5m
+    alertname: MiddlewareDependencyRetries
+    exp_alerts:
+    - exp_labels: {severity: warning, dependency: inventory}
+      exp_annotations:
+        summary: Middleware is repeatedly retrying a dependency
+        description: Check the named dependency health, timeouts and the retry exhaustion counter.
+        runbook: docs/observability-runbooks.md#camel-integration-failures-and-retries
+- name: Business backlog, lost consumer and dead-letter activity resolve
+  input_series:
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.requests",vhost="/connectbridge"}', values: 0x1 21x8 0x12}
+  - {series: 'rabbitmq_detailed_queue_consumers{job="rabbitmq",queue="billing.requests",vhost="/connectbridge"}', values: 1x24}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.results",vhost="/connectbridge"}', values: '0x24'}
+  - {series: 'rabbitmq_detailed_queue_consumers{job="rabbitmq",queue="billing.results",vhost="/connectbridge"}', values: 1x1 0x8 1x12}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.requests.dlq",vhost="/connectbridge"}', values: 0x1 1x8 0x12}
+  - {series: 'rabbitmq_detailed_queue_messages_ready{job="rabbitmq",queue="billing.requests.retry.3",vhost="/connectbridge"}', values: 50x24}
+  - {series: 'rabbitmq_detailed_queue_consumers{job="rabbitmq",queue="billing.requests.retry.3",vhost="/connectbridge"}', values: '0x24'}
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: RabbitMQBusinessQueueBacklog
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: RabbitMQDeadLetterMessages
+    exp_alerts: []
+  - eval_time: 4m
+    alertname: RabbitMQBusinessQueueBacklog
+    exp_alerts:
+    - exp_labels: {severity: warning, queue: billing.requests}
+      exp_annotations: &id002
+        summary: A billing queue has a backlog or no consumers
+        description: Confirm queue depth and active manual-ack consumers, then inspect the affected consumer and outbox logs.
+        runbook: docs/observability-runbooks.md#rabbitmq-business-queue-backlog
+    - exp_labels: {severity: warning, queue: billing.results}
+      exp_annotations: *id002
+  - eval_time: 4m
+    alertname: RabbitMQDeadLetterMessages
+    exp_alerts:
+    - exp_labels: {severity: warning, queue: billing.requests.dlq}
+      exp_annotations:
+        summary: A billing dead-letter queue contains messages
+        description: Inspect the failure through the authorized operations API and record the cause before considering replay.
+        runbook: docs/observability-runbooks.md#dead-letter-queue-activity
+  - eval_time: 6m
+    alertname: RabbitMQBusinessQueueBacklog
+    exp_alerts: []
+  - eval_time: 6m
+    alertname: RabbitMQDeadLetterMessages
+    exp_alerts: []
+- name: Separate business and identity database connection failures
+  input_series:
+  - {series: 'up{job="postgresql"}', values: 1x24}
+  - {series: 'up{job="identity-db"}', values: 1x24}
+  - {series: 'pg_up{job="postgresql"}', values: 1x1 0x4 1x12}
+  - {series: 'pg_up{job="identity-db"}', values: 1x10 0x4 1x8}
+  alert_rule_test:
+  - eval_time: 90s
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts: []
+  - eval_time: 2m
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts:
+    - exp_labels: {severity: critical, job: postgresql}
+      exp_annotations: &id003
+        summary: A reachable exporter cannot verify PostgreSQL connectivity
+        description: Check exporter logs, service endpoints, credential references and database grants for the affected job.
+        runbook: docs/observability-runbooks.md#postgresql-exporter-and-connectivity
+  - eval_time: 5m
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts: []
+  - eval_time: 390s
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts:
+    - exp_labels: {severity: critical, job: identity-db}
+      exp_annotations: *id003
+  - eval_time: 9m
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts: []
+- name: Missing database series on a healthy exporter versus unavailable exporter
+  input_series:
+  - {series: 'up{job="postgresql"}', values: 1x24}
+  - {series: 'up{job="identity-db"}', values: '0x24'}
+  - {series: 'pg_up{job="postgresql"}', values: 1x1 stale _x4 1x12}
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts:
+    - exp_labels: {severity: critical, job: postgresql}
+      exp_annotations: *id003
+  - eval_time: 5m
+    alertname: PostgreSQLExporterConnectivity
+    exp_alerts: []
+- name: Prometheus memory crosses the limit long enough to fire and then clears
+  input_series:
+  - {series: 'process_resident_memory_bytes{job="prometheus"}', values: 314572800x1 335544320x13 304087040x10}
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: PrometheusResidentMemoryHigh
+    exp_alerts: []
+  - eval_time: 6m
+    alertname: PrometheusResidentMemoryHigh
+    exp_alerts:
+    - exp_labels: {severity: warning, job: prometheus}
+      exp_annotations:
+        summary: Prometheus process RSS exceeds 300 MiB
+        description: Check container memory, scrape cardinality, rule evaluation and active queries against the 384 MiB limit.
+        runbook: docs/observability-runbooks.md#prometheus-storage-and-resource-pressure
+  - eval_time: 8m
+    alertname: PrometheusResidentMemoryHigh
+    exp_alerts: []

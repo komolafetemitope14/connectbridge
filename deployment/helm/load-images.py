@@ -14,11 +14,25 @@ def run(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
+def import_platform(tag, ctr, platform):
+    save = ["docker", "image", "save", "--platform", platform, tag]
+    with subprocess.Popen(save, stdout=subprocess.PIPE) as archive:
+        try:
+            subprocess.run([*ctr, "images", "import", "--platform", platform, "--digests",
+                            "--snapshotter=overlayfs", "-"], stdin=archive.stdout, check=True)
+        finally:
+            archive.stdout.close()
+        if archive.wait() != 0:
+            raise subprocess.CalledProcessError(archive.returncode, save)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify only")
     parser.add_argument("--lock", type=Path, default=Path(__file__).with_name("connectbridge") / "files/images.json",
                         help="explicit staged or released image lock")
+    parser.add_argument("--platform-import", action="store_true",
+                        help="import only the node platform when other OCI index content is absent")
     args = parser.parse_args()
     node = run("kind", "get", "nodes", "--name", "connectbridge")
     if node != "connectbridge-control-plane":
@@ -40,7 +54,10 @@ def main():
         rows = run(*ctr, "images", "ls", "name==" + tag).splitlines()
         if not args.check and len(rows) == 1:
             subprocess.run(["docker", "tag", source, tag], check=True)
-            subprocess.run(["kind", "load", "docker-image", "--name", "connectbridge", tag], check=True)
+            if args.platform_import:
+                import_platform(tag, ("docker", "exec", "-i", node, "ctr", "-n", "k8s.io"), platform)
+            else:
+                subprocess.run(["kind", "load", "docker-image", "--name", "connectbridge", tag], check=True)
             rows = run(*ctr, "images", "ls", "name==" + tag).splitlines()
         if len(rows) != 2 or rows[1].split()[0] != tag:
             raise SystemExit(f"{name}: expected tag missing from containerd")

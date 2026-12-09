@@ -140,7 +140,7 @@ def direct(port, path, access, expected):
         conn.close()
 
 
-def kong_socket_controls():
+def kong_socket_controls(private_metrics=False):
     with socket.create_connection(("127.0.0.1", 8088), timeout=4) as connection:
         connection.sendall(b"GET /api/v1/orders HTTP/1.1\r\nHost: localhost\r\n")
         rows = kube("gateway", "exec", "deploy/kong", "-c", "kong", "--", "cat",
@@ -156,9 +156,11 @@ def kong_socket_controls():
                 listeners.add((address, int(port, 16)))
             elif state == "01" and int(port, 16) == 8000:
                 peers.add(remote.split(":")[0])
-        assert listeners == {("00000000", 8000), ("0100007F", 8100)}, listeners
+        status_address = "00000000" if private_metrics else "0100007F"
+        assert listeners == {("00000000", 8000), (status_address, 8100)}, listeners
         assert any(address.endswith("0100007F") for address in peers), peers
-    print("PASS Kong exposes only proxy and loopback health TCP listeners and sees a loopback port-forward peer")
+    status = "NetworkPolicy-scoped status" if private_metrics else "loopback health"
+    print(f"PASS Kong exposes only proxy and {status} TCP listeners and sees a loopback port-forward peer")
 
 
 def rate_limits(expect, raw, orders, headers, payload, order_id):
@@ -315,6 +317,7 @@ def gateway(private, test_recovery=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("check", choices=["identity", "gateway"])
+    parser.add_argument("--private-metrics", action="store_true", help="expect the private Kong metrics status listener")
     parser.add_argument("--recovery", action="store_true", help="briefly scale Middleware to zero and restore it")
     args = parser.parse_args()
     private = json.loads((ROOT / "data/phase11-kind/bootstrap.json").read_text())
@@ -323,7 +326,7 @@ def main():
             identity(private)
         else:
             with forward("gateway", "kong", 8088, 8000):
-                kong_socket_controls()
+                kong_socket_controls(args.private_metrics)
                 internal_identity(discovery())
                 gateway(private, args.recovery)
 

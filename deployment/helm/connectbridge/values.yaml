@@ -3,6 +3,8 @@ profile: app
 # Workloads staged at zero replicas while dependencies start.
 paused: []
 networkPolicy: true
+metrics:
+  enabled: false
 storageClass: standard
 keycloakFrontend: http://127.0.0.1:8090
 # Set only with a verified image built using the identity profile's Keycloak options.

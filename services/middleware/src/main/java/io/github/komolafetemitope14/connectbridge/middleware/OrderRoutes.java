@@ -55,11 +55,11 @@ class OrderRoutes extends RouteBuilder {
                 });
 
         from(CRM).routeId("crm-eligibility")
-                .process(exchange -> exchange.getMessage().setBody(retry.invoke("crm", deadline(exchange),
+                .process(exchange -> exchange.getMessage().setBody(retry.invoke(DependencyRetry.Dependency.CRM, deadline(exchange),
                         () -> clients.customer(original(exchange), correlation(exchange), deadline(exchange)))));
 
         from(INVENTORY).routeId("inventory-availability")
-                .process(exchange -> exchange.getMessage().setBody(retry.invoke("inventory", deadline(exchange),
+                .process(exchange -> exchange.getMessage().setBody(retry.invoke(DependencyRetry.Dependency.INVENTORY, deadline(exchange),
                         () -> clients.inventory(original(exchange), correlation(exchange), deadline(exchange)))))
                 .process(this::validateInventory)
                 .choice()

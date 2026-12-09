@@ -1,0 +1,159 @@
+{{- if ne .Release.Namespace "connectbridge-metrics" }}
+{{- fail "Install the metrics chart in connectbridge-metrics" }}
+{{- end }}
+{{- $targets := .Files.Get "files/targets.yaml" | fromYaml }}
+{{- $config := dict "root" . "inventory" $targets }}
+{{- $scrape := include "connectbridge.metrics.scrapeConfig" $config | trimSuffix "\n" }}
+{{- $alerts := "" }}
+{{- if .Values.alerting.enabled }}
+  {{- range $name, $enabled := .Values.targets }}
+    {{- if not $enabled }}
+      {{- fail (printf "Native alerting requires the full scrape inventory, including %s" $name) }}
+    {{- end }}
+  {{- end }}
+  {{- $alerts = required "Missing Prometheus alert rules" (.Files.Get "files/alerts.yaml") | trimSuffix "\n" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: {{ .Release.Namespace }}
+data:
+  prometheus.yml: |-
+    {{- $scrape | nindent 4 }}
+  {{- if $alerts }}
+  alerts.yaml: |-
+    {{- $alerts | nindent 4 }}
+  {{- end }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus-data
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storageClass | quote }}
+  resources:
+    requests:
+      storage: {{ .Values.storage }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "connectbridge.metrics.labels" "prometheus" | nindent 4 }}
+  ports:
+    - {name: http, port: 9090, targetPort: http}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "connectbridge.metrics.labels" "prometheus" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "connectbridge.metrics.labels" "prometheus" | nindent 8 }}
+      annotations:
+        checksum/config: {{ printf "%s\n%s" $scrape $alerts | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prometheus
+          image: {{ include "connectbridge.metrics.image" (dict "root" . "name" "prometheus") | quote }}
+          imagePullPolicy: Never
+          args:
+            - --config.file=/etc/connectbridge/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time={{ .Values.retentionTime }}
+            - --storage.tsdb.retention.size={{ .Values.retentionSize }}
+            - --web.listen-address=0.0.0.0:9090
+          ports:
+            - {name: http, containerPort: 9090}
+          startupProbe:
+            httpGet: {path: /-/ready, port: http}
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /-/healthy, port: http}
+            periodSeconds: 15
+          resources:
+            {{- toYaml .Values.resources.prometheus | nindent 12 }}
+          securityContext:
+            {{- include "connectbridge.metrics.security" . | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/connectbridge, readOnly: true}
+            - {name: data, mountPath: /prometheus}
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: prometheus-data
+
+{{- define "connectbridge.metrics.scrapeConfig" -}}
+global:
+  scrape_interval: 30s
+  scrape_timeout: 5s
+{{- if .root.Values.alerting.enabled }}
+rule_files:
+  - /etc/connectbridge/alerts.yaml
+{{- end }}
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['127.0.0.1:9090']
+  {{- range .inventory.endpoints }}
+  {{- if index $.root.Values.targets .group }}
+  - job_name: {{ .name }}
+    metrics_path: {{ .path }}
+    {{- with .params }}
+    params:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    sample_limit: 5000
+    static_configs:
+      - targets: [{{ printf "%s-metrics.connectbridge-%s.svc.cluster.local:%v" .name .profile .port | quote }}]
+        labels:
+          service_name: {{ .name }}
+  {{- end }}
+  {{- end }}
+  {{- if .root.Values.targets.databases }}
+  {{- range .inventory.databases }}
+  - job_name: {{ .name }}
+    sample_limit: 5000
+    static_configs:
+      - targets: [{{ printf "%s-exporter:9187" .name | quote }}]
+        labels:
+          service_name: {{ .name }}
+  {{- end }}
+  {{- end }}
+{{- end }}

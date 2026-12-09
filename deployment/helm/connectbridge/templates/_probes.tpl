@@ -2,7 +2,7 @@
 {{- if eq .root.Values.profile "app" }}
 httpGet:
   path: /actuator/health/{{ ternary "readiness" "liveness" (eq .phase "ready") }}
-  port: service
+  port: {{ ternary "metrics" "service" .root.Values.metrics.enabled }}
 {{- else if has .name (list "postgresql" "identity-db") }}
 exec:
   command: [/bin/sh, -ec, 'exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d postgres']

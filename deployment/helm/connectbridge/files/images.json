@@ -4,31 +4,31 @@
     "manifest": "sha256:488fa9eb8fd9c14696625d1bc647d5f1dffb0e8c57b8df7ad7815960ae19f3c5"
   },
   "rabbitmq": {
-    "source": "connectbridge-phase12-b/rabbitmq@sha256:9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2",
-    "manifest": "sha256:9dbc9dfc29aced31a94ec599e59ee69a29eb43529918c6efaa7369127ca754c2"
+    "source": "connectbridge-phase13-glibc/rabbitmq@sha256:4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c",
+    "manifest": "sha256:4ef0b3dd84b16278ac801fdaaff3a2a2445e715d14d2451b4f13f55c39ac3f4c"
   },
   "keycloak": {
     "source": "connectbridge-phase12-b/keycloak@sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2",
     "manifest": "sha256:c821c41d9492c27893ec7e1b64999e1691fb15ace67e37e36a672c3e107d06e2"
   },
   "crm": {
-    "source": "connectbridge-phase12-b/crm@sha256:428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e",
-    "manifest": "sha256:428936cd4a6783d1b055fd859ade02c9c7a0b69d1221f4f77a949eae8e21297e"
+    "source": "connectbridge-phase13-metrics/crm@sha256:cb17964090a04030429f15531eebcee2266461cb428ca5e2fa79cd48ab4c1696",
+    "manifest": "sha256:cb17964090a04030429f15531eebcee2266461cb428ca5e2fa79cd48ab4c1696"
   },
   "inventory": {
-    "source": "connectbridge-phase12-b/inventory@sha256:4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd",
-    "manifest": "sha256:4c47f8a22befa162f1d7dc36c6a3796bdb775a415d900cf3dedb92404d53d1fd"
+    "source": "connectbridge-phase13-metrics/inventory@sha256:d19f65daf7c7a4f233fb97591541c2a87a95f6b0a36b4f0e255d4d8a7246e15d",
+    "manifest": "sha256:d19f65daf7c7a4f233fb97591541c2a87a95f6b0a36b4f0e255d4d8a7246e15d"
   },
   "billing": {
-    "source": "connectbridge-phase12-b/billing@sha256:6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0",
-    "manifest": "sha256:6b10ca13f3966331c49aaaa1698026fa24e0a6f747037cb40c60b8b5a29f6ab0"
+    "source": "connectbridge-phase13-metrics/billing@sha256:10e1ff8ed2270f14e084e23fa428196292d3304c435d2d5337ece748f116a8a2",
+    "manifest": "sha256:10e1ff8ed2270f14e084e23fa428196292d3304c435d2d5337ece748f116a8a2"
   },
   "middleware": {
-    "source": "connectbridge-phase12-b/middleware@sha256:93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93",
-    "manifest": "sha256:93e1790d2591f8ca97325e799ca0bf798b1137e3674d7239b861622e3770ca93"
+    "source": "connectbridge-phase13-metrics/middleware@sha256:9bd89915694271b9559cf0aa4614442bd2d15d0c1f58f267bb0e95fd6e91e854",
+    "manifest": "sha256:9bd89915694271b9559cf0aa4614442bd2d15d0c1f58f267bb0e95fd6e91e854"
   },
   "kong": {
-    "source": "connectbridge-phase12-b/kong@sha256:346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0",
-    "manifest": "sha256:346804333de4bd0ad19c2d7ad6071d167eac6eec505a927e9448e2185fe886c0"
+    "source": "connectbridge-phase13-glibc/kong@sha256:2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081",
+    "manifest": "sha256:2237583e7ee7521eaf108554a571b73d615f823e3ffd3c987aad23936e0d0081"
   }
 }

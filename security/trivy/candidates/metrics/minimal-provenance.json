@@ -1,0 +1,185 @@
+{
+  "prometheus": {
+    "source": "connectbridge-local/prometheus-minimal@sha256:2f8664c364311a09f346e15459da80be4d594afb30b88f810440b7b2aa64df6d",
+    "candidate_tag": "connectbridge-local/prometheus-minimal:20261209133123",
+    "config": "sha256:0ae7b29ea25266217cc2bc14895246d0f8848804f74b6e375ef97b4ed1f7ecf1",
+    "platform": "linux/amd64",
+    "runtime_user": "65534:65534",
+    "previous_candidate": {
+      "source": "connectbridge-local/prometheus@sha256:24ef2c236383a010c28abc0663fd632f95a179e2826a66222747d3e43ecb6e14",
+      "manifest": "sha256:d34d0924fc4643348c8b4717cb09f1bc3a83f3dc6910f7970b52dce44bae5565"
+    },
+    "dockerfile": "security/trivy/candidates/metrics/prometheus-minimal.Dockerfile",
+    "dockerfile_sha256": "b88991b0d524a2b51e64e1963b5b2c2a09bde04cc56239c6e2bb00f68b0283c4",
+    "report": "logs/phase13/assignment-b-20261209/manual-minimal-verification-GcUSXQ1k/image-prometheus.json",
+    "report_sha256": "19a3112e1cf886157f206fc851c87a464c7e0fe5d604ac2b5726358ccfd14dee",
+    "filesystem_inventory": {
+      "config": "sha256:0ae7b29ea25266217cc2bc14895246d0f8848804f74b6e375ef97b4ed1f7ecf1",
+      "executables": [
+        "bin/prometheus",
+        "bin/promtool"
+      ],
+      "files": {
+        "LICENSE": {
+          "sha256": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "size": 11357,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "NOTICE": {
+          "sha256": "sha256:ac9e304462a58a4d71b6488423d4447e614c8b31d517fe24345016522c102a78",
+          "size": 4370,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "bin/prometheus": {
+          "sha256": "sha256:95d3a13138ecd5bad084ddb5a12ede4ced49041a017e55d443af3eda78bde5a8",
+          "size": 147649576,
+          "elf": true,
+          "mode": "0o755"
+        },
+        "bin/promtool": {
+          "sha256": "sha256:7d221ffcb0441ab050c44746440aa2169001498dfccfd268be4cb321645c08dd",
+          "size": 121707324,
+          "elf": true,
+          "mode": "0o755"
+        },
+        "etc/group": {
+          "sha256": "sha256:68958765209c71d8923c59f7008dd12c2c1baa2edcdbb64ba2816a976234b2c9",
+          "size": 16,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "etc/passwd": {
+          "sha256": "sha256:ce6815b4ec9dc3c96606d8b1364375205486ad9e470a6f16d343020fc5dad75a",
+          "size": 55,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "etc/prometheus/prometheus.yml": {
+          "sha256": "sha256:aafcee2a237ad599327d07ed79e57ba1e57bdcf5a4bba6e3ba22eb09e25af479",
+          "size": 1128,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "etc/ssl/certs/ca-certificates.crt": {
+          "sha256": "sha256:e9c7b63ee2623386e9b0a3ee32f499d01a8ea23dc83b8383ddff9f8e749543b7",
+          "size": 222073,
+          "elf": false,
+          "mode": "0o644"
+        }
+      },
+      "packaged_links": 0
+    },
+    "diff_ids": [
+      "sha256:d18fa2f7bc90fe0129040af26b28aef20730da85493e8af90b0fe3a6a8effb60",
+      "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+      "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    ],
+    "go_targets": [
+      "bin/prometheus",
+      "bin/promtool"
+    ],
+    "package_counts": {
+      "bin/prometheus": 242,
+      "bin/promtool": 199
+    },
+    "vulnerabilities": {},
+    "secrets": 0,
+    "status": "candidate-not-promoted",
+    "manifest": "sha256:e431e2b24188aeb979b6dda923b16ae3eb4746475dde062cc363bbd2061b262e",
+    "platform_descriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:e431e2b24188aeb979b6dda923b16ae3eb4746475dde062cc363bbd2061b262e",
+      "size": 857,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    },
+    "repository_digest": "sha256:2f8664c364311a09f346e15459da80be4d594afb30b88f810440b7b2aa64df6d"
+  },
+  "postgres-exporter": {
+    "source": "connectbridge-local/postgres-exporter-minimal@sha256:4c73d17e47ca6d9a6ddd28d45ef3fb3c9d1ddc1b41907f81295e0405de303d7b",
+    "candidate_tag": "connectbridge-local/postgres-exporter-minimal:20261209133123",
+    "config": "sha256:ae372d250669b72a15af3fa1ace6fd923bba8fb42acce2d6a92347551268b7a6",
+    "platform": "linux/amd64",
+    "runtime_user": "65534:65534",
+    "previous_candidate": {
+      "source": "connectbridge-local/postgres-exporter@sha256:5c9a2c18550170655f05fdd958455012c0f2892ad6eb43ca1fe67513ab0c380e",
+      "manifest": "sha256:aa628c9e0739394c43cf488839680372f6534d4e589fc1634c36f2a1931fb396"
+    },
+    "dockerfile": "security/trivy/candidates/metrics/postgres-exporter-minimal.Dockerfile",
+    "dockerfile_sha256": "77dc2a400056c933d5234025913139bacf4351c8d88c83c1730320ec4487b2fb",
+    "report": "logs/phase13/assignment-b-20261209/manual-minimal-verification-GcUSXQ1k/image-postgres-exporter.json",
+    "report_sha256": "2038814f15f16bd8cc7bad58badc5ae61dcb6fb1f4b44a51658de6413e517b01",
+    "filesystem_inventory": {
+      "config": "sha256:ae372d250669b72a15af3fa1ace6fd923bba8fb42acce2d6a92347551268b7a6",
+      "executables": [
+        "bin/postgres_exporter"
+      ],
+      "files": {
+        "LICENSE": {
+          "sha256": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "size": 11357,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "NOTICE": {
+          "sha256": "sha256:ba174b27362bcef60916a2d576478f3eefea3d805fefb253143663c4b0a819f8",
+          "size": 70,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "bin/postgres_exporter": {
+          "sha256": "sha256:af5e2f1fbe950a1657a39b847bd663fe4847352bd396fe6942da51e0a5bd6099",
+          "size": 22516274,
+          "elf": true,
+          "mode": "0o755"
+        },
+        "etc/group": {
+          "sha256": "sha256:68958765209c71d8923c59f7008dd12c2c1baa2edcdbb64ba2816a976234b2c9",
+          "size": 16,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "etc/passwd": {
+          "sha256": "sha256:ce6815b4ec9dc3c96606d8b1364375205486ad9e470a6f16d343020fc5dad75a",
+          "size": 55,
+          "elf": false,
+          "mode": "0o644"
+        },
+        "etc/ssl/certs/ca-certificates.crt": {
+          "sha256": "sha256:e9c7b63ee2623386e9b0a3ee32f499d01a8ea23dc83b8383ddff9f8e749543b7",
+          "size": 222073,
+          "elf": false,
+          "mode": "0o644"
+        }
+      },
+      "packaged_links": 0
+    },
+    "diff_ids": [
+      "sha256:9d5e33e857214d653717e85637edf079fc7dce61e7ea9a59bab7f97d3ef9a921"
+    ],
+    "go_targets": [
+      "bin/postgres_exporter"
+    ],
+    "package_counts": {
+      "bin/postgres_exporter": 34
+    },
+    "vulnerabilities": {},
+    "secrets": 0,
+    "status": "candidate-not-promoted",
+    "manifest": "sha256:e4197b3783110ed23d60dd2dedf0c93d68d85025796bdeba5f37f325c0d3fd2e",
+    "platform_descriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:e4197b3783110ed23d60dd2dedf0c93d68d85025796bdeba5f37f325c0d3fd2e",
+      "size": 481,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    },
+    "repository_digest": "sha256:4c73d17e47ca6d9a6ddd28d45ef3fb3c9d1ddc1b41907f81295e0405de303d7b"
+  }
+}

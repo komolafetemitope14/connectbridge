@@ -1,0 +1,79 @@
+{{- $inventory := .Files.Get "files/targets.yaml" | fromYaml }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: metrics-default-deny
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: prometheus-scrapes
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "connectbridge.metrics.labels" "prometheus" | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - {{- include "connectbridge.metrics.dns" . | nindent 6 }}
+    {{- range $inventory.endpoints }}
+    {{- if index $.Values.targets .group }}
+    - to:
+        - {{- include "connectbridge.metrics.peer" . | nindent 10 }}
+      ports:
+        - {protocol: TCP, port: {{ .port }}}
+    {{- end }}
+    {{- end }}
+    {{- if .Values.targets.databases }}
+    {{- range $inventory.databases }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "connectbridge.metrics.labels" (printf "%s-exporter" .name) | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: 9187}
+    {{- end }}
+    {{- end }}
+{{- range $inventory.endpoints }}
+{{- if index $.Values.targets .group }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .name }}-metrics
+  namespace: connectbridge-{{ .profile }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ .name }}
+    app.kubernetes.io/part-of: connectbridge
+  ports:
+    - {name: metrics, port: {{ .port }}, targetPort: {{ .port }}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .name }}-from-prometheus
+  namespace: connectbridge-{{ .profile }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .name }}
+      app.kubernetes.io/part-of: connectbridge
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $.Release.Namespace }}
+          podSelector:
+            matchLabels:
+              {{- include "connectbridge.metrics.labels" "prometheus" | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: {{ .port }}}
+{{- end }}
+{{- end }}

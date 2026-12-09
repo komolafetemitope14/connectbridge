@@ -1,0 +1,72 @@
+logging {
+  level  = "info"
+  format = "json"
+}
+
+discovery.kubernetes "application" {
+  role = "pod"
+
+  namespaces {
+    names = ["connectbridge-app"]
+  }
+
+  selectors {
+    role  = "pod"
+    label = "app.kubernetes.io/part-of=connectbridge,app.kubernetes.io/name in (crm,inventory,billing,middleware)"
+  }
+}
+
+discovery.relabel "application" {
+  targets = discovery.kubernetes.application.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_init"]
+    regex         = "true"
+    action        = "drop"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    regex         = "crm|inventory|billing|middleware"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+
+  rule {
+    target_label = "environment"
+    replacement  = "dev"
+  }
+}
+
+loki.source.kubernetes "application" {
+  targets    = discovery.relabel.application.output
+  forward_to = [loki.relabel.bounded.receiver]
+}
+
+loki.relabel "bounded" {
+  forward_to = [loki.write.local.receiver]
+
+  rule {
+    action = "labelkeep"
+    regex  = "service_name|namespace|environment"
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url                 = "http://loki:3100/loki/api/v1/push"
+    remote_timeout      = "5s"
+    min_backoff_period  = "500ms"
+    max_backoff_period  = "15s"
+    max_backoff_retries = 5
+  }
+}

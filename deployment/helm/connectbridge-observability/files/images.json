@@ -1,0 +1,14 @@
+{
+  "loki": {
+    "source": "grafana/loki@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
+    "manifest": "sha256:a553c31d41ebd82bc676c87835bbfd6d7625b5382d1884fe124fc81de01c3461"
+  },
+  "grafana": {
+    "source": "connectbridge-phase13-glibc/grafana@sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505",
+    "manifest": "sha256:92ac109314e0e3f707650d9b707c87f9f6232c5499c25e854444b34affeeb505"
+  },
+  "alloy": {
+    "source": "connectbridge-phase13-glibc/alloy@sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7",
+    "manifest": "sha256:6342e101fd1e6562edcc3753614e9518d0b0fe69bc7df843899bc74298f9cdc7"
+  }
+}

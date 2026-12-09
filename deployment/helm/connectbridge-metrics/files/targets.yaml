@@ -1,0 +1,11 @@
+endpoints:
+  - {name: crm, profile: app, group: applications, port: 9091, path: /actuator/prometheus}
+  - {name: inventory, profile: app, group: applications, port: 9091, path: /actuator/prometheus}
+  - {name: billing, profile: app, group: applications, port: 9091, path: /actuator/prometheus}
+  - {name: middleware, profile: app, group: applications, port: 9091, path: /actuator/prometheus}
+  - {name: kong, profile: gateway, group: gateway, port: 8100, path: /metrics}
+  - {name: rabbitmq, profile: messaging, group: messaging, port: 15692, path: /metrics/detailed, params: {family: [queue_coarse_metrics, queue_consumer_count], vhost: [/connectbridge]}}
+  - {name: keycloak, profile: identity, group: identity, port: 9000, path: /metrics}
+databases:
+  - {name: postgresql, profile: data, username: cb_metrics_business}
+  - {name: identity-db, profile: identity, username: cb_metrics_identity}

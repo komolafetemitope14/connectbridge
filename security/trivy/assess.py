@@ -20,10 +20,23 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 HELM = ROOT / "deployment/helm"
 CHART = HELM / "connectbridge"
+OBSERVABILITY_CHART = HELM / "connectbridge-observability"
+OBSERVABILITY_BINARIES = {"alloy": "usr/bin/alloy", "grafana": "usr/share/grafana/bin/grafana", "loki": "usr/bin/loki"}
+METRICS_CHART = HELM / "connectbridge-metrics"
+METRICS_PROVENANCE = Path(__file__).with_name("candidates") / "metrics"
+METRICS_IMAGE_SCANS = ("image-prometheus", "image-postgres-exporter")
+METRICS_IMAGE_EVIDENCE = ("databases.json", "metrics-filesystem-coverage.json", "metrics-images.json",
+                          "metrics-image-identities.log",
+                          *(f"{name}.{extension}" for name in METRICS_IMAGE_SCANS for extension in ("json", "log")))
+METRICS_IMAGE_FLAGS = [
+    "--scanners", "vuln,secret", "--image-config-scanners", "secret", "--secret-config", "",
+    "--skip-db-update", "--skip-java-db-update", "--pkg-types", "os,library",
+    "--image-src", "docker", "--platform", "linux/amd64",
+]
 CACHE = ROOT / "logs/trivy-cache"
 EVIDENCE = ROOT / "logs/phase12/assignment-a"
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN")
-SCOPES = ("images", "java", "source", "config")
+SCOPES = ("images", "java", "source", "config", "observability", "metrics")
 
 
 def run(*args, cwd=ROOT, env=None, stderr=None):
@@ -36,6 +49,36 @@ def write_json(path, data):
 
 def read_json(path):
     return json.loads(path.read_text())
+
+
+def sha256(path):
+    with path.open("rb") as stream:
+        return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def business_chart_hashes():
+    return {str(path.relative_to(CHART)): sha256(path)
+            for path in sorted(CHART.rglob("*")) if path.is_file()
+            and path != CHART / "files/images.json"}
+
+
+def observability_chart_hashes():
+    return {str(path.relative_to(OBSERVABILITY_CHART)): sha256(path)
+            for path in sorted(OBSERVABILITY_CHART.rglob("*")) if path.is_file()
+            and path != OBSERVABILITY_CHART / "files/images.json"}
+
+
+def metrics_chart_hashes():
+    return {str(path.relative_to(METRICS_CHART)): sha256(path)
+            for path in sorted(METRICS_CHART.rglob("*")) if path.is_file()
+            and path != METRICS_CHART / "files/images.json"}
+
+
+def runtime_image_records(output):
+    for line in output.splitlines():
+        yield re.fullmatch(
+            r"(\S+) -> (\S+) \| target (sha256:[a-f0-9]{64}) \| platform (sha256:[a-f0-9]{64})"
+            r" \| CRI (sha256:[a-f0-9]{64})", line).groups()
 
 
 def source_inventory():
@@ -143,12 +186,8 @@ class Assessment:
             raise RuntimeError("Expected eight image locks")
         checked = run("python3", HELM / "load-images.py", "--check").decode()
         (self.output / "image-runtime-verification.txt").write_text(checked)
-        runtime = {}
-        for line in checked.splitlines():
-            source, tag, index, platform, cri = re.fullmatch(
-                r"(\S+) -> (\S+) \| target (sha256:[a-f0-9]{64}) \| platform (sha256:[a-f0-9]{64})"
-                r" \| CRI (sha256:[a-f0-9]{64})", line).groups()
-            runtime[source] = (tag, index, platform, cri)
+        runtime = {source: (tag, index, platform, cri)
+                   for source, tag, index, platform, cri in runtime_image_records(checked)}
         inventory = {}
         failed = []
         for name, lock in locked.items():
@@ -182,6 +221,128 @@ class Assessment:
                 raise SystemExit(f"Review redacted image secret findings for {name} before continuing")
         if failed:
             raise RuntimeError("Scan failures for " + ", ".join(failed))
+
+    def observability(self, lock_path, values_path):
+        self.database_metadata()
+        locks = read_json(lock_path)
+        if set(locks) != set(OBSERVABILITY_BINARIES):
+            raise RuntimeError("Expected Grafana, Alloy and Loki image locks")
+        verified = self.output / "observability-image-identities.log"
+        verified.write_bytes(run("python3", HELM / "load-images.py", "--check", "--lock", lock_path))
+        inventory = {}
+        for source, tag, target, manifest, config in runtime_image_records(verified.read_text()):
+            name, = [key for key, entry in locks.items() if entry["source"] == source]
+            report = self.scan(f"image-{name}", "image", [
+                "--scanners", "vuln,secret", "--image-config-scanners", "secret", "--secret-config", "",
+                "--skip-db-update", "--skip-java-db-update", "--pkg-types", "os,library",
+                "--image-src", "docker", "--platform", "linux/amd64"], source)
+            inventory[name] = dict(source=source, runtime_tag=tag, runtime_target=target,
+                                   platform_manifest=manifest, config=config,
+                                   report_sha256=sha256(self.output / f"image-{name}.json"))
+            if findings(report, "Secrets"):
+                raise RuntimeError(f"{name}: review redacted image secret findings")
+        write_json(self.output / "observability-images.json", inventory)
+        self.observability_config(lock_path, values_path)
+
+    def observability_config(self, lock_path, values_path):
+        rendered = self.output / "observability-rendered.yaml"
+        chart_hashes = observability_chart_hashes()
+        with tempfile.TemporaryDirectory(dir=self.output, prefix="observability-chart-") as work:
+            chart = Path(work) / OBSERVABILITY_CHART.name
+            shutil.copytree(OBSERVABILITY_CHART, chart)
+            shutil.copyfile(lock_path, chart / "files/images.json")
+            args = [chart, "--namespace", OBSERVABILITY_CHART.name, "--values", values_path]
+            (self.output / "observability-lint.log").write_bytes(run("helm", "lint", "--strict", *args))
+            manifest = run("helm", "template", OBSERVABILITY_CHART.name, *args)
+            if any(item and item.get("kind") == "Secret" for item in yaml.safe_load_all(manifest)):
+                raise RuntimeError("Unexpected Secret in the public observability render")
+            rendered.write_bytes(manifest)
+        report_name = "config-observability-helm"
+        self.scan(report_name, "config", ["--skip-check-update", "--include-non-failures",
+                                          "--misconfig-scanners", "kubernetes"], rendered)
+        write_json(self.output / "observability-render-evidence.json", dict(
+            lock_sha256=sha256(lock_path), chart_sha256=chart_hashes, render_sha256=sha256(rendered),
+            values_sha256=sha256(values_path), report_sha256=sha256(self.output / f"{report_name}.json")))
+
+    def metrics(self, lock_path, values_path, prior_images=None):
+        if prior_images:
+            if self.status or (self.output / "databases.json").exists():
+                raise RuntimeError("Reused metrics image evidence needs a dedicated assessment")
+            prior = read_json(prior_images / "metrics-assessment.json")
+            if prior["scan_flags"] != METRICS_IMAGE_FLAGS:
+                raise RuntimeError("Reused metrics image scanner settings differ")
+            for name in METRICS_IMAGE_EVIDENCE:
+                if sha256(prior_images / name) != prior["checksums"][name]:
+                    raise RuntimeError(f"Reused metrics evidence checksum differs for {name}")
+                shutil.copyfile(prior_images / name, self.output / name)
+            self.status = [row for row in read_json(prior_images / "scan-status.json")
+                           if row["scan"] in METRICS_IMAGE_SCANS and row["status"] == "scanned"]
+            if sorted(row["scan"] for row in self.status) != sorted(METRICS_IMAGE_SCANS):
+                raise RuntimeError("Reused metrics image scans did not succeed")
+        else:
+            self.metrics_images(lock_path)
+        self.metrics_config(lock_path, values_path)
+
+    def metrics_images(self, lock_path):
+        from metrics_evidence import EXPECTED
+
+        self.database_metadata()
+        locks = read_json(lock_path)
+        if set(locks) != set(EXPECTED):
+            raise RuntimeError("Unexpected metrics image inventory")
+        by_source = {lock["source"]: name for name, lock in locks.items()}
+        coverage_path = self.output / "metrics-filesystem-coverage.json"
+        run("python3", ROOT / "observability/verify-metrics-coverage.py",
+            "--lock", lock_path, "--output", coverage_path)
+
+        verified = self.output / "metrics-image-identities.log"
+        verified.write_bytes(run("python3", HELM / "load-images.py", "--check", "--lock", lock_path))
+        inventory = {}
+        for source, tag, target, manifest, config in runtime_image_records(verified.read_text()):
+            name = by_source[source]
+            report_name = f"image-{name}"
+            report = self.scan(report_name, "image", METRICS_IMAGE_FLAGS, source)
+            metadata = report["Metadata"]
+            inventory[name] = dict(
+                source=source, runtime_tag=tag, runtime_target=target, platform_manifest=manifest,
+                config=config, reference=source, repository_digests=metadata["RepoDigests"],
+                diff_ids=metadata["DiffIDs"],
+                package_counts={item["Target"].lstrip("/"): len(item.get("Packages", []))
+                                for item in report["Results"] if item.get("Type") == "gobinary"},
+                report_sha256=sha256(self.output / f"{report_name}.json"),
+                filesystem_inventory_sha256=sha256(coverage_path),
+            )
+        if set(inventory) != set(locks):
+            raise RuntimeError("Incomplete metrics runtime inventory")
+        write_json(self.output / "metrics-images.json", inventory)
+
+    def metrics_config(self, lock_path, values_path):
+        rendered = self.output / "metrics-rendered.yaml"
+        with tempfile.TemporaryDirectory(dir=self.output, prefix="metrics-chart-") as work:
+            chart = Path(work) / METRICS_CHART.name
+            shutil.copytree(METRICS_CHART, chart)
+            shutil.copyfile(lock_path, chart / "files/images.json")
+            args = [chart, "--kube-version", "1.37.0", "--namespace", METRICS_CHART.name, "--values", values_path]
+            (self.output / "metrics-lint.log").write_bytes(run("helm", "lint", "--strict", *args))
+            manifest = run("helm", "template", METRICS_CHART.name, *args)
+            if any(item and item.get("kind") == "Secret" for item in yaml.safe_load_all(manifest)):
+                raise RuntimeError("Unexpected rendered Secret")
+            rendered.write_bytes(manifest)
+
+        report_name = "config-metrics-helm"
+        self.scan(report_name, "config", [
+            "--skip-check-update", "--include-non-failures", "--misconfig-scanners", "kubernetes"
+        ], rendered)
+        write_json(self.output / "metrics-render-evidence.json", dict(
+            lock_sha256=sha256(lock_path), chart_sha256=metrics_chart_hashes(),
+            values_sha256=sha256(values_path), render_sha256=sha256(rendered),
+            report_sha256=sha256(self.output / f"{report_name}.json")))
+        evidence_files = (*METRICS_IMAGE_EVIDENCE, "metrics-render-evidence.json",
+                          f"{report_name}.json", f"{report_name}.log")
+        write_json(self.output / "metrics-assessment.json", dict(
+            scan_flags=METRICS_IMAGE_FLAGS, packaging_sha256=sha256(METRICS_PROVENANCE / "minimal-provenance.json"),
+            build_sha256=sha256(METRICS_PROVENANCE / "provenance.json"),
+            checksums={name: sha256(self.output / name) for name in evidence_files}))
 
     def java(self):
         self.database_metadata()
@@ -321,32 +482,61 @@ class Assessment:
         if findings(actual, "Secrets") or findings(fallback, "Secrets"):
             raise SystemExit("Review redacted source secret findings before continuing")
 
-    def config(self):
-        tracked, candidate = source_inventory()
-        paths = sorted(tracked | candidate)
+    def business_config(self, lock_path, enable_metrics, candidate=True):
         profile_definitions = yaml.safe_load((CHART / "files/topology.yaml").read_text())["profiles"]
         rendered = self.output / "rendered"
         rendered.mkdir()
-        for profile in profile_definitions:
-            release = f"connectbridge-{profile}"
-            args = [str(CHART), "--kube-version", "1.37.0", "-n", release, "--set", f"profile={profile}"]
-            (self.output / f"helm-lint-{profile}.log").write_bytes(
-                run("helm", "lint", "--strict", *args, stderr=subprocess.STDOUT))
-            with (self.output / f"helm-template-{profile}.log").open("wb") as log:
-                data = run("helm", "template", release, *args, stderr=log)
-            if any(o.get("kind") == "Secret" for o in yaml.safe_load_all(data) if o):
-                raise RuntimeError("Unexpected Secret in public Helm render")
-            (rendered / f"{profile}.yaml").write_bytes(data)
-        (self.output / "helm-config-verifier.log").write_bytes(
-            run("python3", HELM / "verify-config.py", stderr=subprocess.STDOUT))
+        with tempfile.TemporaryDirectory(dir=self.output, prefix="business-chart-") as work:
+            chart = Path(work) / CHART.name
+            shutil.copytree(CHART, chart)
+            shutil.copyfile(lock_path, chart / "files/images.json")
+            for profile in profile_definitions:
+                release = f"connectbridge-{profile}"
+                args = [str(chart), "--kube-version", "1.37.0", "-n", release, "--set", f"profile={profile}"]
+                if enable_metrics and profile in {"app", "messaging", "gateway"}:
+                    args += ["--set", "metrics.enabled=true"]
+                (self.output / f"helm-lint-{profile}.log").write_bytes(
+                    run("helm", "lint", "--strict", *args, stderr=subprocess.STDOUT))
+                with (self.output / f"helm-template-{profile}.log").open("wb") as log:
+                    data = run("helm", "template", release, *args, stderr=log)
+                if any(o.get("kind") == "Secret" for o in yaml.safe_load_all(data) if o):
+                    raise RuntimeError("Unexpected Secret in public Helm render")
+                (rendered / f"{profile}.yaml").write_bytes(data)
+        self.scan("config-helm-rendered", "config",
+                  ["--skip-check-update", "--include-non-failures", "--misconfig-scanners", "kubernetes"], rendered)
+        association = "candidate-render-evidence.json" if candidate else "business-render-evidence.json"
+        write_json(self.output / association, dict(
+            lock_sha256=sha256(lock_path), chart_sha256=business_chart_hashes(),
+            report_sha256=sha256(self.output / "config-helm-rendered.json"),
+            renders={file.name: sha256(file) for file in rendered.glob("*.yaml")}))
+
+    def dockerfiles(self):
+        tracked, candidate = source_inventory()
+        with tempfile.TemporaryDirectory(dir=self.output, prefix="dockerfiles-") as work:
+            target = Path(work)
+            for path in sorted(tracked | candidate):
+                if path.match("*Dockerfile"):
+                    dest = target / path
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / path, dest)
+            self.scan("config-dockerfiles", "config",
+                      ["--skip-check-update", "--include-non-failures", "--misconfig-scanners", "dockerfile",
+                       "--file-patterns", "dockerfile:.*Dockerfile$"], target)
+
+    def infra_config(self, compose_baseline):
+        tracked, candidate_files = source_inventory()
+        paths = sorted(tracked | candidate_files)
+        baseline_args = ["--compose-baseline", compose_baseline] if compose_baseline else []
+        with (self.output / "helm-config-verifier.log").open("wb") as log:
+            subprocess.run(["python3", HELM / "verify-config.py", *baseline_args],
+                           cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=45)
         checks = ["--skip-check-update", "--include-non-failures"]
-        self.scan("config-helm-rendered", "config", [*checks, "--misconfig-scanners", "kubernetes"], rendered)
         self.scan("config-kind-source", "config", [*checks, "--misconfig-scanners", "kubernetes"],
                   ROOT / "infrastructure/kind")
+        self.dockerfiles()
         with tempfile.TemporaryDirectory(dir=self.output, prefix="config-") as work:
             work = Path(work)
-            for name, pattern, scanner in (("dockerfiles", "*Dockerfile", "dockerfile"),
-                                           ("terraform", "infrastructure/terraform/*.tf", "terraform"),
+            for name, pattern, scanner in (("terraform", "infrastructure/terraform/*.tf", "terraform"),
                                            ("compose", "deployment/docker/compose*.yaml", None)):
                 target = work / name
                 for path in paths:
@@ -355,9 +545,7 @@ class Assessment:
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copyfile(ROOT / path, dest)
                 self.scan(f"config-{name}", "config",
-                          [*checks, "--misconfig-scanners", scanner, *(
-                              ["--file-patterns", "dockerfile:.*Dockerfile$"] if name == "dockerfiles" else [])]
-                          if scanner else checks, target)
+                          [*checks, "--misconfig-scanners", scanner] if scanner else checks, target)
                 if name == "compose":
                     self.compose(target / "deployment/docker")
         ansible = ROOT / "infrastructure/ansible"
@@ -380,8 +568,11 @@ class Assessment:
                       [*checks, "--misconfig-scanners", "ansible", "--ansible-playbook", str(ansible / playbook),
                        "--ansible-inventory", str(ansible / "inventories/local/hosts.yml")], ansible)
         write_json(self.output / "ansible-native-checks.json", ansible_checks)
-        terraform = subprocess.run(["terraform", f"-chdir={ROOT / 'infrastructure/terraform'}", "validate", "-json"],
-                                   env=self.env, capture_output=True, timeout=60, check=False)
+        # Terraform's provider sockets can exceed the Unix path limit in a nested evidence directory.
+        with tempfile.TemporaryDirectory(dir=ROOT / "logs", prefix="tf-") as provider_temp:
+            terraform = subprocess.run(
+                ["terraform", f"-chdir={ROOT / 'infrastructure/terraform'}", "validate", "-json"],
+                env={**self.env, "TMPDIR": provider_temp}, capture_output=True, timeout=60, check=False)
         (self.output / "terraform-validate.json").write_bytes(terraform.stdout)
         (self.output / "terraform-validate.log").write_bytes(terraform.stderr)
         terraform.check_returncode()
@@ -421,19 +612,51 @@ class Assessment:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scope", nargs="*", choices=(*SCOPES, "all"))
+    parser.add_argument("scope", nargs="*", choices=(*SCOPES, "business-config", "infra-config", "dockerfiles", "observability-config", "all"))
     parser.add_argument("--run-id", default=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
     parser.add_argument("--assignment", choices=("a", "b", "c"), default="a")
+    parser.add_argument("--observability-lock", type=Path, default=OBSERVABILITY_CHART / "files/images.json")
+    parser.add_argument("--observability-values", type=Path, default=ROOT / "data/phase13-kind/api-values.json")
+    parser.add_argument("--compose-baseline", type=Path, help="image lock used by the isolated Compose baseline")
+    parser.add_argument("--business-lock", type=Path, help="assess a staged business image lock")
+    parser.add_argument("--business-metrics", action="store_true", help="render the private metrics settings")
+    parser.add_argument("--evidence-root", type=Path, help="optional project-local output root")
+    parser.add_argument("--metrics-lock", type=Path, default=METRICS_CHART / "files/images.json")
+    parser.add_argument("--metrics-values", type=Path)
+    parser.add_argument("--reuse-metrics-images", type=Path, help="reuse a fresh, checksummed immutable image assessment")
     args = parser.parse_args()
+    scopes = SCOPES if not args.scope or "all" in args.scope else args.scope
+    if "metrics" in scopes and not args.metrics_values:
+        parser.error("metrics requires --metrics-values")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.run_id):
         parser.error("run-id must be a simple directory name")
     os.umask(0o077)
-    output = EVIDENCE.with_name(f"assignment-{args.assignment}") / args.run_id
+    evidence_root = args.evidence_root.resolve() if args.evidence_root else EVIDENCE.with_name(f"assignment-{args.assignment}")
+    if not evidence_root.is_relative_to(ROOT / "logs"):
+        parser.error("evidence root must be within the project logs directory")
+    output = evidence_root / args.run_id
     output.mkdir(parents=True)
     print(f"Evidence directory {output.relative_to(ROOT)}", flush=True)
     assessment = Assessment(output)
-    for scope in SCOPES if not args.scope or "all" in args.scope else args.scope:
-        getattr(assessment, scope)()
+    for scope in scopes:
+        if scope == "observability":
+            assessment.observability(args.observability_lock.resolve(), args.observability_values.resolve())
+        elif scope == "metrics":
+            assessment.metrics(
+                args.metrics_lock.resolve(),
+                args.metrics_values.resolve(), args.reuse_metrics_images
+            )
+        elif scope in {"business-config", "config"}:
+            lock = args.business_lock or CHART / "files/images.json"
+            assessment.business_config(lock.resolve(), args.business_metrics, bool(args.business_lock))
+            if scope == "config":
+                assessment.infra_config(args.compose_baseline)
+        elif scope == "infra-config":
+            assessment.infra_config(args.compose_baseline)
+        elif scope == "observability-config":
+            assessment.observability_config(args.observability_lock.resolve(), args.observability_values.resolve())
+        else:
+            getattr(assessment, scope)()
     assessment.checkpoint("finish")
 
 
