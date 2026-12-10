@@ -8,10 +8,10 @@ import zlib
 APPROVED = {
     'docs/images/architecture.png': '0053ba712c9203aae84ddd1c6388a5aeaf8d09a28dcc430c8ba15fdd3168148f',
     'docs/images/ci-pipeline.png': '0c03ee1a921245e064d65e0c19e171b4785ca2bcc77116c1be67d26e0d737c7b',
-    'docs/images/screenshots/grafana.png': 'c7ffaf8e2cb1a1c6e734f1873b392855124e0abaf7af1ff249c1e7c0980d2ff5',
-    'docs/images/screenshots/keycloak.png': '1a6a4582c14ff13a162d308f371ac83ea9f5fa71df7ac2e7dc9c23f22fecc590',
-    'docs/images/screenshots/prometheus.png': 'a2cc2c2b5d0a9d73ec882d2ebda2c4c4083856158fb15ab57fbe06acbaf8a134',
-    'docs/images/screenshots/rabbitmq.png': 'eef39b825f91fb85f88ebf1348d35ce2b3525bba7ca101ba80c2bf2aaec82b83',
+    'docs/images/screenshots/grafana.png': 'ae66620e4a67d1c9df55111f646567b8312b32c3b70f2a090aba4f6930c2c8cb',
+    'docs/images/screenshots/keycloak.png': 'bee0e08984bdc562dc2a351e107fe61dab3b09075c3fef4a7267e87f8484b3c5',
+    'docs/images/screenshots/prometheus.png': '5b94ad86f77ec3e7f12bef4bb64594096e43b4b6a45aebfef151b45633325ad8',
+    'docs/images/screenshots/rabbitmq.png': 'e0f2182cd4a59c9b2c50b643adfb7db531c6032504e71529f32cefbb342dd530',
 }
 
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
