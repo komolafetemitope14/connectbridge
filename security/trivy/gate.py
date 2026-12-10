@@ -140,6 +140,8 @@ def targets(report, kind):
 
 
 def source_check(coverage, reports, paths):
+    from source_binary import source_bytes, binary_record
+    binary_assets = {}
     normal = {str(p) for p in paths if not (ROOT / p).is_symlink()}
     aliases = {str(p): str((ROOT / p).resolve().relative_to(ROOT))
                for p in paths if (ROOT / p).is_symlink()}
@@ -155,8 +157,17 @@ def source_check(coverage, reports, paths):
     for path in normal:
         raw = (ROOT / path).read_bytes()
         require(hashlib.sha256(raw).hexdigest() == coverage["sha256"][path], "source bytes changed after scanning")
+        try:
+            record = binary_record(path, raw)
+            if record is not None:
+                binary_assets[path] = record
+            raw = source_bytes(path, raw)
+        except ValueError as exc:
+            require(False, str(exc))
         name = "source-control-fallback" if path in fallback else "source-control"
         require((scanned[path], raw.count(b"\n") + 2) in reports[name], "source positive-control evidence is incomplete")
+    require(coverage.get("binary_assets", {}) == binary_assets,
+            "binary validation evidence is incomplete or changed")
 
 
 def misconfig_fingerprint(row):
@@ -434,7 +445,7 @@ def evaluate(name, report, approved, result, image=None):
             result["misconfigurations"][sev] += 1
             if sev in ("CRITICAL", "HIGH"):
                 selector = dict(scope=name, id=m["ID"], resource=target["Target"], fingerprint=misconfig_fingerprint(m))
-                if ("misconfiguration", selector) not in approved:
+                if sev == "CRITICAL" or ("misconfiguration", selector) not in approved:
                     code = m["ID"] if plain(m["ID"]) else "unrecognized-check-id"
                     result["blocked"].append(f"{name} {sev} infrastructure finding {code}")
         if target.get("Secrets"):

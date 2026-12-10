@@ -1,0 +1,1524 @@
+diff --git a/collector/go.mod b/collector/go.mod
+index d94b359..4eeaaf2 100644
+--- a/collector/go.mod
++++ b/collector/go.mod
+@@ -79,8 +79,8 @@ require (
+ 	github.com/open-telemetry/opentelemetry-collector-contrib/receiver/zipkinreceiver v0.164.1
+ 	github.com/spf13/cobra v1.10.2
+ 	github.com/stretchr/testify v1.12.1
+-	go.opentelemetry.io/collector/component v1.70.0
+-	go.opentelemetry.io/collector/confmap v1.70.0
++	go.opentelemetry.io/collector/component v1.71.0
++	go.opentelemetry.io/collector/confmap v1.71.0
+ 	go.opentelemetry.io/collector/confmap/provider/envprovider v1.70.0
+ 	go.opentelemetry.io/collector/confmap/provider/fileprovider v1.70.0
+ 	go.opentelemetry.io/collector/confmap/provider/httpprovider v1.70.0
+@@ -93,7 +93,7 @@ require (
+ 	go.opentelemetry.io/collector/exporter/nopexporter v0.164.0
+ 	go.opentelemetry.io/collector/exporter/otlpexporter v0.164.0
+ 	go.opentelemetry.io/collector/exporter/otlphttpexporter v0.164.0
+-	go.opentelemetry.io/collector/extension v1.70.0
++	go.opentelemetry.io/collector/extension v1.71.0
+ 	go.opentelemetry.io/collector/extension/zpagesextension v0.164.0
+ 	go.opentelemetry.io/collector/otelcol v0.164.0
+ 	go.opentelemetry.io/collector/processor v1.70.0
+@@ -426,7 +426,7 @@ require (
+ 	github.com/ema/qdisc v1.0.0 // indirect
+ 	github.com/emicklei/go-restful/v3 v3.13.0 // indirect
+ 	github.com/emirpasic/gods v1.18.1 // indirect
+-	github.com/envoyproxy/go-control-plane/envoy v1.39.0 // indirect
++	github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be // indirect
+ 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
+ 	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
+ 	github.com/expr-lang/expr v1.17.8 // indirect
+@@ -436,7 +436,7 @@ require (
+ 	github.com/fatih/semgroup v1.2.0 // indirect
+ 	github.com/felixge/fgprof v0.9.5 // indirect
+ 	github.com/felixge/httpsnoop v1.1.0 // indirect
+-	github.com/foxboron/go-tpm-keyfiles v0.0.0-20251226215517-609e4778396f // indirect
++	github.com/foxboron/go-tpm-keyfiles v0.0.0-20260902202739-8c9c2d1005f4 // indirect
+ 	github.com/fsnotify/fsnotify v1.10.1 // indirect
+ 	github.com/fxamacker/cbor/v2 v2.9.4 // indirect
+ 	github.com/gabriel-vasile/mimetype v1.4.15 // indirect
+@@ -511,7 +511,7 @@ require (
+ 	github.com/google/go-cmp v0.7.0 // indirect
+ 	github.com/google/go-github/v62 v62.0.0 // indirect
+ 	github.com/google/go-querystring v1.2.0 // indirect
+-	github.com/google/go-tpm v0.9.8 // indirect
++	github.com/google/go-tpm v0.9.9-0.20260124013517-8f8f42cba0de // indirect
+ 	github.com/google/pprof v0.0.0-20260906184651-6331bc6350fe // indirect
+ 	github.com/google/renameio/v2 v2.0.2 // indirect
+ 	github.com/google/s2a-go v0.1.11 // indirect
+@@ -630,7 +630,7 @@ require (
+ 	github.com/klauspost/pgzip v1.2.6 // indirect
+ 	github.com/knadh/koanf/maps v0.1.3 // indirect
+ 	github.com/knadh/koanf/providers/confmap v1.0.1 // indirect
+-	github.com/knadh/koanf/v2 v2.3.8 // indirect
++	github.com/knadh/koanf/v2 v2.4.1 // indirect
+ 	github.com/kolo/xmlrpc v0.0.0-20220921171641-a4b6fa1dd06b // indirect
+ 	github.com/krallistic/kazoo-go v0.0.0-20170526135507-a15279744f4e // indirect
+ 	github.com/kylelemons/godebug v1.1.0 // indirect
+@@ -937,24 +937,24 @@ require (
+ 	go.mongodb.org/mongo-driver v1.17.9 // indirect
+ 	go.opencensus.io v0.24.0 // indirect
+ 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
+-	go.opentelemetry.io/collector/client v1.70.0 // indirect
++	go.opentelemetry.io/collector/client v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/component/componentstatus v0.164.0 // indirect
+-	go.opentelemetry.io/collector/component/componenttest v0.164.0 // indirect
+-	go.opentelemetry.io/collector/config/configauth v1.70.0 // indirect
+-	go.opentelemetry.io/collector/config/configcompression v1.70.0 // indirect
+-	go.opentelemetry.io/collector/config/configgrpc v1.70.0 // indirect
+-	go.opentelemetry.io/collector/config/confighttp v0.164.0 // indirect
+-	go.opentelemetry.io/collector/config/configmiddleware v1.70.0 // indirect
+-	go.opentelemetry.io/collector/config/confignet v1.70.0 // indirect
+-	go.opentelemetry.io/collector/config/configopaque v1.70.0 // indirect
+-	go.opentelemetry.io/collector/config/configoptional v1.70.0 // indirect
++	go.opentelemetry.io/collector/component/componenttest v0.165.0 // indirect
++	go.opentelemetry.io/collector/config/configauth v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/configcompression v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/configgrpc v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/confighttp v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/configmiddleware v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/confignet v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/configopaque v1.71.0 // indirect
++	go.opentelemetry.io/collector/config/configoptional v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/config/configretry v1.70.0 // indirect
+ 	go.opentelemetry.io/collector/config/configtelemetry v0.164.0 // indirect
+-	go.opentelemetry.io/collector/config/configtls v1.70.0 // indirect
++	go.opentelemetry.io/collector/config/configtls v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/confmap/xconfmap v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/connector/connectortest v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/connector/xconnector v0.164.0 // indirect
+-	go.opentelemetry.io/collector/consumer v1.70.0 // indirect
++	go.opentelemetry.io/collector/consumer v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/consumer/consumererror v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/consumer/consumererror/xconsumererror v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/consumer/consumertest v0.164.0 // indirect
+@@ -963,22 +963,22 @@ require (
+ 	go.opentelemetry.io/collector/exporter/exporterhelper/xexporterhelper v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/exporter/exportertest v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/exporter/xexporter v0.164.0 // indirect
+-	go.opentelemetry.io/collector/extension/extensionauth v1.70.0 // indirect
++	go.opentelemetry.io/collector/extension/extensionauth v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/extension/extensioncapabilities v0.164.0 // indirect
+-	go.opentelemetry.io/collector/extension/extensionmiddleware v0.164.0 // indirect
++	go.opentelemetry.io/collector/extension/extensionmiddleware v0.165.0 // indirect
+ 	go.opentelemetry.io/collector/extension/extensiontest v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/extension/xextension v0.164.0 // indirect
+-	go.opentelemetry.io/collector/featuregate v1.70.0 // indirect
++	go.opentelemetry.io/collector/featuregate v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/filter v0.164.0 // indirect
+-	go.opentelemetry.io/collector/internal/componentalias v0.164.0 // indirect
++	go.opentelemetry.io/collector/internal/componentalias v0.165.0 // indirect
+ 	go.opentelemetry.io/collector/internal/fanoutconsumer v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/memorylimiter v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/sharedcomponent v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/statusutil v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/telemetry v0.164.0 // indirect
+-	go.opentelemetry.io/collector/pdata v1.70.0 // indirect
+-	go.opentelemetry.io/collector/pdata/pprofile v0.164.0 // indirect
+-	go.opentelemetry.io/collector/pdata/testdata v0.164.0 // indirect
++	go.opentelemetry.io/collector/pdata v1.71.0 // indirect
++	go.opentelemetry.io/collector/pdata/pprofile v0.165.0 // indirect
++	go.opentelemetry.io/collector/pdata/testdata v0.165.0 // indirect
+ 	go.opentelemetry.io/collector/pdata/xpdata v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/pipeline v1.70.0 // indirect
+ 	go.opentelemetry.io/collector/pipeline/xpipeline v0.164.0 // indirect
+@@ -1010,7 +1010,7 @@ require (
+ 	go.opentelemetry.io/contrib/detectors/vultr v0.19.0 // indirect
+ 	go.opentelemetry.io/contrib/exporters/autoexport v0.71.0 // indirect
+ 	go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux v0.45.0 // indirect
+-	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.71.0 // indirect
++	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 // indirect
+ 	go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.71.0 // indirect
+ 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 // indirect
+ 	go.opentelemetry.io/contrib/otelconf v0.27.0 // indirect
+@@ -1051,16 +1051,16 @@ require (
+ 	go.uber.org/multierr v1.11.0 // indirect
+ 	go.uber.org/zap/exp v0.3.0 // indirect
+ 	go.yaml.in/yaml/v2 v2.4.4 // indirect
+-	go.yaml.in/yaml/v3 v3.0.5 // indirect
++	go.yaml.in/yaml/v3 v3.0.6 // indirect
+ 	go.yaml.in/yaml/v4 v4.0.0-rc.6 // indirect
+ 	go4.org v0.0.0-20230225012048-214862532bf5 // indirect
+ 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb // indirect
+ 	golang.org/x/arch v0.31.0 // indirect
+-	golang.org/x/crypto v0.59.0 // indirect
++	golang.org/x/crypto v0.60.0 // indirect
+ 	golang.org/x/crypto/x509roots/fallback v0.0.0-20240208163226-62c9f1799c91 // indirect
+ 	golang.org/x/exp v0.0.0-20260908205506-85c1c2202aba // indirect
+ 	golang.org/x/mod v0.42.0 // indirect
+-	golang.org/x/net v0.62.0 // indirect
++	golang.org/x/net v0.64.0 // indirect
+ 	golang.org/x/oauth2 v0.37.0 // indirect
+ 	golang.org/x/sync v0.25.0 // indirect
+ 	golang.org/x/sys v0.50.0 // indirect
+@@ -1076,7 +1076,7 @@ require (
+ 	google.golang.org/genproto v0.0.0-20260908043556-f8649ddbbfe6 // indirect
+ 	google.golang.org/genproto/googleapis/api v0.0.0-20260928230214-8a89bd6388cc // indirect
+ 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261005182115-fad411399dd8 // indirect
+-	google.golang.org/grpc v1.84.0 // indirect
++	google.golang.org/grpc v1.85.0 // indirect
+ 	google.golang.org/protobuf v1.36.12 // indirect
+ 	gopkg.in/alecthomas/kingpin.v2 v2.2.6 // indirect
+ 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect
+diff --git a/collector/go.sum b/collector/go.sum
+index fcf9515..b5eb112 100644
+--- a/collector/go.sum
++++ b/collector/go.sum
+@@ -879,8 +879,8 @@ github.com/envoyproxy/go-control-plane v0.9.10-0.20210907150352-cf90f659a021/go.
+ github.com/envoyproxy/go-control-plane v0.10.2-0.20220325020618-49ff273808a1/go.mod h1:KJwIaB5Mv44NWtYuAOFCVOjcI94vtpEz2JU/D2v6IjE=
+ github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=
+ github.com/envoyproxy/go-control-plane v0.14.0/go.mod h1:NcS5X47pLl/hfqxU70yPwL9ZMkUlwlKxtAohpi2wBEU=
+-github.com/envoyproxy/go-control-plane/envoy v1.39.0 h1:1uwRDYPYG8BIBU9Mj1sUAebNmlM6beu/ZKKweSLDxk8=
+-github.com/envoyproxy/go-control-plane/envoy v1.39.0/go.mod h1:5e4ylfTZO723MEEFsCpSW4ZEBWR8mwkEyXfwJBTCZ9c=
++github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be h1:SWe0x6yfglnxuvOiYgTTnNq7QD/yvqthOh1RBI8Bj8w=
++github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be/go.mod h1:PYEOlng9XcrulfyWpm49jECTPV0LT4q8cO7fLW/xwgk=
+ github.com/envoyproxy/go-control-plane/ratelimit v0.1.0 h1:/G9QYbddjL25KvtKTv3an9lx6VBE2cnb8wp1vEGNYGI=
+ github.com/envoyproxy/go-control-plane/ratelimit v0.1.0/go.mod h1:Wk+tMFAFbCXaJPzVVHnPgRKdUdwW/KdbRt94AzgRee4=
+ github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
+@@ -912,8 +912,8 @@ github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeO
+ github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
+ github.com/fortytw2/leaktest v1.3.0 h1:u8491cBMTQ8ft8aeV+adlcytMZylmA5nnwwkRZjI8vw=
+ github.com/fortytw2/leaktest v1.3.0/go.mod h1:jDsjWgpAGjm2CA7WthBh/CdZYEPF31XHquHwclZch5g=
+-github.com/foxboron/go-tpm-keyfiles v0.0.0-20251226215517-609e4778396f h1:RJ+BDPLSHQO7cSjKBqjPJSbi1qfk9WcsjQDtZiw3dZw=
+-github.com/foxboron/go-tpm-keyfiles v0.0.0-20251226215517-609e4778396f/go.mod h1:VHbbch/X4roIY22jL1s3qRbZhCiRIgUAF/PdSUcx2io=
++github.com/foxboron/go-tpm-keyfiles v0.0.0-20260902202739-8c9c2d1005f4 h1:zqtQvVnFZ71RsyDMNVAaWf4g2OVEDH5LDs26MZFHy7s=
++github.com/foxboron/go-tpm-keyfiles v0.0.0-20260902202739-8c9c2d1005f4/go.mod h1:wxFx38LbEL4RF0JH6PR3lf7ZJ6ZO0yQWQstLCTQQNjA=
+ github.com/foxcpp/go-mockdns v1.1.0 h1:jI0rD8M0wuYAxL7r/ynTrCQQq0BVqfB99Vgk7DlmewI=
+ github.com/foxcpp/go-mockdns v1.1.0/go.mod h1:IhLeSFGed3mJIAXPH2aiRQB+kqz7oqu8ld2qVbOu7Wk=
+ github.com/frankban/quicktest v1.10.0/go.mod h1:ui7WezCLWMWxVWr1GETZY3smRy0G4KWq9vcPtJmFl7Y=
+@@ -1175,8 +1175,8 @@ github.com/google/go-github/v62 v62.0.0/go.mod h1:EMxeUqGJq2xRu9DYBMwel/mr7kZrzU
+ github.com/google/go-querystring v1.1.0/go.mod h1:Kcdr2DB4koayq7X8pmAG4sNG59So17icRSOU623lUBU=
+ github.com/google/go-querystring v1.2.0 h1:yhqkPbu2/OH+V9BfpCVPZkNmUXhb2gBxJArfhIxNtP0=
+ github.com/google/go-querystring v1.2.0/go.mod h1:8IFJqpSRITyJ8QhQ13bmbeMBDfmeEJZD5A0egEOmkqU=
+-github.com/google/go-tpm v0.9.8 h1:slArAR9Ft+1ybZu0lBwpSmpwhRXaa85hWtMinMyRAWo=
+-github.com/google/go-tpm v0.9.8/go.mod h1:h9jEsEECg7gtLis0upRBQU+GhYVH6jMjrFxI8u6bVUY=
++github.com/google/go-tpm v0.9.9-0.20260124013517-8f8f42cba0de h1:U6GxkpXnFhR76KyzdJCa3/YopeqiMgKWEGPp5u2mCSQ=
++github.com/google/go-tpm v0.9.9-0.20260124013517-8f8f42cba0de/go.mod h1:h9jEsEECg7gtLis0upRBQU+GhYVH6jMjrFxI8u6bVUY=
+ github.com/google/go-tpm-tools v0.4.8 h1:V4oIYyAD3BykOycwYQzO29WefDouQMTsYZqmG3HxOfM=
+ github.com/google/go-tpm-tools v0.4.8/go.mod h1:4DfiOtiS1KppJjwf1+tqtW4K3PrCJjAAqFKj/TYTJKg=
+ github.com/google/gofuzz v1.0.0/go.mod h1:dBl0BpW6vV/+mYPU4Po3pmUjxk6FQPldtuIdl/M65Eg=
+@@ -1580,8 +1580,8 @@ github.com/knadh/koanf/maps v0.1.3 h1:P1z7EvTqdFBrPYbzSvorvrpib+sjkUMxf0FVvA5NKK
+ github.com/knadh/koanf/maps v0.1.3/go.mod h1:npD/QZY3V6ghQDdcQzl1W4ICNVTkohC8E73eI2xW4yI=
+ github.com/knadh/koanf/providers/confmap v1.0.1 h1:L15hbvMqlvhwUuCtL9BkL+rqiMAjk6cZc8O9XoDtE3A=
+ github.com/knadh/koanf/providers/confmap v1.0.1/go.mod h1:txHYHiI2hAtF0/0sCmcuol4IDcuQbKTybiB1nOcUo1A=
+-github.com/knadh/koanf/v2 v2.3.8 h1:NftEOf0Y456FqpLJj31RYYZQnfBQ+DDhsNQPqJ6nuk4=
+-github.com/knadh/koanf/v2 v2.3.8/go.mod h1:gRb40VRAbd4iJMYYD5IxZ6hfuopFcXBpc9bbQpZwo28=
++github.com/knadh/koanf/v2 v2.4.1 h1:MK2JDkLy4UGzEUkW1CCCKQftd9+M+NX8hAZ2axbf/jo=
++github.com/knadh/koanf/v2 v2.4.1/go.mod h1:gRb40VRAbd4iJMYYD5IxZ6hfuopFcXBpc9bbQpZwo28=
+ github.com/kolo/xmlrpc v0.0.0-20220921171641-a4b6fa1dd06b h1:udzkj9S/zlT5X367kqJis0QP7YMxobob6zhzq6Yre00=
+ github.com/kolo/xmlrpc v0.0.0-20220921171641-a4b6fa1dd06b/go.mod h1:pcaDhQK0/NJZEvtCO0qQPPropqV0sJOJ6YW7X+9kRwM=
+ github.com/konsorten/go-windows-terminal-sequences v1.0.1/go.mod h1:T0+1ngSBFLxvqU3pZ+m/2kptfBszLMUkC4ZK/EgS/cQ=
+@@ -2643,38 +2643,38 @@ go.opencensus.io v0.24.0 h1:y73uSU6J157QMP2kn2r30vwW1A2W2WFwSCGnAVxeaD0=
+ go.opencensus.io v0.24.0/go.mod h1:vNK8G9p7aAivkbmorf4v+7Hgx+Zs0yY+0fOtgBfjQKo=
+ go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
+ go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
+-go.opentelemetry.io/collector/client v1.70.0 h1:K3NkmssKClDKXxoMrtpV2xwRrF/jZhJ/+hfoL8FibE8=
+-go.opentelemetry.io/collector/client v1.70.0/go.mod h1:ESd2c1+Jss0nRPjLgJE4/TNQI5ImUZSj7eFc1zXiZPc=
+-go.opentelemetry.io/collector/component v1.70.0 h1:usRpjIpNAFiYKoq0yJgvGGtTFhebmyQsLAROmDAll8w=
+-go.opentelemetry.io/collector/component v1.70.0/go.mod h1:EB3QDPl0ZUqMQUF/bZ4BxJPL5+ZBbTbymLPfKft0IsM=
++go.opentelemetry.io/collector/client v1.71.0 h1:6Jt+Uyj044/62IN97/CtBTVSR37Bsc7WEPWLGiXJbUw=
++go.opentelemetry.io/collector/client v1.71.0/go.mod h1:maR9HE5eZOCdVSmDd3gwL4WMtn3ymwwFwCNbUolVLaQ=
++go.opentelemetry.io/collector/component v1.71.0 h1:d9FtlEdQlR6PBJqV2hggsSjANx+kjBetqK91Nsfiv3Q=
++go.opentelemetry.io/collector/component v1.71.0/go.mod h1:DHoMKlUrTzUiUCo4H/ZAu8BV+yFNiyToLIdNyEAXEWA=
+ go.opentelemetry.io/collector/component/componentstatus v0.164.0 h1:uFRV6Q7psNCtE+4XloyIOfzgZF1+xpGUj2YeMOLdlG0=
+ go.opentelemetry.io/collector/component/componentstatus v0.164.0/go.mod h1:PRLQQaPehrIHYh7EnbauBzhVMt17od7qRcanPTrQAsQ=
+-go.opentelemetry.io/collector/component/componenttest v0.164.0 h1:0IQOaM1hm7xgabe38xZNk9RIn0lZNFVJ5t+8IbIA2jk=
+-go.opentelemetry.io/collector/component/componenttest v0.164.0/go.mod h1:FeOeplkGn1GtIGfFxadiO7pdfy6U5QC0q2pqNNtRkS4=
+-go.opentelemetry.io/collector/config/configauth v1.70.0 h1:/IOTHLdnDfhGcK9V36+F1eW4ZhtlfkEWwA5b/INdrLw=
+-go.opentelemetry.io/collector/config/configauth v1.70.0/go.mod h1:Wk9rowmoD8xAnl52V8yTsAqdiAwY6aiiUUOxu8DXp4E=
+-go.opentelemetry.io/collector/config/configcompression v1.70.0 h1:ayQJaWTvxfTebVW/eU3cREe9z0H/+cDf1bftCQ4kcFY=
+-go.opentelemetry.io/collector/config/configcompression v1.70.0/go.mod h1:SyPEhp8hwY8Yxuxbet2AIFDRYIEKl+tn5/jKnWtV1y0=
+-go.opentelemetry.io/collector/config/configgrpc v1.70.0 h1:5y+nnrrutRvfOhrPJI+2qaS+hMK8RjzTjlRXleLYDec=
+-go.opentelemetry.io/collector/config/configgrpc v1.70.0/go.mod h1:KPVYHwshLZ2rjJxOejm9Ur3D44YYUgx++fqvoEuqwyg=
+-go.opentelemetry.io/collector/config/confighttp v0.164.0 h1:bBpvm/bWDT7yxfNflH9hHA7zGkkTTHwivCWyjkIID9M=
+-go.opentelemetry.io/collector/config/confighttp v0.164.0/go.mod h1:KK+vTRrBCiurH7a4WpKCanNkrqkpyJzoFmQ4BngtZS8=
+-go.opentelemetry.io/collector/config/configmiddleware v1.70.0 h1:3u5XjPF7uX7WyAYFS5Kj6fdMN3h8M1XShFZOL92NZNw=
+-go.opentelemetry.io/collector/config/configmiddleware v1.70.0/go.mod h1:o5EJreiJVzF37NNN0E3f0rwYkTrHWf1f55pJUzN4new=
+-go.opentelemetry.io/collector/config/confignet v1.70.0 h1:jh2oLtODWYr6BmUJTaiRKaj/PkcKFDiX8rR+Ou26UDM=
+-go.opentelemetry.io/collector/config/confignet v1.70.0/go.mod h1:wickfiImiQTkSdshEl6CT9IDhir48m3VlqHlRI0SSiM=
+-go.opentelemetry.io/collector/config/configopaque v1.70.0 h1:3hpvqPC04i3CuucMUF8JCJMJ1ROZ0OO3S9UdQg/2Q10=
+-go.opentelemetry.io/collector/config/configopaque v1.70.0/go.mod h1:dLiopa/CRUtj9zgQIfjSdfJgUv5j5cVQW9Nnz5UVIl8=
+-go.opentelemetry.io/collector/config/configoptional v1.70.0 h1:8qoqjQRgchMqWGes/C3FdKZbpa8xyUWIBvhvdzq5HXs=
+-go.opentelemetry.io/collector/config/configoptional v1.70.0/go.mod h1:zH6V3Hc2pW6jPTlXuTuDiyQtqOlBbi7T/9AZkcg1AuE=
++go.opentelemetry.io/collector/component/componenttest v0.165.0 h1:QiEJxLAVPeCiOW0ivMF8SDVCE75bBo1N87FwFdzrjTM=
++go.opentelemetry.io/collector/component/componenttest v0.165.0/go.mod h1:X1PiMTGzSTXyexd0a7/Yf6vIEgLo1IaiiWZkjqNfMgs=
++go.opentelemetry.io/collector/config/configauth v1.71.0 h1:Dq96E3kSagxJwf2SGx5gV+o488jehKgBGdau74nZxDw=
++go.opentelemetry.io/collector/config/configauth v1.71.0/go.mod h1:of4xyCbEYT/nNyjJrlvGTzCAobLjb2ync/daoUXo3Zs=
++go.opentelemetry.io/collector/config/configcompression v1.71.0 h1:diLhMHMb1nxALAJH1vMJVMWbOhcfOFZ2Wc23G+WHw8U=
++go.opentelemetry.io/collector/config/configcompression v1.71.0/go.mod h1:SyPEhp8hwY8Yxuxbet2AIFDRYIEKl+tn5/jKnWtV1y0=
++go.opentelemetry.io/collector/config/configgrpc v1.71.0 h1:SfQGMhnoBzRRqnFmFNpQg9PF5BE+qz6SyAgT/CyheI8=
++go.opentelemetry.io/collector/config/configgrpc v1.71.0/go.mod h1:iZNRabV1wzrMSPYwqIZZ/NEV7O15xOYYKMCdTXDMEBI=
++go.opentelemetry.io/collector/config/confighttp v1.71.0 h1:9vXS86t/lrFE6FveqL4IesmmZihMH9VIJ7om6Iekgow=
++go.opentelemetry.io/collector/config/confighttp v1.71.0/go.mod h1:RDwXHvep/sM22qvTg5nxM18S82FSqn4iBedMRMv431w=
++go.opentelemetry.io/collector/config/configmiddleware v1.71.0 h1:oEWYR1yDovd3fM38+teWg5AyH1dTVkW3CxfQzY+hqPs=
++go.opentelemetry.io/collector/config/configmiddleware v1.71.0/go.mod h1:ReVZo2HdeDwiUwt39hxbyrfhS/72LpwyRuLG+r+1nrI=
++go.opentelemetry.io/collector/config/confignet v1.71.0 h1:71DLfMueQsmP7OKwb+G5wW6VdK1WBefN5d6No4BwSlI=
++go.opentelemetry.io/collector/config/confignet v1.71.0/go.mod h1:wickfiImiQTkSdshEl6CT9IDhir48m3VlqHlRI0SSiM=
++go.opentelemetry.io/collector/config/configopaque v1.71.0 h1:ozA4xUdXV5qSSn4omAI67+iA/mV2HfE4aKjmY7wmZzY=
++go.opentelemetry.io/collector/config/configopaque v1.71.0/go.mod h1:0LnaorGc+prcHR3pOe/oJcXS7yOHfBDNAwB8C8raTXI=
++go.opentelemetry.io/collector/config/configoptional v1.71.0 h1:YTVIi0uAsHIrKcYfHfQkV4rLmOTGFmg2z42j4oUsGO8=
++go.opentelemetry.io/collector/config/configoptional v1.71.0/go.mod h1:5RC/63wfcT2973RQluCN/QIpXAjxOuTmLmsEtzXkRa4=
+ go.opentelemetry.io/collector/config/configretry v1.70.0 h1:WB5/LavFcWeDXSUU7WOyo1oK2TzGVI5J3qrVLoszShM=
+ go.opentelemetry.io/collector/config/configretry v1.70.0/go.mod h1:Y2Kdgd0HFBXYbGqUUUWGDLYviRHgl9aJVSyDfFYY7U8=
+ go.opentelemetry.io/collector/config/configtelemetry v0.164.0 h1:QG+p6NO0HAXtB4OXjkCufTIzI6mnG2hRPm9Xn2Q4VUE=
+ go.opentelemetry.io/collector/config/configtelemetry v0.164.0/go.mod h1:dLqioNzNXPjdFPtHWppiKKWPZWHQRS2PKnoSYYAVvGQ=
+-go.opentelemetry.io/collector/config/configtls v1.70.0 h1:T+Guk3SB6QnjMtNDdnBA9e5ZghafJC0zG3u8JIPMS4U=
+-go.opentelemetry.io/collector/config/configtls v1.70.0/go.mod h1:q29L/WARHoLkd+dKIHJmv98pDDdA03ZXJ5bXaks8T7g=
+-go.opentelemetry.io/collector/confmap v1.70.0 h1:0w76mtbNO+/6v5W6WEu9mRRwJkn/4XzbBEBJSIlpFg0=
+-go.opentelemetry.io/collector/confmap v1.70.0/go.mod h1:iz09kNLs9nTQt8w2CEJg5CxlrjEyh100iYopYnCfOAk=
++go.opentelemetry.io/collector/config/configtls v1.71.0 h1:E/6x3LWmDa2TwM3Ilm463FKzo0fS9K5Wn/92fsd0Tic=
++go.opentelemetry.io/collector/config/configtls v1.71.0/go.mod h1:AjwrQwBw0vgh9mbIHjbNhbi86Vb/Gh+XMAHQuy7TaC0=
++go.opentelemetry.io/collector/confmap v1.71.0 h1:KwWPen93kjjzqK8zCAwDBu770epDcpru4x3Ffgosjrg=
++go.opentelemetry.io/collector/confmap v1.71.0/go.mod h1:MAKDyQONv1fr8UEja8zjGd6r5cqOJC0S1tFrRx3eeP4=
+ go.opentelemetry.io/collector/confmap/provider/envprovider v1.70.0 h1:yLLkI9oIYfx4LgUDkDbzQQ2fdN1lNRmcUKpo4c/dM6A=
+ go.opentelemetry.io/collector/confmap/provider/envprovider v1.70.0/go.mod h1:GVVWK80dDrrqIptH2+77eU6AevNgmfS+bS9MPv9o2bw=
+ go.opentelemetry.io/collector/confmap/provider/fileprovider v1.70.0 h1:ccmJJkBPM9AbrzZs8s3UttDOG+u5TXw+cG9168NllNE=
+@@ -2695,8 +2695,8 @@ go.opentelemetry.io/collector/connector/forwardconnector v0.164.0 h1:qNde/mb0D2t
+ go.opentelemetry.io/collector/connector/forwardconnector v0.164.0/go.mod h1:xzn/TbjJln55bga7RAF8V7gNXFzh1PUYyPvPksXvxE0=
+ go.opentelemetry.io/collector/connector/xconnector v0.164.0 h1:6H7diZgVviCdrJX7cirsOHvIg/LSuRloiufIDZ83XW0=
+ go.opentelemetry.io/collector/connector/xconnector v0.164.0/go.mod h1:38bUik1+OSQlFaa5kKvwvZ2BmtAOVi1c65IHeZxnm+A=
+-go.opentelemetry.io/collector/consumer v1.70.0 h1:Z6i/ZSwgxZd2Lw/lM9l3bL5WUJHAFFtVK73STIUyEGw=
+-go.opentelemetry.io/collector/consumer v1.70.0/go.mod h1:fYvONGL5wXoHngVSn2xd2Zm83M/yaWl/eu4xxBQdS+U=
++go.opentelemetry.io/collector/consumer v1.71.0 h1:egnXLH6m256ttDvvL0NTviwlMEQhrHNR0I8s1GY6XOU=
++go.opentelemetry.io/collector/consumer v1.71.0/go.mod h1:odOdcBSswj/1fidBYmnftcqn8WuF6Sfz943u8Ty7F2U=
+ go.opentelemetry.io/collector/consumer/consumererror v0.164.0 h1:FfkQa9t0QR3sNsg/m9H6aQca/T/UJdKs/5BGOdZmm14=
+ go.opentelemetry.io/collector/consumer/consumererror v0.164.0/go.mod h1:Ke9QI+A3MydSfBIrGnFP8pOagYNSz3FmVV6tmmFTxjA=
+ go.opentelemetry.io/collector/consumer/consumererror/xconsumererror v0.164.0 h1:XjjaDgHWOYIvKZXAMtpl1QlQg1txm2bOtkKLHNhPeJ0=
+@@ -2723,30 +2723,30 @@ go.opentelemetry.io/collector/exporter/otlphttpexporter v0.164.0 h1:fVEOSxmf+4QY
+ go.opentelemetry.io/collector/exporter/otlphttpexporter v0.164.0/go.mod h1:zQm00BI5QuCc52XeVXuUhjMffllvtxrWTgzWe+/Wifo=
+ go.opentelemetry.io/collector/exporter/xexporter v0.164.0 h1:VUWVgKpsI4TUxy/LgP/IGHOnXEo+noAqq+lCnP5ze2c=
+ go.opentelemetry.io/collector/exporter/xexporter v0.164.0/go.mod h1:HGHZtOFyqFobIPiWK7lQcmqdRumH3zZQ12YcwXJp0ZU=
+-go.opentelemetry.io/collector/extension v1.70.0 h1:TyE3h5yZ0cqSo/KXYrFIhCgioRN4SFfbPOqhaBayUnw=
+-go.opentelemetry.io/collector/extension v1.70.0/go.mod h1:d71BbfPor6jcuh6UAGR6OW+0xNnCb4DnFbOQWk9l4jg=
+-go.opentelemetry.io/collector/extension/extensionauth v1.70.0 h1:ZibfaG15goM1ksD/eduIX+WNm5kXDntzk+36lfz0GHE=
+-go.opentelemetry.io/collector/extension/extensionauth v1.70.0/go.mod h1:kz7nMWwSv5JEzA8xoxa4nOHL0PTDqNG4+SJ6Y1/QZxo=
+-go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.164.0 h1:u3jSHSn9bJLa7mQDCb49hBIMZF55FYQvJvFz95HzlKU=
+-go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.164.0/go.mod h1:6dQA7uUiAsIMpB6nkwDnlpOoWH/uil+6Bbnsr+r0EiE=
++go.opentelemetry.io/collector/extension v1.71.0 h1:+HbaA2PyBawGAhWLOrVJkdAEwSr+jehz6fBhJdxX9Bo=
++go.opentelemetry.io/collector/extension v1.71.0/go.mod h1:TMxVGp0rv9Aa9NZQt2ZVIxs4HYgly8HQ36eAbC/8IRo=
++go.opentelemetry.io/collector/extension/extensionauth v1.71.0 h1:pfB33tTSnphxQ+pmKihTNTDodP7y9jxlcDuPyQSHXmA=
++go.opentelemetry.io/collector/extension/extensionauth v1.71.0/go.mod h1:a24wL/eMu9gFqnyxBfS//CXHXVmC5WDcxT2E/4hWNPM=
++go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.165.0 h1:mR2KBq1OgXTFn5bvnUKKMMxpIZ9ZEglpDGCKrt/S8gc=
++go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.165.0/go.mod h1:+dtqF1JUQUSdtQyNrycpkOpOdPwhgh7PXRBcvqiKAHs=
+ go.opentelemetry.io/collector/extension/extensioncapabilities v0.164.0 h1:91Up/wLgFuVefcNJHmo4/1f4UEhqsYbsuHOX0kcS8Vc=
+ go.opentelemetry.io/collector/extension/extensioncapabilities v0.164.0/go.mod h1:iepWr/WUZKaK3ik1Xl64gSjdZ8BD4m5SXkombXcQbVM=
+-go.opentelemetry.io/collector/extension/extensionmiddleware v0.164.0 h1:KNYWjtsQG/ZFwgI/Pm0DJZ/qARAiRhPplBMUlp1CqWA=
+-go.opentelemetry.io/collector/extension/extensionmiddleware v0.164.0/go.mod h1:/XHpIhlYqoZSl8ToY0YeF9AvIRz/NO/9ecbHetnbjJw=
+-go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.164.0 h1:FIlX3K0eEWRl7iCjRRxqXgCYT17j3KFOuOTAU6vjQ4E=
+-go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.164.0/go.mod h1:lueJswK+okxmmhoroqRYj9XWUCyvBM/prEXGtuiEkxA=
++go.opentelemetry.io/collector/extension/extensionmiddleware v0.165.0 h1:ebyukhPNRyGvfFAeHf4WbeORzHkG4SBdXDSFYZ4Xz4Q=
++go.opentelemetry.io/collector/extension/extensionmiddleware v0.165.0/go.mod h1:27jY6Y6uuC2E+8cvkByfc/GSNvd5X83hd1R+JHPicxA=
++go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.165.0 h1:16BtW2SMj/MshO+uotCdR4Aa94y5k+Np6moCQOpR7T8=
++go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.165.0/go.mod h1:ic5yLLmMTwKMaX6gU3usxAwRTyYteFF/0WnBAEgyOk4=
+ go.opentelemetry.io/collector/extension/extensiontest v0.164.0 h1:9t4pRcbLk5omHusFNAfBmqINslr5uD21kH9dK70IcqE=
+ go.opentelemetry.io/collector/extension/extensiontest v0.164.0/go.mod h1:I516C1XrfjlxChEmfTumsN2Bz4dzSpl3+EAeW2vHeOA=
+ go.opentelemetry.io/collector/extension/xextension v0.164.0 h1:3WtjKb9GfPF+PNVaVO0nNccaoIids8BKs0otou5BARc=
+ go.opentelemetry.io/collector/extension/xextension v0.164.0/go.mod h1:b6ew/wyU21TsTm6cWAW/iTILMtkN7Pc03pv4I+FXKa8=
+ go.opentelemetry.io/collector/extension/zpagesextension v0.164.0 h1:qYFaoP/B9JR7DTAzk4BP9YXwdbdXIoiS8lRl8oZ0UoU=
+ go.opentelemetry.io/collector/extension/zpagesextension v0.164.0/go.mod h1:ko+ssSLYwXKMTvhn8wDplZSzQnYRttO+7nDAqxZyYbw=
+-go.opentelemetry.io/collector/featuregate v1.70.0 h1:yXJP5pi2xq+bVRG+8d4/ue13/GSoCmozp2Cb5ExE+Zs=
+-go.opentelemetry.io/collector/featuregate v1.70.0/go.mod h1:dRYifiJa2vQ6LWpPwHny4mL82mnGWsWEVeVWw+DhYJw=
++go.opentelemetry.io/collector/featuregate v1.71.0 h1:6s5QhoU11lK5QxaikFhPzsANjRwz1Yh/28ULqAIWX4w=
++go.opentelemetry.io/collector/featuregate v1.71.0/go.mod h1:dRYifiJa2vQ6LWpPwHny4mL82mnGWsWEVeVWw+DhYJw=
+ go.opentelemetry.io/collector/filter v0.164.0 h1:slnqrQkyE7fZY97zBRgDXRWowjKzk2lcFBymajjwieo=
+ go.opentelemetry.io/collector/filter v0.164.0/go.mod h1:hjfZiMYMtA4f9gjUIlMyaRlismsd4rLXH2UwzFlyGnI=
+-go.opentelemetry.io/collector/internal/componentalias v0.164.0 h1:FQdN4acymj+cRiLDDYvEzEyovx4e/pY9S/9gyBjQVF4=
+-go.opentelemetry.io/collector/internal/componentalias v0.164.0/go.mod h1:C5Z/7FUEHPi791IhkGyKtoTZ4VS9XocZfBBGW3KG5Oo=
++go.opentelemetry.io/collector/internal/componentalias v0.165.0 h1:Mzq1DpllMj+zUwJKC4M66wQQXObRojkigYT1fgoY2cs=
++go.opentelemetry.io/collector/internal/componentalias v0.165.0/go.mod h1:qwv/hnHoRXro3OoYeyHb8eq9wZmZazX035tH6mPungk=
+ go.opentelemetry.io/collector/internal/fanoutconsumer v0.164.0 h1:/TU1OvFXEi0QpTkezUTXnKnWFey9DesGQqZJcOfSSdg=
+ go.opentelemetry.io/collector/internal/fanoutconsumer v0.164.0/go.mod h1:RF9XSOVdZm50aDTx26uC4mqrQDyU1XEwZnNJI0mQzz4=
+ go.opentelemetry.io/collector/internal/memorylimiter v0.164.0 h1:1isqfBOYrAROcdPC/y+a9E4QJnsQ01iGv9aArPGxocc=
+@@ -2757,18 +2757,18 @@ go.opentelemetry.io/collector/internal/statusutil v0.164.0 h1:dsU1zjysHFhF/gXOwl
+ go.opentelemetry.io/collector/internal/statusutil v0.164.0/go.mod h1:ZXwHY6Q3YyH5fgkK7VDk9+UEumPIcMbqlsAObX8VOT0=
+ go.opentelemetry.io/collector/internal/telemetry v0.164.0 h1:3k+qVFTVmvayrzVoIBHyrq9+T6KgcJd2tkRC6kklD5A=
+ go.opentelemetry.io/collector/internal/telemetry v0.164.0/go.mod h1:jIFaasEATs+3l0pibQVASOTm7Ad7ocfnGqpdL95B9AU=
+-go.opentelemetry.io/collector/internal/testutil v0.164.0 h1:3UsU+N8FfYjclzMlw7oH+qyaP0KqwqCe3ILrW8icuy4=
+-go.opentelemetry.io/collector/internal/testutil v0.164.0/go.mod h1:5NTFUqDo6AanqaznxeJhE1Eexjm8TQe7NyjckhRIWYk=
++go.opentelemetry.io/collector/internal/testutil v0.165.0 h1:8U77MGduFyPTJ8s8Sby55lMI3OENrAGPMnUW/i4bqIQ=
++go.opentelemetry.io/collector/internal/testutil v0.165.0/go.mod h1:XOOdyfLpa+2/hPViP/4YVhz0+l8Me5WVLocyw/FxxDs=
+ go.opentelemetry.io/collector/otelcol v0.164.0 h1:8m0GcKDS5zmT/XICyWVkstl79UnkZTg+ZRY3k14jSWU=
+ go.opentelemetry.io/collector/otelcol v0.164.0/go.mod h1:2tCMC1l/BCD+Es3V7St+D7jC4KDb77nHUeE6IWkLhQ0=
+ go.opentelemetry.io/collector/otelcol/otelcoltest v0.164.0 h1:3TlSkDIhv1vuKOkAKegx9FaQv3/awjDMmYsp2iEVcp8=
+ go.opentelemetry.io/collector/otelcol/otelcoltest v0.164.0/go.mod h1:1w+rWsfRfao5xdrtXlOrKZ93Z4Z8W8OkE2sq038VlKk=
+-go.opentelemetry.io/collector/pdata v1.70.0 h1:TJH3+Np3Ks0XrOJ+gl8tacUp4vigdvydFNkkHPIGfhU=
+-go.opentelemetry.io/collector/pdata v1.70.0/go.mod h1:EOmQ8+FmLKxdx5QB8+GNPiMWGQSqHsQ+HlwWzpXOlEY=
+-go.opentelemetry.io/collector/pdata/pprofile v0.164.0 h1:ZUhW1jNHZiujUXu42MW4ph/DqDj8NT53Qq/Nzc4R6lY=
+-go.opentelemetry.io/collector/pdata/pprofile v0.164.0/go.mod h1:B5ubqU/p2EdV1IwT2BLCFbzHXnjZ742GnFVMhEtIM50=
+-go.opentelemetry.io/collector/pdata/testdata v0.164.0 h1:CrffOdngyD3s2JeRv14xa1rgvwa5uGifIsbM00ZOZxY=
+-go.opentelemetry.io/collector/pdata/testdata v0.164.0/go.mod h1:asfXFk8FX00QQ3PVqQ/JJFjTX2pemSbM9jYGvgAGPaM=
++go.opentelemetry.io/collector/pdata v1.71.0 h1:b2Ob4A/wPppiqLz7ut5gjGeWsqovIy7CNaoWADHc4GQ=
++go.opentelemetry.io/collector/pdata v1.71.0/go.mod h1:+NX4Fk1UXIAxYDCV/V5ei3OLdVvIFYKqCOphAr3Ga98=
++go.opentelemetry.io/collector/pdata/pprofile v0.165.0 h1:f3ck50XbrrzuYFbQedzVGaSm4cgunc6yDsvIO17u2jY=
++go.opentelemetry.io/collector/pdata/pprofile v0.165.0/go.mod h1:Y2cX6KJo98pxqOeLdTeIn1lIbh+FFsIPtp7BUo91zfo=
++go.opentelemetry.io/collector/pdata/testdata v0.165.0 h1:lz/Qz9P/Jpx/wLGBDjyq4VSQDVU2/vouafF2RcWKUds=
++go.opentelemetry.io/collector/pdata/testdata v0.165.0/go.mod h1:JrWyCieu6vo258ZRs8Epqmb9maLWyWHaFcH28DNC+4o=
+ go.opentelemetry.io/collector/pdata/xpdata v0.164.0 h1:L+IRe9bH0fBkd+s56yf6oMurDWTkeWAkwxOkJz+4ndI=
+ go.opentelemetry.io/collector/pdata/xpdata v0.164.0/go.mod h1:i9DyMV7TNRSktkuM9wYp6dFQvrylSnUGthlCrrMjZVs=
+ go.opentelemetry.io/collector/pipeline v1.70.0 h1:jo9xgCZCUtLkiWhMm6pkNCalWUZNwuD+Olxak7K2wFw=
+@@ -2849,8 +2849,8 @@ go.opentelemetry.io/contrib/exporters/autoexport v0.71.0 h1:VCsJbp0YLyPtx2tu5Vgv
+ go.opentelemetry.io/contrib/exporters/autoexport v0.71.0/go.mod h1:qxZqn7e10f6ajmMCkg/47rMS7qQYfaOl2nj/4aytHUQ=
+ go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux v0.45.0 h1:CaagQrotQLgtDlHU6u9pE/Mf4mAwiLD8wrReIVt06lY=
+ go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux v0.45.0/go.mod h1:LOjFy00/ZMyMYfKFPta6kZe2cDUc1sNo/qtv1pSORWA=
+-go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.71.0 h1:B2h3uqicet1CT2N5TOFhS+Gq++9i0/CLmaxvhmhtP5s=
+-go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.71.0/go.mod h1:dylvB+ZiiwMvsDij9O84Uy7SijLgHMX4mbkncds+4Sw=
++go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 h1:Tq+E65HaNbZTeqcLw6QUhsV+/EIWdkfUH2CQzcrlE5M=
++go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0/go.mod h1:A+EVhDakAj1waJBPhmTszZaSr08ww8MRRKy1nB1rqck=
+ go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.71.0 h1:oFNJW32h2SXnET7XXstgT7pVh4vN+jW+GfiIaBguIZE=
+ go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.71.0/go.mod h1:+H3sPOFwag14eMHTPMElZtV0e4YfVZ/85KgrKUCB5FI=
+ go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 h1:LxwW/9ctSCv+QkE/cLR7M91ZIkXNMqJtEMi1vCw9U8s=
+@@ -2958,8 +2958,8 @@ go.uber.org/zap/exp v0.3.0/go.mod h1:5I384qq7XGxYyByIhHm6jg5CHkGY0nsTfbDLgDDlgJQ
+ go.yaml.in/yaml/v2 v2.4.4 h1:tuyd0P+2Ont/d6e2rl3be67goVK4R6deVxCUX5vyPaQ=
+ go.yaml.in/yaml/v2 v2.4.4/go.mod h1:gMZqIpDtDqOfM0uNfy0SkpRhvUryYH0Z6wdMYcacYXQ=
+ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
+-go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
+-go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
++go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
++go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
+ go.yaml.in/yaml/v4 v4.0.0-rc.6 h1:1h7H1ohdUh93/FyE4YaDa1Zh64K6VVbjF4K6WUxMtH4=
+ go.yaml.in/yaml/v4 v4.0.0-rc.6/go.mod h1:aZqd9kCMsGL7AuUv/m/PvWLdg5sjJsZ4oHDEnfPPfY0=
+ go4.org v0.0.0-20230225012048-214862532bf5 h1:nifaUDeh+rPaBCMPMQHZmvJf+QdpLFnuQPwx+LxVmtc=
+@@ -2997,8 +2997,8 @@ golang.org/x/crypto v0.19.0/go.mod h1:Iy9bg/ha4yyC70EfRS8jz+B6ybOBKMaSxLj6P6oBDf
+ golang.org/x/crypto v0.23.0/go.mod h1:CKFgDieR+mRhux2Lsu27y0fO304Db0wZe70UKqHu0v8=
+ golang.org/x/crypto v0.31.0/go.mod h1:kDsLvtWBEx7MV9tJOj9bnXsPbxwJQ6csT/x4KIN4Ssk=
+ golang.org/x/crypto v0.32.0/go.mod h1:ZnnJkOaASj8g0AjIduWNlq2NRxL0PlBrbKVyZ6V/Ugc=
+-golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
+-golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
++golang.org/x/crypto v0.60.0 h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=
++golang.org/x/crypto v0.60.0/go.mod h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U=
+ golang.org/x/crypto/x509roots/fallback v0.0.0-20240208163226-62c9f1799c91 h1:Lyizcy9jX02jYR0ceBkL6S+jRys8Uepf7wt1vrz6Ras=
+ golang.org/x/crypto/x509roots/fallback v0.0.0-20240208163226-62c9f1799c91/go.mod h1:kNa9WdvYnzFwC79zRpLRMJbdEFlhyM5RPFBBZp/wWH8=
+ golang.org/x/exp v0.0.0-20190121172915-509febef88a4/go.mod h1:CJ0aWSM057203Lf6IL+f9T1iT9GByDxfZKAQTCR3kQA=
+@@ -3115,8 +3115,8 @@ golang.org/x/net v0.21.0/go.mod h1:bIjVDfnllIU7BJ2DNgfnXvpSvtn8VRwhlsaeUTyUS44=
+ golang.org/x/net v0.25.0/go.mod h1:JkAGAh7GEvH74S6FOH42FLoXpXbE/aqXSrIQjXgsiwM=
+ golang.org/x/net v0.33.0/go.mod h1:HXLR5J+9DxmrqMwG9qjGCxZ+zKXxBru04zlTvWlWuN4=
+ golang.org/x/net v0.34.0/go.mod h1:di0qlW3YNM5oh6GqDGQr92MyTozJPmybPK4Ev/Gm31k=
+-golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
+-golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
++golang.org/x/net v0.64.0 h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM=
++golang.org/x/net v0.64.0/go.mod h1:gOcQcV4PHo2QhD63hJ2d6hB5KrznRWNqYXmFsfIVSWc=
+ golang.org/x/oauth2 v0.0.0-20180821212333-d2e6202438be/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=
+ golang.org/x/oauth2 v0.0.0-20190226205417-e64efc72b421/go.mod h1:gOpvHmFTYa4IltrdGE7lF6nIHvwfUNPOp7c8zoXwtLw=
+ golang.org/x/oauth2 v0.0.0-20190604053449-0f29369cfe45/go.mod h1:gOpvHmFTYa4IltrdGE7lF6nIHvwfUNPOp7c8zoXwtLw=
+@@ -3564,8 +3564,8 @@ google.golang.org/grpc v1.44.0/go.mod h1:k+4IHHFw41K8+bbowsex27ge2rCb65oeWqe4jJ5
+ google.golang.org/grpc v1.45.0/go.mod h1:lN7owxKUQEqMfSyQikvvk5tf/6zMPsrK+ONuO11+0rQ=
+ google.golang.org/grpc v1.46.0/go.mod h1:vN9eftEi1UMyUsIF80+uQXhHjbXYbm0uXoFCACuMGWk=
+ google.golang.org/grpc v1.46.2/go.mod h1:vN9eftEi1UMyUsIF80+uQXhHjbXYbm0uXoFCACuMGWk=
+-google.golang.org/grpc v1.84.0 h1:soMyaPJ8pAak5PIQ0DGBUir0XRo2fRoMqhNWMLlLxO0=
+-google.golang.org/grpc v1.84.0/go.mod h1:ljCht0DrxQrXBDRTZp52Qxh3Ffk8CdYm2sj4O2QN2C0=
++google.golang.org/grpc v1.85.0 h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=
++google.golang.org/grpc v1.85.0/go.mod h1:0rQrOD58yjal/0EaVbGBANindixsCZNQPDV3VKtaKuQ=
+ google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.1.0/go.mod h1:6Kw0yEErY5E/yWrBtf03jp27GLLJujG4z/JK95pnjjw=
+ google.golang.org/protobuf v0.0.0-20200109180630-ec00e32a8dfd/go.mod h1:DFci5gLYBciE7Vtevhsrf46CRTquxDuWsQurQQe4oz8=
+ google.golang.org/protobuf v0.0.0-20200221191635-4d8936d0db64/go.mod h1:kwYJMbMJ01Woi6D6+Kah6886xMZcty6N08ah7+eCXa0=
+diff --git a/go.mod b/go.mod
+index cd2db7c..bc78841 100644
+--- a/go.mod
++++ b/go.mod
+@@ -246,38 +246,38 @@ require (
+ 	github.com/xeipuuv/gojsonschema v1.2.0
+ 	github.com/zeebo/xxh3 v1.1.0
+ 	github.com/zricethezav/gitleaks/v8 v8.30.1
+-	go.opentelemetry.io/collector/client v1.70.0
+-	go.opentelemetry.io/collector/component v1.70.0
++	go.opentelemetry.io/collector/client v1.71.0
++	go.opentelemetry.io/collector/component v1.71.0
+ 	go.opentelemetry.io/collector/component/componentstatus v0.164.0
+-	go.opentelemetry.io/collector/component/componenttest v0.164.0
+-	go.opentelemetry.io/collector/config/configauth v1.70.0
+-	go.opentelemetry.io/collector/config/configcompression v1.70.0
+-	go.opentelemetry.io/collector/config/configgrpc v1.70.0
+-	go.opentelemetry.io/collector/config/confighttp v0.164.0
+-	go.opentelemetry.io/collector/config/confignet v1.70.0
+-	go.opentelemetry.io/collector/config/configopaque v1.70.0
+-	go.opentelemetry.io/collector/config/configoptional v1.70.0
++	go.opentelemetry.io/collector/component/componenttest v0.165.0
++	go.opentelemetry.io/collector/config/configauth v1.71.0
++	go.opentelemetry.io/collector/config/configcompression v1.71.0
++	go.opentelemetry.io/collector/config/configgrpc v1.71.0
++	go.opentelemetry.io/collector/config/confighttp v1.71.0
++	go.opentelemetry.io/collector/config/confignet v1.71.0
++	go.opentelemetry.io/collector/config/configopaque v1.71.0
++	go.opentelemetry.io/collector/config/configoptional v1.71.0
+ 	go.opentelemetry.io/collector/config/configretry v1.70.0
+ 	go.opentelemetry.io/collector/config/configtelemetry v0.164.0
+-	go.opentelemetry.io/collector/config/configtls v1.70.0
+-	go.opentelemetry.io/collector/confmap v1.70.0
++	go.opentelemetry.io/collector/config/configtls v1.71.0
++	go.opentelemetry.io/collector/confmap v1.71.0
+ 	go.opentelemetry.io/collector/confmap/provider/yamlprovider v1.70.0
+ 	go.opentelemetry.io/collector/connector v0.164.0
+ 	go.opentelemetry.io/collector/connector/connectortest v0.164.0
+-	go.opentelemetry.io/collector/consumer v1.70.0
++	go.opentelemetry.io/collector/consumer v1.71.0
+ 	go.opentelemetry.io/collector/consumer/consumertest v0.164.0
+ 	go.opentelemetry.io/collector/exporter v1.70.0
+ 	go.opentelemetry.io/collector/exporter/debugexporter v0.164.0
+ 	go.opentelemetry.io/collector/exporter/exporterhelper v0.164.0
+ 	go.opentelemetry.io/collector/exporter/otlpexporter v0.164.0
+ 	go.opentelemetry.io/collector/exporter/otlphttpexporter v0.164.0
+-	go.opentelemetry.io/collector/extension v1.70.0
+-	go.opentelemetry.io/collector/extension/extensionauth v1.70.0
++	go.opentelemetry.io/collector/extension v1.71.0
++	go.opentelemetry.io/collector/extension/extensionauth v1.71.0
+ 	go.opentelemetry.io/collector/extension/extensiontest v0.164.0
+ 	go.opentelemetry.io/collector/extension/xextension v0.164.0
+-	go.opentelemetry.io/collector/featuregate v1.70.0
++	go.opentelemetry.io/collector/featuregate v1.71.0
+ 	go.opentelemetry.io/collector/otelcol v0.164.0
+-	go.opentelemetry.io/collector/pdata v1.70.0
++	go.opentelemetry.io/collector/pdata v1.71.0
+ 	go.opentelemetry.io/collector/pipeline v1.70.0
+ 	go.opentelemetry.io/collector/processor v1.70.0
+ 	go.opentelemetry.io/collector/processor/batchprocessor v0.164.0
+@@ -306,11 +306,11 @@ require (
+ 	go.uber.org/goleak v1.3.0
+ 	go.uber.org/multierr v1.11.0
+ 	go.uber.org/zap v1.28.0
+-	go.yaml.in/yaml/v3 v3.0.5
+-	golang.org/x/crypto v0.59.0
++	go.yaml.in/yaml/v3 v3.0.6
++	golang.org/x/crypto v0.60.0
+ 	golang.org/x/crypto/x509roots/fallback v0.0.0-20240208163226-62c9f1799c91
+ 	golang.org/x/exp v0.0.0-20260908205506-85c1c2202aba
+-	golang.org/x/net v0.62.0
++	golang.org/x/net v0.64.0
+ 	golang.org/x/oauth2 v0.37.0
+ 	golang.org/x/sync v0.25.0
+ 	golang.org/x/sys v0.50.0
+@@ -318,7 +318,7 @@ require (
+ 	golang.org/x/time v0.16.0
+ 	golang.org/x/tools v0.52.0
+ 	google.golang.org/api v0.304.0
+-	google.golang.org/grpc v1.84.0
++	google.golang.org/grpc v1.85.0
+ 	google.golang.org/protobuf v1.36.12
+ 	gopkg.in/yaml.v2 v2.4.0
+ 	gopkg.in/yaml.v3 v3.0.1
+@@ -629,7 +629,7 @@ require (
+ 	github.com/ema/qdisc v1.0.0 // indirect
+ 	github.com/emicklei/go-restful/v3 v3.13.0 // indirect
+ 	github.com/emirpasic/gods v1.18.1 // indirect
+-	github.com/envoyproxy/go-control-plane/envoy v1.39.0 // indirect
++	github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be // indirect
+ 	github.com/envoyproxy/protoc-gen-validate v1.3.3 // indirect
+ 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
+ 	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
+@@ -638,7 +638,7 @@ require (
+ 	github.com/fatih/camelcase v1.0.0 // indirect
+ 	github.com/fatih/semgroup v1.2.0 // indirect
+ 	github.com/felixge/httpsnoop v1.1.0 // indirect
+-	github.com/foxboron/go-tpm-keyfiles v0.0.0-20251226215517-609e4778396f // indirect
++	github.com/foxboron/go-tpm-keyfiles v0.0.0-20260902202739-8c9c2d1005f4 // indirect
+ 	github.com/fxamacker/cbor/v2 v2.9.4 // indirect
+ 	github.com/gabriel-vasile/mimetype v1.4.15 // indirect
+ 	github.com/gitleaks/go-gitdiff v0.9.1 // indirect
+@@ -697,7 +697,7 @@ require (
+ 	github.com/google/gnostic-models v0.7.1 // indirect
+ 	github.com/google/go-github/v62 v62.0.0 // indirect
+ 	github.com/google/go-querystring v1.2.0 // indirect
+-	github.com/google/go-tpm v0.9.8 // indirect
++	github.com/google/go-tpm v0.9.9-0.20260124013517-8f8f42cba0de // indirect
+ 	github.com/google/s2a-go v0.1.11 // indirect
+ 	github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510 // indirect
+ 	github.com/googleapis/enterprise-certificate-proxy v0.3.23 // indirect
+@@ -773,7 +773,7 @@ require (
+ 	github.com/klauspost/crc32 v1.3.0 // indirect
+ 	github.com/klauspost/pgzip v1.2.6 // indirect
+ 	github.com/knadh/koanf v1.5.0 // indirect
+-	github.com/knadh/koanf/v2 v2.3.8 // indirect
++	github.com/knadh/koanf/v2 v2.4.1 // indirect
+ 	github.com/kolo/xmlrpc v0.0.0-20220921171641-a4b6fa1dd06b // indirect
+ 	github.com/krallistic/kazoo-go v0.0.0-20170526135507-a15279744f4e // indirect
+ 	github.com/kylelemons/godebug v1.1.0 // indirect
+@@ -1004,7 +1004,7 @@ require (
+ 	go.mongodb.org/mongo-driver v1.17.9 // indirect
+ 	go.opencensus.io v0.24.0 // indirect
+ 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
+-	go.opentelemetry.io/collector/config/configmiddleware v1.70.0 // indirect
++	go.opentelemetry.io/collector/config/configmiddleware v1.71.0 // indirect
+ 	go.opentelemetry.io/collector/confmap/xconfmap v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/connector/xconnector v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/consumer/consumererror v0.164.0 // indirect
+@@ -1014,16 +1014,16 @@ require (
+ 	go.opentelemetry.io/collector/exporter/exportertest v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/exporter/xexporter v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/extension/extensioncapabilities v0.164.0 // indirect
+-	go.opentelemetry.io/collector/extension/extensionmiddleware v0.164.0 // indirect
++	go.opentelemetry.io/collector/extension/extensionmiddleware v0.165.0 // indirect
+ 	go.opentelemetry.io/collector/filter v0.164.0 // indirect
+-	go.opentelemetry.io/collector/internal/componentalias v0.164.0 // indirect
++	go.opentelemetry.io/collector/internal/componentalias v0.165.0 // indirect
+ 	go.opentelemetry.io/collector/internal/fanoutconsumer v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/memorylimiter v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/sharedcomponent v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/statusutil v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/internal/telemetry v0.164.0 // indirect
+-	go.opentelemetry.io/collector/pdata/pprofile v0.164.0 // indirect
+-	go.opentelemetry.io/collector/pdata/testdata v0.164.0 // indirect
++	go.opentelemetry.io/collector/pdata/pprofile v0.165.0 // indirect
++	go.opentelemetry.io/collector/pdata/testdata v0.165.0 // indirect
+ 	go.opentelemetry.io/collector/pdata/xpdata v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/pipeline/xpipeline v0.164.0 // indirect
+ 	go.opentelemetry.io/collector/processor/processorhelper v0.164.0 // indirect
+@@ -1049,7 +1049,7 @@ require (
+ 	go.opentelemetry.io/contrib/detectors/kubeadm v0.19.0 // indirect
+ 	go.opentelemetry.io/contrib/detectors/vultr v0.19.0 // indirect
+ 	go.opentelemetry.io/contrib/exporters/autoexport v0.71.0 // indirect
+-	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.71.0 // indirect
++	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 // indirect
+ 	go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.71.0 // indirect
+ 	go.opentelemetry.io/contrib/otelconf v0.25.0 // indirect
+ 	go.opentelemetry.io/contrib/propagators/autoprop v0.70.0 // indirect
+diff --git a/go.sum b/go.sum
+index 9124337..cd486c4 100644
+--- a/go.sum
++++ b/go.sum
+@@ -917,8 +917,8 @@ github.com/envoyproxy/go-control-plane v0.9.10-0.20210907150352-cf90f659a021/go.
+ github.com/envoyproxy/go-control-plane v0.10.2-0.20220325020618-49ff273808a1/go.mod h1:KJwIaB5Mv44NWtYuAOFCVOjcI94vtpEz2JU/D2v6IjE=
+ github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=
+ github.com/envoyproxy/go-control-plane v0.14.0/go.mod h1:NcS5X47pLl/hfqxU70yPwL9ZMkUlwlKxtAohpi2wBEU=
+-github.com/envoyproxy/go-control-plane/envoy v1.39.0 h1:1uwRDYPYG8BIBU9Mj1sUAebNmlM6beu/ZKKweSLDxk8=
+-github.com/envoyproxy/go-control-plane/envoy v1.39.0/go.mod h1:5e4ylfTZO723MEEFsCpSW4ZEBWR8mwkEyXfwJBTCZ9c=
++github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be h1:SWe0x6yfglnxuvOiYgTTnNq7QD/yvqthOh1RBI8Bj8w=
++github.com/envoyproxy/go-control-plane/envoy v1.39.1-0.20260819172001-e6e3fd93e4be/go.mod h1:PYEOlng9XcrulfyWpm49jECTPV0LT4q8cO7fLW/xwgk=
+ github.com/envoyproxy/go-control-plane/ratelimit v0.1.0 h1:/G9QYbddjL25KvtKTv3an9lx6VBE2cnb8wp1vEGNYGI=
+ github.com/envoyproxy/go-control-plane/ratelimit v0.1.0/go.mod h1:Wk+tMFAFbCXaJPzVVHnPgRKdUdwW/KdbRt94AzgRee4=
+ github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
+@@ -952,8 +952,8 @@ github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeO
+ github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
+ github.com/fortytw2/leaktest v1.3.0 h1:u8491cBMTQ8ft8aeV+adlcytMZylmA5nnwwkRZjI8vw=
+ github.com/fortytw2/leaktest v1.3.0/go.mod h1:jDsjWgpAGjm2CA7WthBh/CdZYEPF31XHquHwclZch5g=
+-github.com/foxboron/go-tpm-keyfiles v0.0.0-20251226215517-609e4778396f h1:RJ+BDPLSHQO7cSjKBqjPJSbi1qfk9WcsjQDtZiw3dZw=
+-github.com/foxboron/go-tpm-keyfiles v0.0.0-20251226215517-609e4778396f/go.mod h1:VHbbch/X4roIY22jL1s3qRbZhCiRIgUAF/PdSUcx2io=
++github.com/foxboron/go-tpm-keyfiles v0.0.0-20260902202739-8c9c2d1005f4 h1:zqtQvVnFZ71RsyDMNVAaWf4g2OVEDH5LDs26MZFHy7s=
++github.com/foxboron/go-tpm-keyfiles v0.0.0-20260902202739-8c9c2d1005f4/go.mod h1:wxFx38LbEL4RF0JH6PR3lf7ZJ6ZO0yQWQstLCTQQNjA=
+ github.com/foxcpp/go-mockdns v1.1.0 h1:jI0rD8M0wuYAxL7r/ynTrCQQq0BVqfB99Vgk7DlmewI=
+ github.com/foxcpp/go-mockdns v1.1.0/go.mod h1:IhLeSFGed3mJIAXPH2aiRQB+kqz7oqu8ld2qVbOu7Wk=
+ github.com/frankban/quicktest v1.10.0/go.mod h1:ui7WezCLWMWxVWr1GETZY3smRy0G4KWq9vcPtJmFl7Y=
+@@ -1216,8 +1216,8 @@ github.com/google/go-github/v62 v62.0.0/go.mod h1:EMxeUqGJq2xRu9DYBMwel/mr7kZrzU
+ github.com/google/go-querystring v1.1.0/go.mod h1:Kcdr2DB4koayq7X8pmAG4sNG59So17icRSOU623lUBU=
+ github.com/google/go-querystring v1.2.0 h1:yhqkPbu2/OH+V9BfpCVPZkNmUXhb2gBxJArfhIxNtP0=
+ github.com/google/go-querystring v1.2.0/go.mod h1:8IFJqpSRITyJ8QhQ13bmbeMBDfmeEJZD5A0egEOmkqU=
+-github.com/google/go-tpm v0.9.8 h1:slArAR9Ft+1ybZu0lBwpSmpwhRXaa85hWtMinMyRAWo=
+-github.com/google/go-tpm v0.9.8/go.mod h1:h9jEsEECg7gtLis0upRBQU+GhYVH6jMjrFxI8u6bVUY=
++github.com/google/go-tpm v0.9.9-0.20260124013517-8f8f42cba0de h1:U6GxkpXnFhR76KyzdJCa3/YopeqiMgKWEGPp5u2mCSQ=
++github.com/google/go-tpm v0.9.9-0.20260124013517-8f8f42cba0de/go.mod h1:h9jEsEECg7gtLis0upRBQU+GhYVH6jMjrFxI8u6bVUY=
+ github.com/google/go-tpm-tools v0.4.8 h1:V4oIYyAD3BykOycwYQzO29WefDouQMTsYZqmG3HxOfM=
+ github.com/google/go-tpm-tools v0.4.8/go.mod h1:4DfiOtiS1KppJjwf1+tqtW4K3PrCJjAAqFKj/TYTJKg=
+ github.com/google/gofuzz v1.0.0/go.mod h1:dBl0BpW6vV/+mYPU4Po3pmUjxk6FQPldtuIdl/M65Eg=
+@@ -1630,8 +1630,8 @@ github.com/klauspost/pgzip v1.2.6 h1:8RXeL5crjEUFnR2/Sn6GJNWtSQ3Dk8pq4CL3jvdDyjU
+ github.com/klauspost/pgzip v1.2.6/go.mod h1:Ch1tH69qFZu15pkjo5kYi6mth2Zzwzt50oCQKQE9RUs=
+ github.com/knadh/koanf v1.5.0 h1:q2TSd/3Pyc/5yP9ldIrSdIz26MCcyNQzW0pEAugLPNs=
+ github.com/knadh/koanf v1.5.0/go.mod h1:Hgyjp4y8v44hpZtPzs7JZfRAW5AhN7KfZcwv1RYggDs=
+-github.com/knadh/koanf/v2 v2.3.8 h1:NftEOf0Y456FqpLJj31RYYZQnfBQ+DDhsNQPqJ6nuk4=
+-github.com/knadh/koanf/v2 v2.3.8/go.mod h1:gRb40VRAbd4iJMYYD5IxZ6hfuopFcXBpc9bbQpZwo28=
++github.com/knadh/koanf/v2 v2.4.1 h1:MK2JDkLy4UGzEUkW1CCCKQftd9+M+NX8hAZ2axbf/jo=
++github.com/knadh/koanf/v2 v2.4.1/go.mod h1:gRb40VRAbd4iJMYYD5IxZ6hfuopFcXBpc9bbQpZwo28=
+ github.com/kolo/xmlrpc v0.0.0-20220921171641-a4b6fa1dd06b h1:udzkj9S/zlT5X367kqJis0QP7YMxobob6zhzq6Yre00=
+ github.com/kolo/xmlrpc v0.0.0-20220921171641-a4b6fa1dd06b/go.mod h1:pcaDhQK0/NJZEvtCO0qQPPropqV0sJOJ6YW7X+9kRwM=
+ github.com/konsorten/go-windows-terminal-sequences v1.0.1/go.mod h1:T0+1ngSBFLxvqU3pZ+m/2kptfBszLMUkC4ZK/EgS/cQ=
+@@ -2652,38 +2652,38 @@ go.opencensus.io v0.24.0 h1:y73uSU6J157QMP2kn2r30vwW1A2W2WFwSCGnAVxeaD0=
+ go.opencensus.io v0.24.0/go.mod h1:vNK8G9p7aAivkbmorf4v+7Hgx+Zs0yY+0fOtgBfjQKo=
+ go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
+ go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
+-go.opentelemetry.io/collector/client v1.70.0 h1:K3NkmssKClDKXxoMrtpV2xwRrF/jZhJ/+hfoL8FibE8=
+-go.opentelemetry.io/collector/client v1.70.0/go.mod h1:ESd2c1+Jss0nRPjLgJE4/TNQI5ImUZSj7eFc1zXiZPc=
+-go.opentelemetry.io/collector/component v1.70.0 h1:usRpjIpNAFiYKoq0yJgvGGtTFhebmyQsLAROmDAll8w=
+-go.opentelemetry.io/collector/component v1.70.0/go.mod h1:EB3QDPl0ZUqMQUF/bZ4BxJPL5+ZBbTbymLPfKft0IsM=
++go.opentelemetry.io/collector/client v1.71.0 h1:6Jt+Uyj044/62IN97/CtBTVSR37Bsc7WEPWLGiXJbUw=
++go.opentelemetry.io/collector/client v1.71.0/go.mod h1:maR9HE5eZOCdVSmDd3gwL4WMtn3ymwwFwCNbUolVLaQ=
++go.opentelemetry.io/collector/component v1.71.0 h1:d9FtlEdQlR6PBJqV2hggsSjANx+kjBetqK91Nsfiv3Q=
++go.opentelemetry.io/collector/component v1.71.0/go.mod h1:DHoMKlUrTzUiUCo4H/ZAu8BV+yFNiyToLIdNyEAXEWA=
+ go.opentelemetry.io/collector/component/componentstatus v0.164.0 h1:uFRV6Q7psNCtE+4XloyIOfzgZF1+xpGUj2YeMOLdlG0=
+ go.opentelemetry.io/collector/component/componentstatus v0.164.0/go.mod h1:PRLQQaPehrIHYh7EnbauBzhVMt17od7qRcanPTrQAsQ=
+-go.opentelemetry.io/collector/component/componenttest v0.164.0 h1:0IQOaM1hm7xgabe38xZNk9RIn0lZNFVJ5t+8IbIA2jk=
+-go.opentelemetry.io/collector/component/componenttest v0.164.0/go.mod h1:FeOeplkGn1GtIGfFxadiO7pdfy6U5QC0q2pqNNtRkS4=
+-go.opentelemetry.io/collector/config/configauth v1.70.0 h1:/IOTHLdnDfhGcK9V36+F1eW4ZhtlfkEWwA5b/INdrLw=
+-go.opentelemetry.io/collector/config/configauth v1.70.0/go.mod h1:Wk9rowmoD8xAnl52V8yTsAqdiAwY6aiiUUOxu8DXp4E=
+-go.opentelemetry.io/collector/config/configcompression v1.70.0 h1:ayQJaWTvxfTebVW/eU3cREe9z0H/+cDf1bftCQ4kcFY=
+-go.opentelemetry.io/collector/config/configcompression v1.70.0/go.mod h1:SyPEhp8hwY8Yxuxbet2AIFDRYIEKl+tn5/jKnWtV1y0=
+-go.opentelemetry.io/collector/config/configgrpc v1.70.0 h1:5y+nnrrutRvfOhrPJI+2qaS+hMK8RjzTjlRXleLYDec=
+-go.opentelemetry.io/collector/config/configgrpc v1.70.0/go.mod h1:KPVYHwshLZ2rjJxOejm9Ur3D44YYUgx++fqvoEuqwyg=
+-go.opentelemetry.io/collector/config/confighttp v0.164.0 h1:bBpvm/bWDT7yxfNflH9hHA7zGkkTTHwivCWyjkIID9M=
+-go.opentelemetry.io/collector/config/confighttp v0.164.0/go.mod h1:KK+vTRrBCiurH7a4WpKCanNkrqkpyJzoFmQ4BngtZS8=
+-go.opentelemetry.io/collector/config/configmiddleware v1.70.0 h1:3u5XjPF7uX7WyAYFS5Kj6fdMN3h8M1XShFZOL92NZNw=
+-go.opentelemetry.io/collector/config/configmiddleware v1.70.0/go.mod h1:o5EJreiJVzF37NNN0E3f0rwYkTrHWf1f55pJUzN4new=
+-go.opentelemetry.io/collector/config/confignet v1.70.0 h1:jh2oLtODWYr6BmUJTaiRKaj/PkcKFDiX8rR+Ou26UDM=
+-go.opentelemetry.io/collector/config/confignet v1.70.0/go.mod h1:wickfiImiQTkSdshEl6CT9IDhir48m3VlqHlRI0SSiM=
+-go.opentelemetry.io/collector/config/configopaque v1.70.0 h1:3hpvqPC04i3CuucMUF8JCJMJ1ROZ0OO3S9UdQg/2Q10=
+-go.opentelemetry.io/collector/config/configopaque v1.70.0/go.mod h1:dLiopa/CRUtj9zgQIfjSdfJgUv5j5cVQW9Nnz5UVIl8=
+-go.opentelemetry.io/collector/config/configoptional v1.70.0 h1:8qoqjQRgchMqWGes/C3FdKZbpa8xyUWIBvhvdzq5HXs=
+-go.opentelemetry.io/collector/config/configoptional v1.70.0/go.mod h1:zH6V3Hc2pW6jPTlXuTuDiyQtqOlBbi7T/9AZkcg1AuE=
++go.opentelemetry.io/collector/component/componenttest v0.165.0 h1:QiEJxLAVPeCiOW0ivMF8SDVCE75bBo1N87FwFdzrjTM=
++go.opentelemetry.io/collector/component/componenttest v0.165.0/go.mod h1:X1PiMTGzSTXyexd0a7/Yf6vIEgLo1IaiiWZkjqNfMgs=
++go.opentelemetry.io/collector/config/configauth v1.71.0 h1:Dq96E3kSagxJwf2SGx5gV+o488jehKgBGdau74nZxDw=
++go.opentelemetry.io/collector/config/configauth v1.71.0/go.mod h1:of4xyCbEYT/nNyjJrlvGTzCAobLjb2ync/daoUXo3Zs=
++go.opentelemetry.io/collector/config/configcompression v1.71.0 h1:diLhMHMb1nxALAJH1vMJVMWbOhcfOFZ2Wc23G+WHw8U=
++go.opentelemetry.io/collector/config/configcompression v1.71.0/go.mod h1:SyPEhp8hwY8Yxuxbet2AIFDRYIEKl+tn5/jKnWtV1y0=
++go.opentelemetry.io/collector/config/configgrpc v1.71.0 h1:SfQGMhnoBzRRqnFmFNpQg9PF5BE+qz6SyAgT/CyheI8=
++go.opentelemetry.io/collector/config/configgrpc v1.71.0/go.mod h1:iZNRabV1wzrMSPYwqIZZ/NEV7O15xOYYKMCdTXDMEBI=
++go.opentelemetry.io/collector/config/confighttp v1.71.0 h1:9vXS86t/lrFE6FveqL4IesmmZihMH9VIJ7om6Iekgow=
++go.opentelemetry.io/collector/config/confighttp v1.71.0/go.mod h1:RDwXHvep/sM22qvTg5nxM18S82FSqn4iBedMRMv431w=
++go.opentelemetry.io/collector/config/configmiddleware v1.71.0 h1:oEWYR1yDovd3fM38+teWg5AyH1dTVkW3CxfQzY+hqPs=
++go.opentelemetry.io/collector/config/configmiddleware v1.71.0/go.mod h1:ReVZo2HdeDwiUwt39hxbyrfhS/72LpwyRuLG+r+1nrI=
++go.opentelemetry.io/collector/config/confignet v1.71.0 h1:71DLfMueQsmP7OKwb+G5wW6VdK1WBefN5d6No4BwSlI=
++go.opentelemetry.io/collector/config/confignet v1.71.0/go.mod h1:wickfiImiQTkSdshEl6CT9IDhir48m3VlqHlRI0SSiM=
++go.opentelemetry.io/collector/config/configopaque v1.71.0 h1:ozA4xUdXV5qSSn4omAI67+iA/mV2HfE4aKjmY7wmZzY=
++go.opentelemetry.io/collector/config/configopaque v1.71.0/go.mod h1:0LnaorGc+prcHR3pOe/oJcXS7yOHfBDNAwB8C8raTXI=
++go.opentelemetry.io/collector/config/configoptional v1.71.0 h1:YTVIi0uAsHIrKcYfHfQkV4rLmOTGFmg2z42j4oUsGO8=
++go.opentelemetry.io/collector/config/configoptional v1.71.0/go.mod h1:5RC/63wfcT2973RQluCN/QIpXAjxOuTmLmsEtzXkRa4=
+ go.opentelemetry.io/collector/config/configretry v1.70.0 h1:WB5/LavFcWeDXSUU7WOyo1oK2TzGVI5J3qrVLoszShM=
+ go.opentelemetry.io/collector/config/configretry v1.70.0/go.mod h1:Y2Kdgd0HFBXYbGqUUUWGDLYviRHgl9aJVSyDfFYY7U8=
+ go.opentelemetry.io/collector/config/configtelemetry v0.164.0 h1:QG+p6NO0HAXtB4OXjkCufTIzI6mnG2hRPm9Xn2Q4VUE=
+ go.opentelemetry.io/collector/config/configtelemetry v0.164.0/go.mod h1:dLqioNzNXPjdFPtHWppiKKWPZWHQRS2PKnoSYYAVvGQ=
+-go.opentelemetry.io/collector/config/configtls v1.70.0 h1:T+Guk3SB6QnjMtNDdnBA9e5ZghafJC0zG3u8JIPMS4U=
+-go.opentelemetry.io/collector/config/configtls v1.70.0/go.mod h1:q29L/WARHoLkd+dKIHJmv98pDDdA03ZXJ5bXaks8T7g=
+-go.opentelemetry.io/collector/confmap v1.70.0 h1:0w76mtbNO+/6v5W6WEu9mRRwJkn/4XzbBEBJSIlpFg0=
+-go.opentelemetry.io/collector/confmap v1.70.0/go.mod h1:iz09kNLs9nTQt8w2CEJg5CxlrjEyh100iYopYnCfOAk=
++go.opentelemetry.io/collector/config/configtls v1.71.0 h1:E/6x3LWmDa2TwM3Ilm463FKzo0fS9K5Wn/92fsd0Tic=
++go.opentelemetry.io/collector/config/configtls v1.71.0/go.mod h1:AjwrQwBw0vgh9mbIHjbNhbi86Vb/Gh+XMAHQuy7TaC0=
++go.opentelemetry.io/collector/confmap v1.71.0 h1:KwWPen93kjjzqK8zCAwDBu770epDcpru4x3Ffgosjrg=
++go.opentelemetry.io/collector/confmap v1.71.0/go.mod h1:MAKDyQONv1fr8UEja8zjGd6r5cqOJC0S1tFrRx3eeP4=
+ go.opentelemetry.io/collector/confmap/provider/envprovider v1.70.0 h1:yLLkI9oIYfx4LgUDkDbzQQ2fdN1lNRmcUKpo4c/dM6A=
+ go.opentelemetry.io/collector/confmap/provider/envprovider v1.70.0/go.mod h1:GVVWK80dDrrqIptH2+77eU6AevNgmfS+bS9MPv9o2bw=
+ go.opentelemetry.io/collector/confmap/provider/fileprovider v1.70.0 h1:ccmJJkBPM9AbrzZs8s3UttDOG+u5TXw+cG9168NllNE=
+@@ -2700,8 +2700,8 @@ go.opentelemetry.io/collector/connector/connectortest v0.164.0 h1:3X9cX1SQ5WAUCw
+ go.opentelemetry.io/collector/connector/connectortest v0.164.0/go.mod h1:cC27aYmcUPRvwZYHA8Lbf0QJc/dLYsQidakYceSvop0=
+ go.opentelemetry.io/collector/connector/xconnector v0.164.0 h1:6H7diZgVviCdrJX7cirsOHvIg/LSuRloiufIDZ83XW0=
+ go.opentelemetry.io/collector/connector/xconnector v0.164.0/go.mod h1:38bUik1+OSQlFaa5kKvwvZ2BmtAOVi1c65IHeZxnm+A=
+-go.opentelemetry.io/collector/consumer v1.70.0 h1:Z6i/ZSwgxZd2Lw/lM9l3bL5WUJHAFFtVK73STIUyEGw=
+-go.opentelemetry.io/collector/consumer v1.70.0/go.mod h1:fYvONGL5wXoHngVSn2xd2Zm83M/yaWl/eu4xxBQdS+U=
++go.opentelemetry.io/collector/consumer v1.71.0 h1:egnXLH6m256ttDvvL0NTviwlMEQhrHNR0I8s1GY6XOU=
++go.opentelemetry.io/collector/consumer v1.71.0/go.mod h1:odOdcBSswj/1fidBYmnftcqn8WuF6Sfz943u8Ty7F2U=
+ go.opentelemetry.io/collector/consumer/consumererror v0.164.0 h1:FfkQa9t0QR3sNsg/m9H6aQca/T/UJdKs/5BGOdZmm14=
+ go.opentelemetry.io/collector/consumer/consumererror v0.164.0/go.mod h1:Ke9QI+A3MydSfBIrGnFP8pOagYNSz3FmVV6tmmFTxjA=
+ go.opentelemetry.io/collector/consumer/consumererror/xconsumererror v0.164.0 h1:XjjaDgHWOYIvKZXAMtpl1QlQg1txm2bOtkKLHNhPeJ0=
+@@ -2726,30 +2726,30 @@ go.opentelemetry.io/collector/exporter/otlphttpexporter v0.164.0 h1:fVEOSxmf+4QY
+ go.opentelemetry.io/collector/exporter/otlphttpexporter v0.164.0/go.mod h1:zQm00BI5QuCc52XeVXuUhjMffllvtxrWTgzWe+/Wifo=
+ go.opentelemetry.io/collector/exporter/xexporter v0.164.0 h1:VUWVgKpsI4TUxy/LgP/IGHOnXEo+noAqq+lCnP5ze2c=
+ go.opentelemetry.io/collector/exporter/xexporter v0.164.0/go.mod h1:HGHZtOFyqFobIPiWK7lQcmqdRumH3zZQ12YcwXJp0ZU=
+-go.opentelemetry.io/collector/extension v1.70.0 h1:TyE3h5yZ0cqSo/KXYrFIhCgioRN4SFfbPOqhaBayUnw=
+-go.opentelemetry.io/collector/extension v1.70.0/go.mod h1:d71BbfPor6jcuh6UAGR6OW+0xNnCb4DnFbOQWk9l4jg=
+-go.opentelemetry.io/collector/extension/extensionauth v1.70.0 h1:ZibfaG15goM1ksD/eduIX+WNm5kXDntzk+36lfz0GHE=
+-go.opentelemetry.io/collector/extension/extensionauth v1.70.0/go.mod h1:kz7nMWwSv5JEzA8xoxa4nOHL0PTDqNG4+SJ6Y1/QZxo=
+-go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.164.0 h1:u3jSHSn9bJLa7mQDCb49hBIMZF55FYQvJvFz95HzlKU=
+-go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.164.0/go.mod h1:6dQA7uUiAsIMpB6nkwDnlpOoWH/uil+6Bbnsr+r0EiE=
++go.opentelemetry.io/collector/extension v1.71.0 h1:+HbaA2PyBawGAhWLOrVJkdAEwSr+jehz6fBhJdxX9Bo=
++go.opentelemetry.io/collector/extension v1.71.0/go.mod h1:TMxVGp0rv9Aa9NZQt2ZVIxs4HYgly8HQ36eAbC/8IRo=
++go.opentelemetry.io/collector/extension/extensionauth v1.71.0 h1:pfB33tTSnphxQ+pmKihTNTDodP7y9jxlcDuPyQSHXmA=
++go.opentelemetry.io/collector/extension/extensionauth v1.71.0/go.mod h1:a24wL/eMu9gFqnyxBfS//CXHXVmC5WDcxT2E/4hWNPM=
++go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.165.0 h1:mR2KBq1OgXTFn5bvnUKKMMxpIZ9ZEglpDGCKrt/S8gc=
++go.opentelemetry.io/collector/extension/extensionauth/extensionauthtest v0.165.0/go.mod h1:+dtqF1JUQUSdtQyNrycpkOpOdPwhgh7PXRBcvqiKAHs=
+ go.opentelemetry.io/collector/extension/extensioncapabilities v0.164.0 h1:91Up/wLgFuVefcNJHmo4/1f4UEhqsYbsuHOX0kcS8Vc=
+ go.opentelemetry.io/collector/extension/extensioncapabilities v0.164.0/go.mod h1:iepWr/WUZKaK3ik1Xl64gSjdZ8BD4m5SXkombXcQbVM=
+-go.opentelemetry.io/collector/extension/extensionmiddleware v0.164.0 h1:KNYWjtsQG/ZFwgI/Pm0DJZ/qARAiRhPplBMUlp1CqWA=
+-go.opentelemetry.io/collector/extension/extensionmiddleware v0.164.0/go.mod h1:/XHpIhlYqoZSl8ToY0YeF9AvIRz/NO/9ecbHetnbjJw=
+-go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.164.0 h1:FIlX3K0eEWRl7iCjRRxqXgCYT17j3KFOuOTAU6vjQ4E=
+-go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.164.0/go.mod h1:lueJswK+okxmmhoroqRYj9XWUCyvBM/prEXGtuiEkxA=
++go.opentelemetry.io/collector/extension/extensionmiddleware v0.165.0 h1:ebyukhPNRyGvfFAeHf4WbeORzHkG4SBdXDSFYZ4Xz4Q=
++go.opentelemetry.io/collector/extension/extensionmiddleware v0.165.0/go.mod h1:27jY6Y6uuC2E+8cvkByfc/GSNvd5X83hd1R+JHPicxA=
++go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.165.0 h1:16BtW2SMj/MshO+uotCdR4Aa94y5k+Np6moCQOpR7T8=
++go.opentelemetry.io/collector/extension/extensionmiddleware/extensionmiddlewaretest v0.165.0/go.mod h1:ic5yLLmMTwKMaX6gU3usxAwRTyYteFF/0WnBAEgyOk4=
+ go.opentelemetry.io/collector/extension/extensiontest v0.164.0 h1:9t4pRcbLk5omHusFNAfBmqINslr5uD21kH9dK70IcqE=
+ go.opentelemetry.io/collector/extension/extensiontest v0.164.0/go.mod h1:I516C1XrfjlxChEmfTumsN2Bz4dzSpl3+EAeW2vHeOA=
+ go.opentelemetry.io/collector/extension/xextension v0.164.0 h1:3WtjKb9GfPF+PNVaVO0nNccaoIids8BKs0otou5BARc=
+ go.opentelemetry.io/collector/extension/xextension v0.164.0/go.mod h1:b6ew/wyU21TsTm6cWAW/iTILMtkN7Pc03pv4I+FXKa8=
+ go.opentelemetry.io/collector/extension/zpagesextension v0.164.0 h1:qYFaoP/B9JR7DTAzk4BP9YXwdbdXIoiS8lRl8oZ0UoU=
+ go.opentelemetry.io/collector/extension/zpagesextension v0.164.0/go.mod h1:ko+ssSLYwXKMTvhn8wDplZSzQnYRttO+7nDAqxZyYbw=
+-go.opentelemetry.io/collector/featuregate v1.70.0 h1:yXJP5pi2xq+bVRG+8d4/ue13/GSoCmozp2Cb5ExE+Zs=
+-go.opentelemetry.io/collector/featuregate v1.70.0/go.mod h1:dRYifiJa2vQ6LWpPwHny4mL82mnGWsWEVeVWw+DhYJw=
++go.opentelemetry.io/collector/featuregate v1.71.0 h1:6s5QhoU11lK5QxaikFhPzsANjRwz1Yh/28ULqAIWX4w=
++go.opentelemetry.io/collector/featuregate v1.71.0/go.mod h1:dRYifiJa2vQ6LWpPwHny4mL82mnGWsWEVeVWw+DhYJw=
+ go.opentelemetry.io/collector/filter v0.164.0 h1:slnqrQkyE7fZY97zBRgDXRWowjKzk2lcFBymajjwieo=
+ go.opentelemetry.io/collector/filter v0.164.0/go.mod h1:hjfZiMYMtA4f9gjUIlMyaRlismsd4rLXH2UwzFlyGnI=
+-go.opentelemetry.io/collector/internal/componentalias v0.164.0 h1:FQdN4acymj+cRiLDDYvEzEyovx4e/pY9S/9gyBjQVF4=
+-go.opentelemetry.io/collector/internal/componentalias v0.164.0/go.mod h1:C5Z/7FUEHPi791IhkGyKtoTZ4VS9XocZfBBGW3KG5Oo=
++go.opentelemetry.io/collector/internal/componentalias v0.165.0 h1:Mzq1DpllMj+zUwJKC4M66wQQXObRojkigYT1fgoY2cs=
++go.opentelemetry.io/collector/internal/componentalias v0.165.0/go.mod h1:qwv/hnHoRXro3OoYeyHb8eq9wZmZazX035tH6mPungk=
+ go.opentelemetry.io/collector/internal/fanoutconsumer v0.164.0 h1:/TU1OvFXEi0QpTkezUTXnKnWFey9DesGQqZJcOfSSdg=
+ go.opentelemetry.io/collector/internal/fanoutconsumer v0.164.0/go.mod h1:RF9XSOVdZm50aDTx26uC4mqrQDyU1XEwZnNJI0mQzz4=
+ go.opentelemetry.io/collector/internal/memorylimiter v0.164.0 h1:1isqfBOYrAROcdPC/y+a9E4QJnsQ01iGv9aArPGxocc=
+@@ -2760,18 +2760,18 @@ go.opentelemetry.io/collector/internal/statusutil v0.164.0 h1:dsU1zjysHFhF/gXOwl
+ go.opentelemetry.io/collector/internal/statusutil v0.164.0/go.mod h1:ZXwHY6Q3YyH5fgkK7VDk9+UEumPIcMbqlsAObX8VOT0=
+ go.opentelemetry.io/collector/internal/telemetry v0.164.0 h1:3k+qVFTVmvayrzVoIBHyrq9+T6KgcJd2tkRC6kklD5A=
+ go.opentelemetry.io/collector/internal/telemetry v0.164.0/go.mod h1:jIFaasEATs+3l0pibQVASOTm7Ad7ocfnGqpdL95B9AU=
+-go.opentelemetry.io/collector/internal/testutil v0.164.0 h1:3UsU+N8FfYjclzMlw7oH+qyaP0KqwqCe3ILrW8icuy4=
+-go.opentelemetry.io/collector/internal/testutil v0.164.0/go.mod h1:5NTFUqDo6AanqaznxeJhE1Eexjm8TQe7NyjckhRIWYk=
++go.opentelemetry.io/collector/internal/testutil v0.165.0 h1:8U77MGduFyPTJ8s8Sby55lMI3OENrAGPMnUW/i4bqIQ=
++go.opentelemetry.io/collector/internal/testutil v0.165.0/go.mod h1:XOOdyfLpa+2/hPViP/4YVhz0+l8Me5WVLocyw/FxxDs=
+ go.opentelemetry.io/collector/otelcol v0.164.0 h1:8m0GcKDS5zmT/XICyWVkstl79UnkZTg+ZRY3k14jSWU=
+ go.opentelemetry.io/collector/otelcol v0.164.0/go.mod h1:2tCMC1l/BCD+Es3V7St+D7jC4KDb77nHUeE6IWkLhQ0=
+ go.opentelemetry.io/collector/otelcol/otelcoltest v0.164.0 h1:3TlSkDIhv1vuKOkAKegx9FaQv3/awjDMmYsp2iEVcp8=
+ go.opentelemetry.io/collector/otelcol/otelcoltest v0.164.0/go.mod h1:1w+rWsfRfao5xdrtXlOrKZ93Z4Z8W8OkE2sq038VlKk=
+-go.opentelemetry.io/collector/pdata v1.70.0 h1:TJH3+Np3Ks0XrOJ+gl8tacUp4vigdvydFNkkHPIGfhU=
+-go.opentelemetry.io/collector/pdata v1.70.0/go.mod h1:EOmQ8+FmLKxdx5QB8+GNPiMWGQSqHsQ+HlwWzpXOlEY=
+-go.opentelemetry.io/collector/pdata/pprofile v0.164.0 h1:ZUhW1jNHZiujUXu42MW4ph/DqDj8NT53Qq/Nzc4R6lY=
+-go.opentelemetry.io/collector/pdata/pprofile v0.164.0/go.mod h1:B5ubqU/p2EdV1IwT2BLCFbzHXnjZ742GnFVMhEtIM50=
+-go.opentelemetry.io/collector/pdata/testdata v0.164.0 h1:CrffOdngyD3s2JeRv14xa1rgvwa5uGifIsbM00ZOZxY=
+-go.opentelemetry.io/collector/pdata/testdata v0.164.0/go.mod h1:asfXFk8FX00QQ3PVqQ/JJFjTX2pemSbM9jYGvgAGPaM=
++go.opentelemetry.io/collector/pdata v1.71.0 h1:b2Ob4A/wPppiqLz7ut5gjGeWsqovIy7CNaoWADHc4GQ=
++go.opentelemetry.io/collector/pdata v1.71.0/go.mod h1:+NX4Fk1UXIAxYDCV/V5ei3OLdVvIFYKqCOphAr3Ga98=
++go.opentelemetry.io/collector/pdata/pprofile v0.165.0 h1:f3ck50XbrrzuYFbQedzVGaSm4cgunc6yDsvIO17u2jY=
++go.opentelemetry.io/collector/pdata/pprofile v0.165.0/go.mod h1:Y2cX6KJo98pxqOeLdTeIn1lIbh+FFsIPtp7BUo91zfo=
++go.opentelemetry.io/collector/pdata/testdata v0.165.0 h1:lz/Qz9P/Jpx/wLGBDjyq4VSQDVU2/vouafF2RcWKUds=
++go.opentelemetry.io/collector/pdata/testdata v0.165.0/go.mod h1:JrWyCieu6vo258ZRs8Epqmb9maLWyWHaFcH28DNC+4o=
+ go.opentelemetry.io/collector/pdata/xpdata v0.164.0 h1:L+IRe9bH0fBkd+s56yf6oMurDWTkeWAkwxOkJz+4ndI=
+ go.opentelemetry.io/collector/pdata/xpdata v0.164.0/go.mod h1:i9DyMV7TNRSktkuM9wYp6dFQvrylSnUGthlCrrMjZVs=
+ go.opentelemetry.io/collector/pipeline v1.70.0 h1:jo9xgCZCUtLkiWhMm6pkNCalWUZNwuD+Olxak7K2wFw=
+@@ -2846,8 +2846,8 @@ go.opentelemetry.io/contrib/exporters/autoexport v0.71.0 h1:VCsJbp0YLyPtx2tu5Vgv
+ go.opentelemetry.io/contrib/exporters/autoexport v0.71.0/go.mod h1:qxZqn7e10f6ajmMCkg/47rMS7qQYfaOl2nj/4aytHUQ=
+ go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux v0.45.0 h1:CaagQrotQLgtDlHU6u9pE/Mf4mAwiLD8wrReIVt06lY=
+ go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux v0.45.0/go.mod h1:LOjFy00/ZMyMYfKFPta6kZe2cDUc1sNo/qtv1pSORWA=
+-go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.71.0 h1:B2h3uqicet1CT2N5TOFhS+Gq++9i0/CLmaxvhmhtP5s=
+-go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.71.0/go.mod h1:dylvB+ZiiwMvsDij9O84Uy7SijLgHMX4mbkncds+4Sw=
++go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 h1:Tq+E65HaNbZTeqcLw6QUhsV+/EIWdkfUH2CQzcrlE5M=
++go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0/go.mod h1:A+EVhDakAj1waJBPhmTszZaSr08ww8MRRKy1nB1rqck=
+ go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.71.0 h1:oFNJW32h2SXnET7XXstgT7pVh4vN+jW+GfiIaBguIZE=
+ go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace v0.71.0/go.mod h1:+H3sPOFwag14eMHTPMElZtV0e4YfVZ/85KgrKUCB5FI=
+ go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 h1:LxwW/9ctSCv+QkE/cLR7M91ZIkXNMqJtEMi1vCw9U8s=
+@@ -2955,8 +2955,8 @@ go.uber.org/zap/exp v0.3.0/go.mod h1:5I384qq7XGxYyByIhHm6jg5CHkGY0nsTfbDLgDDlgJQ
+ go.yaml.in/yaml/v2 v2.4.4 h1:tuyd0P+2Ont/d6e2rl3be67goVK4R6deVxCUX5vyPaQ=
+ go.yaml.in/yaml/v2 v2.4.4/go.mod h1:gMZqIpDtDqOfM0uNfy0SkpRhvUryYH0Z6wdMYcacYXQ=
+ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
+-go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
+-go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
++go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
++go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
+ go.yaml.in/yaml/v4 v4.0.0-rc.6 h1:1h7H1ohdUh93/FyE4YaDa1Zh64K6VVbjF4K6WUxMtH4=
+ go.yaml.in/yaml/v4 v4.0.0-rc.6/go.mod h1:aZqd9kCMsGL7AuUv/m/PvWLdg5sjJsZ4oHDEnfPPfY0=
+ go4.org v0.0.0-20230225012048-214862532bf5 h1:nifaUDeh+rPaBCMPMQHZmvJf+QdpLFnuQPwx+LxVmtc=
+@@ -2994,8 +2994,8 @@ golang.org/x/crypto v0.19.0/go.mod h1:Iy9bg/ha4yyC70EfRS8jz+B6ybOBKMaSxLj6P6oBDf
+ golang.org/x/crypto v0.23.0/go.mod h1:CKFgDieR+mRhux2Lsu27y0fO304Db0wZe70UKqHu0v8=
+ golang.org/x/crypto v0.31.0/go.mod h1:kDsLvtWBEx7MV9tJOj9bnXsPbxwJQ6csT/x4KIN4Ssk=
+ golang.org/x/crypto v0.32.0/go.mod h1:ZnnJkOaASj8g0AjIduWNlq2NRxL0PlBrbKVyZ6V/Ugc=
+-golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
+-golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
++golang.org/x/crypto v0.60.0 h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=
++golang.org/x/crypto v0.60.0/go.mod h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U=
+ golang.org/x/crypto/x509roots/fallback v0.0.0-20240208163226-62c9f1799c91 h1:Lyizcy9jX02jYR0ceBkL6S+jRys8Uepf7wt1vrz6Ras=
+ golang.org/x/crypto/x509roots/fallback v0.0.0-20240208163226-62c9f1799c91/go.mod h1:kNa9WdvYnzFwC79zRpLRMJbdEFlhyM5RPFBBZp/wWH8=
+ golang.org/x/exp v0.0.0-20190121172915-509febef88a4/go.mod h1:CJ0aWSM057203Lf6IL+f9T1iT9GByDxfZKAQTCR3kQA=
+@@ -3112,8 +3112,8 @@ golang.org/x/net v0.21.0/go.mod h1:bIjVDfnllIU7BJ2DNgfnXvpSvtn8VRwhlsaeUTyUS44=
+ golang.org/x/net v0.25.0/go.mod h1:JkAGAh7GEvH74S6FOH42FLoXpXbE/aqXSrIQjXgsiwM=
+ golang.org/x/net v0.33.0/go.mod h1:HXLR5J+9DxmrqMwG9qjGCxZ+zKXxBru04zlTvWlWuN4=
+ golang.org/x/net v0.34.0/go.mod h1:di0qlW3YNM5oh6GqDGQr92MyTozJPmybPK4Ev/Gm31k=
+-golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
+-golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
++golang.org/x/net v0.64.0 h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM=
++golang.org/x/net v0.64.0/go.mod h1:gOcQcV4PHo2QhD63hJ2d6hB5KrznRWNqYXmFsfIVSWc=
+ golang.org/x/oauth2 v0.0.0-20180821212333-d2e6202438be/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=
+ golang.org/x/oauth2 v0.0.0-20190226205417-e64efc72b421/go.mod h1:gOpvHmFTYa4IltrdGE7lF6nIHvwfUNPOp7c8zoXwtLw=
+ golang.org/x/oauth2 v0.0.0-20190604053449-0f29369cfe45/go.mod h1:gOpvHmFTYa4IltrdGE7lF6nIHvwfUNPOp7c8zoXwtLw=
+@@ -3565,8 +3565,8 @@ google.golang.org/grpc v1.44.0/go.mod h1:k+4IHHFw41K8+bbowsex27ge2rCb65oeWqe4jJ5
+ google.golang.org/grpc v1.45.0/go.mod h1:lN7owxKUQEqMfSyQikvvk5tf/6zMPsrK+ONuO11+0rQ=
+ google.golang.org/grpc v1.46.0/go.mod h1:vN9eftEi1UMyUsIF80+uQXhHjbXYbm0uXoFCACuMGWk=
+ google.golang.org/grpc v1.46.2/go.mod h1:vN9eftEi1UMyUsIF80+uQXhHjbXYbm0uXoFCACuMGWk=
+-google.golang.org/grpc v1.84.0 h1:soMyaPJ8pAak5PIQ0DGBUir0XRo2fRoMqhNWMLlLxO0=
+-google.golang.org/grpc v1.84.0/go.mod h1:ljCht0DrxQrXBDRTZp52Qxh3Ffk8CdYm2sj4O2QN2C0=
++google.golang.org/grpc v1.85.0 h1:BPBCfuVRQ1qvBhKDOq9uvQllMvO59rKsYhXpp7Dd8vw=
++google.golang.org/grpc v1.85.0/go.mod h1:0rQrOD58yjal/0EaVbGBANindixsCZNQPDV3VKtaKuQ=
+ google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.1.0/go.mod h1:6Kw0yEErY5E/yWrBtf03jp27GLLJujG4z/JK95pnjjw=
+ google.golang.org/protobuf v0.0.0-20200109180630-ec00e32a8dfd/go.mod h1:DFci5gLYBciE7Vtevhsrf46CRTquxDuWsQurQQe4oz8=
+ google.golang.org/protobuf v0.0.0-20200221191635-4d8936d0db64/go.mod h1:kwYJMbMJ01Woi6D6+Kah6886xMZcty6N08ah7+eCXa0=
+diff --git a/internal/component/otelcol/config_http.go b/internal/component/otelcol/config_http.go
+index 83dd1d6..36182c7 100644
+--- a/internal/component/otelcol/config_http.go
++++ b/internal/component/otelcol/config_http.go
+@@ -96,20 +96,27 @@ func (args *HTTPServerArguments) Convert() (configoptional.Optional[otelconfight
+ 		keepAliveEnabled = *args.KeepAlivesEnabled
+ 	}
+ 
++	keepalive := args.Keepalive.Convert()
++	if args.Keepalive == nil && keepAliveEnabled {
++		keepalive = configoptional.Some(
++			otelconfighttp.KeepaliveServerConfig{
++				IdleTimeout: args.IdleTimeout,
++			},
++		)
++	}
++
+ 	return configoptional.Some(otelconfighttp.ServerConfig{
+ 		NetAddr:               confignet.AddrConfig{Endpoint: args.Endpoint, Transport: confignet.TransportTypeTCP},
+ 		TLS:                   args.TLS.Convert(),
+-		KeepAlivesEnabled:     keepAliveEnabled, //nolint:staticcheck // migrate to confighttp Keepalive
+ 		CORS:                  args.CORS.Convert(),
+ 		MaxRequestBodySize:    int64(args.MaxRequestBodySize),
+ 		IncludeMetadata:       args.IncludeMetadata,
+ 		CompressionAlgorithms: copyStringSlice(args.CompressionAlgorithms),
+ 		Auth:                  authentication,
+-		IdleTimeout:           args.IdleTimeout, //nolint:staticcheck // migrate to confighttp Keepalive
+ 		ReadHeaderTimeout:     args.ReadHeaderTimeout,
+ 		WriteTimeout:          args.WriteTimeout,
+ 		ReadTimeout:           args.ReadTimeout,
+-		Keepalive:             args.Keepalive.Convert(),
++		Keepalive:             keepalive,
+ 	}), nil
+ }
+ 
+@@ -286,6 +293,17 @@ func (args *HTTPClientArguments) Convert() (*otelconfighttp.ClientConfig, error)
+ 		opaqueHeaders.Set(headerName, configopaque.String(headerVal))
+ 	}
+ 
++	keepalive := args.Keepalive.Convert()
++	if args.Keepalive == nil && !args.DisableKeepAlives {
++		keepalive = configoptional.Some(
++			otelconfighttp.KeepaliveClientConfig{
++				IdleConnTimeout:     args.IdleConnTimeout,
++				MaxIdleConns:        args.MaxIdleConns,
++				MaxIdleConnsPerHost: args.MaxIdleConnsPerHost,
++			},
++		)
++	}
++
+ 	v := otelconfighttp.ClientConfig{
+ 		Endpoint: args.Endpoint,
+ 
+@@ -299,11 +317,7 @@ func (args *HTTPClientArguments) Convert() (*otelconfighttp.ClientConfig, error)
+ 		WriteBufferSize:      int(args.WriteBufferSize),
+ 		Timeout:              args.Timeout,
+ 		Headers:              opaqueHeaders,
+-		MaxIdleConns:         args.MaxIdleConns,        //nolint:staticcheck // migrate to confighttp Keepalive
+-		MaxIdleConnsPerHost:  args.MaxIdleConnsPerHost, //nolint:staticcheck // migrate to confighttp Keepalive
+ 		MaxConnsPerHost:      args.MaxConnsPerHost,
+-		IdleConnTimeout:      args.IdleConnTimeout,   //nolint:staticcheck // migrate to confighttp Keepalive
+-		DisableKeepAlives:    args.DisableKeepAlives, //nolint:staticcheck // migrate to confighttp Keepalive
+ 		HTTP2ReadIdleTimeout: args.HTTP2ReadIdleTimeout,
+ 		HTTP2PingTimeout:     args.HTTP2PingTimeout,
+ 		ForceAttemptHTTP2:    args.ForceAttemptHTTP2,
+@@ -311,7 +325,7 @@ func (args *HTTPClientArguments) Convert() (*otelconfighttp.ClientConfig, error)
+ 		Auth: authentication,
+ 
+ 		Cookies:   args.Cookies.Convert(),
+-		Keepalive: args.Keepalive.Convert(),
++		Keepalive: keepalive,
+ 	}
+ 
+ 	if args.CompressionParams != nil {
+diff --git a/internal/component/otelcol/config_http_test.go b/internal/component/otelcol/config_http_test.go
+index adc4b89..93bd094 100644
+--- a/internal/component/otelcol/config_http_test.go
++++ b/internal/component/otelcol/config_http_test.go
+@@ -23,7 +23,7 @@ func TestHTTPServerArguments_ConvertTimeoutZeroValue(t *testing.T) {
+ 	server := cfg.Get()
+ 	require.NotNil(t, server)
+ 	//nolint:staticcheck // IdleTimeout remains the source of truth for an already-unmarshaled ServerConfig.
+-	require.Equal(t, time.Duration(0), server.IdleTimeout)
++	require.Equal(t, time.Duration(0), server.Keepalive.Get().IdleTimeout)
+ 	require.Equal(t, time.Duration(0), server.ReadHeaderTimeout)
+ 	require.Equal(t, time.Duration(0), server.WriteTimeout)
+ 	require.Equal(t, time.Duration(0), server.ReadTimeout)
+@@ -49,7 +49,7 @@ func TestHTTPClientArguments_ConvertKeepalive(t *testing.T) {
+ 		args := &otelcol.HTTPClientArguments{}
+ 		cfg, err := args.Convert()
+ 		require.NoError(t, err)
+-		require.False(t, cfg.Keepalive.HasValue())
++		require.True(t, cfg.Keepalive.HasValue())
+ 	})
+ 
+ 	t.Run("set", func(t *testing.T) {
+@@ -92,7 +92,7 @@ func TestHTTPServerArguments_ConvertKeepalive(t *testing.T) {
+ 		args := &otelcol.HTTPServerArguments{}
+ 		cfg, err := args.Convert()
+ 		require.NoError(t, err)
+-		require.False(t, cfg.Get().Keepalive.HasValue())
++		require.True(t, cfg.Get().Keepalive.HasValue())
+ 	})
+ 
+ 	t.Run("set", func(t *testing.T) {
+@@ -137,7 +137,7 @@ func TestHTTPServerArguments_ConvertTimeoutCustom(t *testing.T) {
+ 	server := cfg.Get()
+ 	require.NotNil(t, server)
+ 	//nolint:staticcheck // IdleTimeout remains the source of truth for an already-unmarshaled ServerConfig.
+-	require.Equal(t, 2*time.Minute, server.IdleTimeout)
++	require.Equal(t, 2*time.Minute, server.Keepalive.Get().IdleTimeout)
+ 	require.Equal(t, 10*time.Second, server.ReadTimeout)
+ 	require.Equal(t, 45*time.Second, server.WriteTimeout)
+ 	require.Equal(t, 15*time.Second, server.ReadHeaderTimeout)
+@@ -209,3 +209,56 @@ func TestHTTPClientArguments_LogDeprecations(t *testing.T) {
+ 		(&otelcol.HTTPClientArguments{}).LogDeprecations(nil)
+ 	})
+ }
++
++func TestHTTPClientLegacyKeepaliveMigration(t *testing.T) {
++	args := &otelcol.HTTPClientArguments{
++		IdleConnTimeout:     45 * time.Second,
++		MaxIdleConns:        80,
++		MaxIdleConnsPerHost: 8,
++	}
++	cfg, err := args.Convert()
++	require.NoError(t, err)
++	require.True(t, cfg.Keepalive.HasValue())
++	require.Equal(t, 45*time.Second, cfg.Keepalive.Get().IdleConnTimeout)
++	require.Equal(t, 80, cfg.Keepalive.Get().MaxIdleConns)
++	require.Equal(t, 8, cfg.Keepalive.Get().MaxIdleConnsPerHost)
++
++	args.DisableKeepAlives = true
++	cfg, err = args.Convert()
++	require.NoError(t, err)
++	require.False(t, cfg.Keepalive.HasValue())
++}
++
++func TestHTTPServerLegacyKeepaliveDisabled(t *testing.T) {
++	disabled := false
++	args := &otelcol.HTTPServerArguments{
++		KeepAlivesEnabled: &disabled,
++	}
++	cfg, err := args.Convert()
++	require.NoError(t, err)
++	require.False(t, cfg.Get().Keepalive.HasValue())
++}
++
++func TestHTTPClientExplicitKeepalivePrecedence(t *testing.T) {
++	args := &otelcol.HTTPClientArguments{
++		MaxIdleConns: 100,
++		Keepalive: &otelcol.KeepaliveArguments{
++			MaxIdleConns: 25,
++		},
++	}
++	cfg, err := args.Convert()
++	require.NoError(t, err)
++	require.Equal(t, 25, cfg.Keepalive.Get().MaxIdleConns)
++}
++
++func TestHTTPServerExplicitKeepalivePrecedence(t *testing.T) {
++	args := &otelcol.HTTPServerArguments{
++		IdleTimeout: time.Minute,
++		Keepalive: &otelcol.HTTPKeepaliveServerArguments{
++			IdleTimeout: 15 * time.Second,
++		},
++	}
++	cfg, err := args.Convert()
++	require.NoError(t, err)
++	require.Equal(t, 15*time.Second, cfg.Get().Keepalive.Get().IdleTimeout)
++}
+diff --git a/internal/component/otelcol/exporter/datadog/config/config_datadog.go b/internal/component/otelcol/exporter/datadog/config/config_datadog.go
+index 3dfaafe..19cb1ce 100644
+--- a/internal/component/otelcol/exporter/datadog/config/config_datadog.go
++++ b/internal/component/otelcol/exporter/datadog/config/config_datadog.go
+@@ -10,6 +10,7 @@ import (
+ 	"go.opentelemetry.io/collector/config/confighttp"
+ 	"go.opentelemetry.io/collector/config/confignet"
+ 	"go.opentelemetry.io/collector/config/configopaque"
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"go.opentelemetry.io/collector/config/configtls"
+ )
+ 
+@@ -33,17 +34,23 @@ func (args *DatadogClientArguments) Convert() *confighttp.ClientConfig {
+ 		return nil
+ 	}
+ 
++	keepalive := configoptional.None[confighttp.KeepaliveClientConfig]()
++	if !args.DisableKeepAlives {
++		keepalive = configoptional.Some(confighttp.KeepaliveClientConfig{
++			MaxIdleConns:        args.MaxIdleConns,
++			MaxIdleConnsPerHost: args.MaxIdleConnsPerHost,
++			IdleConnTimeout:     args.IdleConnTimeout,
++		})
++	}
++
+ 	return &confighttp.ClientConfig{
+-		Endpoint:            "",
+-		Headers:             nil,
+-		ReadBufferSize:      args.ReadBufferSize,
+-		WriteBufferSize:     args.WriteBufferSize,
+-		Timeout:             args.Timeout,
+-		MaxIdleConns:        args.MaxIdleConns,        //nolint:staticcheck // migrate to confighttp Keepalive
+-		MaxIdleConnsPerHost: args.MaxIdleConnsPerHost, //nolint:staticcheck // migrate to confighttp Keepalive
+-		MaxConnsPerHost:     args.MaxConnsPerHost,
+-		IdleConnTimeout:     args.IdleConnTimeout,   //nolint:staticcheck // migrate to confighttp Keepalive
+-		DisableKeepAlives:   args.DisableKeepAlives, //nolint:staticcheck // migrate to confighttp Keepalive
++		Keepalive:       keepalive,
++		Endpoint:        "",
++		Headers:         nil,
++		ReadBufferSize:  args.ReadBufferSize,
++		WriteBufferSize: args.WriteBufferSize,
++		Timeout:         args.Timeout,
++		MaxConnsPerHost: args.MaxConnsPerHost,
+ 		TLS: configtls.ClientConfig{
+ 			InsecureSkipVerify: args.InsecureSkipVerify,
+ 		},
+diff --git a/internal/component/otelcol/exporter/datadog/datadog_test.go b/internal/component/otelcol/exporter/datadog/datadog_test.go
+index 7a2c11b..958a57a 100644
+--- a/internal/component/otelcol/exporter/datadog/datadog_test.go
++++ b/internal/component/otelcol/exporter/datadog/datadog_test.go
+@@ -45,9 +45,11 @@ func TestConfigConversion(t *testing.T) {
+ 		}
+ 
+ 		defaultClient = confighttp.ClientConfig{
+-			Timeout:         defaultTimeout,
+-			MaxIdleConns:    100,              //nolint:staticcheck // migrate to confighttp Keepalive
+-			IdleConnTimeout: 90 * time.Second, //nolint:staticcheck // migrate to confighttp Keepalive
++			Timeout: defaultTimeout,
++			Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++				MaxIdleConns:    100,
++				IdleConnTimeout: 90 * time.Second,
++			}),
+ 		}
+ 		connsPerHost = 10
+ 	)
+@@ -100,7 +102,7 @@ func TestConfigConversion(t *testing.T) {
+ 				}
+ 			`,
+ 			expected: datadogOtelconfig.Config{
+-				ClientConfig:             confighttp.ClientConfig{Timeout: 10 * time.Second, Endpoint: "", MaxConnsPerHost: connsPerHost, MaxIdleConns: 100, IdleConnTimeout: 90 * time.Second}, //nolint:staticcheck // migrate to confighttp Keepalive
++				ClientConfig:             confighttp.ClientConfig{Timeout: 10 * time.Second, Endpoint: "", MaxConnsPerHost: connsPerHost, Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{MaxIdleConns: 100, IdleConnTimeout: 90 * time.Second})},
+ 				QueueSettings:            defaultQueueConfig,
+ 				BackOffConfig:            defaultRetrySettings,
+ 				TagsConfig:               datadogOtelconfig.TagsConfig{Hostname: "customhostname"},
+diff --git a/internal/component/otelcol/exporter/faro/defaults_test.go b/internal/component/otelcol/exporter/faro/defaults_test.go
+index ec149d2..053b31d 100644
+--- a/internal/component/otelcol/exporter/faro/defaults_test.go
++++ b/internal/component/otelcol/exporter/faro/defaults_test.go
+@@ -26,12 +26,14 @@ func TestDefaultArguments(t *testing.T) {
+ 	// changed one: update the docs, then these values.
+ 	require.Equal(t, &faroexporter.Config{
+ 		ClientConfig: confighttp.ClientConfig{
+-			Timeout:           30 * time.Second,
+-			Headers:           configopaque.MapList{},
+-			Compression:       configcompression.TypeGzip,
+-			WriteBufferSize:   512 * 1024,
+-			MaxIdleConns:      100,              //nolint:staticcheck // migrate to confighttp Keepalive
+-			IdleConnTimeout:   90 * time.Second, //nolint:staticcheck // migrate to confighttp Keepalive
++			Timeout:         30 * time.Second,
++			Headers:         configopaque.MapList{},
++			Compression:     configcompression.TypeGzip,
++			WriteBufferSize: 512 * 1024,
++			Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++				MaxIdleConns:    100,
++				IdleConnTimeout: 90 * time.Second,
++			}),
+ 			ForceAttemptHTTP2: true,
+ 		},
+ 		QueueConfig: configoptional.Some(exporterhelper.QueueBatchConfig{
+diff --git a/internal/component/otelcol/exporter/faro/faro_test.go b/internal/component/otelcol/exporter/faro/faro_test.go
+index daadf30..bedfbc2 100644
+--- a/internal/component/otelcol/exporter/faro/faro_test.go
++++ b/internal/component/otelcol/exporter/faro/faro_test.go
+@@ -60,8 +60,10 @@ func TestConfigConversion(t *testing.T) {
+ 					Timeout:         10 * time.Second,
+ 					Compression:     "none",
+ 					WriteBufferSize: 512 * 1024,
+-					MaxIdleConns:    100,              //nolint:staticcheck // migrate to confighttp Keepalive
+-					IdleConnTimeout: 90 * time.Second, //nolint:staticcheck // migrate to confighttp Keepalive
++					Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++						MaxIdleConns:    100,
++						IdleConnTimeout: 90 * time.Second,
++					}),
+ 					Headers: configopaque.MapList{
+ 						configopaque.Pair{Name: "X-Scope-OrgID", Value: "123"},
+ 					},
+@@ -87,12 +89,14 @@ func TestConfigConversion(t *testing.T) {
+ 			`,
+ 			expected: faroexporter.Config{
+ 				ClientConfig: confighttp.ClientConfig{
+-					Endpoint:          "https://faro.example.com/collect",
+-					Timeout:           defaultTimeout,
+-					Compression:       "gzip",
+-					WriteBufferSize:   512 * 1024,
+-					MaxIdleConns:      100,              //nolint:staticcheck // migrate to confighttp Keepalive
+-					IdleConnTimeout:   90 * time.Second, //nolint:staticcheck // migrate to confighttp Keepalive
++					Endpoint:        "https://faro.example.com/collect",
++					Timeout:         defaultTimeout,
++					Compression:     "gzip",
++					WriteBufferSize: 512 * 1024,
++					Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++						MaxIdleConns:    100,
++						IdleConnTimeout: 90 * time.Second,
++					}),
+ 					Headers:           configopaque.MapList{},
+ 					ForceAttemptHTTP2: true,
+ 				},
+diff --git a/internal/component/otelcol/exporter/otlphttp/defaults_test.go b/internal/component/otelcol/exporter/otlphttp/defaults_test.go
+index 06d7ce5..de33678 100644
+--- a/internal/component/otelcol/exporter/otlphttp/defaults_test.go
++++ b/internal/component/otelcol/exporter/otlphttp/defaults_test.go
+@@ -26,12 +26,14 @@ func TestDefaultArguments(t *testing.T) {
+ 	// changed one: update the docs, then these values.
+ 	require.Equal(t, &otlphttpexporter.Config{
+ 		ClientConfig: confighttp.ClientConfig{
+-			Timeout:           30 * time.Second,
+-			Headers:           configopaque.MapList{},
+-			Compression:       configcompression.TypeGzip,
+-			WriteBufferSize:   512 * 1024,
+-			MaxIdleConns:      100,              //nolint:staticcheck // migrate to confighttp Keepalive
+-			IdleConnTimeout:   90 * time.Second, //nolint:staticcheck // migrate to confighttp Keepalive
++			Timeout:         30 * time.Second,
++			Headers:         configopaque.MapList{},
++			Compression:     configcompression.TypeGzip,
++			WriteBufferSize: 512 * 1024,
++			Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++				MaxIdleConns:    100,
++				IdleConnTimeout: 90 * time.Second,
++			}),
+ 			HTTP2PingTimeout:  15 * time.Second,
+ 			ForceAttemptHTTP2: true,
+ 		},
+diff --git a/internal/component/otelcol/exporter/splunkhec/config/splunkhec.go b/internal/component/otelcol/exporter/splunkhec/config/splunkhec.go
+index 5f3d10e..3cf7387 100644
+--- a/internal/component/otelcol/exporter/splunkhec/config/splunkhec.go
++++ b/internal/component/otelcol/exporter/splunkhec/config/splunkhec.go
+@@ -12,6 +12,7 @@ import (
+ 	otelcomponent "go.opentelemetry.io/collector/component"
+ 	"go.opentelemetry.io/collector/config/confighttp"
+ 	"go.opentelemetry.io/collector/config/configopaque"
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"go.opentelemetry.io/collector/config/configtls"
+ 	"go.opentelemetry.io/collector/pipeline"
+ )
+@@ -191,17 +192,24 @@ func (args *SplunkHecClientArguments) Convert() *confighttp.ClientConfig {
+ 	if args == nil {
+ 		return nil
+ 	}
++
++	keepalive := configoptional.None[confighttp.KeepaliveClientConfig]()
++	if !args.DisableKeepAlives {
++		keepalive = configoptional.Some(confighttp.KeepaliveClientConfig{
++			MaxIdleConns:        args.MaxIdleConns,
++			MaxIdleConnsPerHost: args.MaxIdleConnsPerHost,
++			IdleConnTimeout:     args.IdleConnTimeout,
++		})
++	}
++
+ 	return &confighttp.ClientConfig{
+-		Endpoint:            args.Endpoint,
+-		ReadBufferSize:      args.ReadBufferSize,
+-		WriteBufferSize:     args.WriteBufferSize,
+-		Timeout:             args.Timeout,
+-		MaxIdleConns:        args.MaxIdleConns,        //nolint:staticcheck // migrate to confighttp Keepalive
+-		MaxIdleConnsPerHost: args.MaxIdleConnsPerHost, //nolint:staticcheck // migrate to confighttp Keepalive
+-		MaxConnsPerHost:     args.MaxConnsPerHost,
+-		IdleConnTimeout:     args.IdleConnTimeout,   //nolint:staticcheck // migrate to confighttp Keepalive
+-		DisableKeepAlives:   args.DisableKeepAlives, //nolint:staticcheck // migrate to confighttp Keepalive
+-		ForceAttemptHTTP2:   args.ForceAttemptHTTP2,
++		Keepalive:         keepalive,
++		Endpoint:          args.Endpoint,
++		ReadBufferSize:    args.ReadBufferSize,
++		WriteBufferSize:   args.WriteBufferSize,
++		Timeout:           args.Timeout,
++		MaxConnsPerHost:   args.MaxConnsPerHost,
++		ForceAttemptHTTP2: args.ForceAttemptHTTP2,
+ 		TLS: configtls.ClientConfig{
+ 			InsecureSkipVerify: args.InsecureSkipVerify,
+ 		},
+diff --git a/internal/component/otelcol/exporter/splunkhec/splunkhec_test.go b/internal/component/otelcol/exporter/splunkhec/splunkhec_test.go
+index 8d11247..f67bb44 100644
+--- a/internal/component/otelcol/exporter/splunkhec/splunkhec_test.go
++++ b/internal/component/otelcol/exporter/splunkhec/splunkhec_test.go
+@@ -39,17 +39,18 @@ func TestConfigConversion(t *testing.T) {
+ 				InsecureSkipVerify: true,
+ 				ServerName:         "",
+ 			},
+-			ReadBufferSize:       0,
+-			WriteBufferSize:      0,
+-			Timeout:              10000000000,
+-			Headers:              nil,
+-			Auth:                 configoptional.None[configauth.Config](),
+-			Compression:          "",
+-			MaxIdleConns:         100, //nolint:staticcheck // migrate to confighttp Keepalive
+-			MaxIdleConnsPerHost:  0,   //nolint:staticcheck // migrate to confighttp Keepalive
++			ReadBufferSize:  0,
++			WriteBufferSize: 0,
++			Timeout:         10000000000,
++			Headers:         nil,
++			Auth:            configoptional.None[configauth.Config](),
++			Compression:     "",
++			Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++				MaxIdleConns:        100,
++				MaxIdleConnsPerHost: 0,
++				IdleConnTimeout:     90000000000,
++			}),
+ 			MaxConnsPerHost:      0,
+-			IdleConnTimeout:      90000000000, //nolint:staticcheck // migrate to confighttp Keepalive
+-			DisableKeepAlives:    false,       //nolint:staticcheck // migrate to confighttp Keepalive
+ 			HTTP2ReadIdleTimeout: 0,
+ 			HTTP2PingTimeout:     0,
+ 			Cookies:              configoptional.None[confighttp.CookiesConfig](),
+@@ -128,16 +129,17 @@ func TestConfigConversion(t *testing.T) {
+ 				InsecureSkipVerify: false,
+ 				ServerName:         "",
+ 			}, ReadBufferSize: 0,
+-			WriteBufferSize:      0,
+-			Timeout:              15000000000,
+-			Headers:              nil,
+-			Auth:                 configoptional.None[configauth.Config](),
+-			Compression:          "",
+-			MaxIdleConns:         100, //nolint:staticcheck // migrate to confighttp Keepalive
+-			MaxIdleConnsPerHost:  0,   //nolint:staticcheck // migrate to confighttp Keepalive
++			WriteBufferSize: 0,
++			Timeout:         15000000000,
++			Headers:         nil,
++			Auth:            configoptional.None[configauth.Config](),
++			Compression:     "",
++			Keepalive: configoptional.Some(confighttp.KeepaliveClientConfig{
++				MaxIdleConns:        100,
++				MaxIdleConnsPerHost: 0,
++				IdleConnTimeout:     90000000000,
++			}),
+ 			MaxConnsPerHost:      0,
+-			IdleConnTimeout:      90000000000, //nolint:staticcheck // migrate to confighttp Keepalive
+-			DisableKeepAlives:    false,       //nolint:staticcheck // migrate to confighttp Keepalive
+ 			HTTP2ReadIdleTimeout: 0,
+ 			HTTP2PingTimeout:     0,
+ 			ForceAttemptHTTP2:    true,
+diff --git a/internal/component/otelcol/receiver/faro/defaults_test.go b/internal/component/otelcol/receiver/faro/defaults_test.go
+index c253b02..0058c6c 100644
+--- a/internal/component/otelcol/receiver/faro/defaults_test.go
++++ b/internal/component/otelcol/receiver/faro/defaults_test.go
+@@ -1,6 +1,7 @@
+ package faro_test
+ 
+ import (
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"testing"
+ 	"time"
+ 
+@@ -28,8 +29,9 @@ func TestDefaultArguments(t *testing.T) {
+ 			CompressionAlgorithms: []string{"", "gzip", "zstd", "zlib", "snappy", "deflate", "lz4"},
+ 			ReadHeaderTimeout:     time.Minute,
+ 			WriteTimeout:          30 * time.Second,
+-			IdleTimeout:           time.Minute, //nolint:staticcheck // migrate to confighttp Keepalive
+-			KeepAlivesEnabled:     true,        //nolint:staticcheck // migrate to confighttp Keepalive
++			Keepalive: configoptional.Some(confighttp.KeepaliveServerConfig{
++				IdleTimeout: time.Minute,
++			}),
+ 		},
+ 	}, cfg)
+ }
+diff --git a/internal/component/otelcol/receiver/influxdb/defaults_test.go b/internal/component/otelcol/receiver/influxdb/defaults_test.go
+index 5b5d70c..927ec97 100644
+--- a/internal/component/otelcol/receiver/influxdb/defaults_test.go
++++ b/internal/component/otelcol/receiver/influxdb/defaults_test.go
+@@ -1,6 +1,7 @@
+ package influxdb_test
+ 
+ import (
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"testing"
+ 	"time"
+ 
+@@ -28,8 +29,9 @@ func TestDefaultArguments(t *testing.T) {
+ 			CompressionAlgorithms: []string{"", "gzip", "zstd", "zlib", "snappy", "deflate", "lz4"},
+ 			ReadHeaderTimeout:     time.Minute,
+ 			WriteTimeout:          30 * time.Second,
+-			IdleTimeout:           time.Minute, //nolint:staticcheck // migrate to confighttp Keepalive
+-			KeepAlivesEnabled:     true,        //nolint:staticcheck // migrate to confighttp Keepalive
++			Keepalive: configoptional.Some(confighttp.KeepaliveServerConfig{
++				IdleTimeout: time.Minute,
++			}),
+ 		},
+ 	}, cfg)
+ }
+diff --git a/internal/component/otelcol/receiver/otlp/otlp_test.go b/internal/component/otelcol/receiver/otlp/otlp_test.go
+index c6efde2..a38b8ff 100644
+--- a/internal/component/otelcol/receiver/otlp/otlp_test.go
++++ b/internal/component/otelcol/receiver/otlp/otlp_test.go
+@@ -150,10 +150,11 @@ func TestUnmarshalDefault(t *testing.T) {
+ 					NetAddr:               confignet.AddrConfig{Endpoint: "0.0.0.0:4318", Transport: confignet.TransportTypeTCP},
+ 					CompressionAlgorithms: []string{"", "gzip", "zstd", "zlib", "snappy", "deflate", "lz4"},
+ 					CORS:                  configoptional.Some[confighttp.CORSConfig](confighttp.CORSConfig{}),
+-					KeepAlivesEnabled:     true,            //nolint:staticcheck // migrate to confighttp Keepalive
+-					IdleTimeout:           1 * time.Minute, //nolint:staticcheck // migrate to confighttp Keepalive
+-					ReadHeaderTimeout:     1 * time.Minute,
+-					WriteTimeout:          30 * time.Second,
++					Keepalive: configoptional.Some(confighttp.KeepaliveServerConfig{
++						IdleTimeout: 1 * time.Minute,
++					}),
++					ReadHeaderTimeout: 1 * time.Minute,
++					WriteTimeout:      30 * time.Second,
+ 				},
+ 				TracesURLPath:  "/v1/traces",
+ 				MetricsURLPath: "/v1/metrics",
+diff --git a/internal/component/otelcol/receiver/splunkhec/splunkhec_test.go b/internal/component/otelcol/receiver/splunkhec/splunkhec_test.go
+index 3375aff..f97a2fe 100644
+--- a/internal/component/otelcol/receiver/splunkhec/splunkhec_test.go
++++ b/internal/component/otelcol/receiver/splunkhec/splunkhec_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"net/http"
+ 	"slices"
+ 	"testing"
+@@ -197,10 +198,11 @@ func TestUnmarshalDefault(t *testing.T) {
+ 				Transport: confignet.TransportTypeTCP,
+ 			},
+ 			CompressionAlgorithms: slices.Clone(otelcol.DefaultCompressionAlgorithms),
+-			KeepAlivesEnabled:     true,            //nolint:staticcheck // migrate to confighttp Keepalive
+-			IdleTimeout:           1 * time.Minute, //nolint:staticcheck // migrate to confighttp Keepalive
+-			ReadHeaderTimeout:     1 * time.Minute,
+-			WriteTimeout:          30 * time.Second,
++			Keepalive: configoptional.Some(confighttp.KeepaliveServerConfig{
++				IdleTimeout: 1 * time.Minute,
++			}),
++			ReadHeaderTimeout: 1 * time.Minute,
++			WriteTimeout:      30 * time.Second,
+ 		},
+ 		RawPath:    "/services/collector/raw",
+ 		HealthPath: "/services/collector/health",
+diff --git a/internal/component/otelcol/receiver/zipkin/defaults_test.go b/internal/component/otelcol/receiver/zipkin/defaults_test.go
+index b8473d4..3f3e5fb 100644
+--- a/internal/component/otelcol/receiver/zipkin/defaults_test.go
++++ b/internal/component/otelcol/receiver/zipkin/defaults_test.go
+@@ -1,6 +1,7 @@
+ package zipkin_test
+ 
+ import (
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"testing"
+ 	"time"
+ 
+@@ -28,8 +29,9 @@ func TestDefaultArguments(t *testing.T) {
+ 			CompressionAlgorithms: []string{"", "gzip", "zstd", "zlib", "snappy", "deflate", "lz4"},
+ 			ReadHeaderTimeout:     time.Minute,
+ 			WriteTimeout:          30 * time.Second,
+-			IdleTimeout:           time.Minute, //nolint:staticcheck // migrate to confighttp Keepalive
+-			KeepAlivesEnabled:     true,        //nolint:staticcheck // migrate to confighttp Keepalive
++			Keepalive: configoptional.Some(confighttp.KeepaliveServerConfig{
++				IdleTimeout: time.Minute,
++			}),
+ 		},
+ 		ParseStringTags: false,
+ 	}, cfg)
+diff --git a/internal/component/otelcol/receiver/zipkin/zipkin_test.go b/internal/component/otelcol/receiver/zipkin/zipkin_test.go
+index 06c5e60..60c41a5 100644
+--- a/internal/component/otelcol/receiver/zipkin/zipkin_test.go
++++ b/internal/component/otelcol/receiver/zipkin/zipkin_test.go
+@@ -2,6 +2,7 @@ package zipkin_test
+ 
+ import (
+ 	"fmt"
++	"go.opentelemetry.io/collector/config/configoptional"
+ 	"testing"
+ 	"time"
+ 
+@@ -58,10 +59,11 @@ func TestArguments_UnmarshalDefaults(t *testing.T) {
+ 		ServerConfig: confighttp.ServerConfig{
+ 			NetAddr:               confignet.AddrConfig{Endpoint: "0.0.0.0:9411", Transport: confignet.TransportTypeTCP},
+ 			CompressionAlgorithms: []string{"", "gzip", "zstd", "zlib", "snappy", "deflate", "lz4"},
+-			KeepAlivesEnabled:     true,            //nolint:staticcheck // migrate to confighttp Keepalive
+-			IdleTimeout:           1 * time.Minute, //nolint:staticcheck // migrate to confighttp Keepalive
+-			ReadHeaderTimeout:     1 * time.Minute,
+-			WriteTimeout:          30 * time.Second,
++			Keepalive: configoptional.Some(confighttp.KeepaliveServerConfig{
++				IdleTimeout: 1 * time.Minute,
++			}),
++			ReadHeaderTimeout: 1 * time.Minute,
++			WriteTimeout:      30 * time.Second,
+ 		},
+ 	}
+ 
+diff --git a/internal/component/otelcol/exporter/datadog/config/connectbridge_keepalive_test.go b/internal/component/otelcol/exporter/datadog/config/connectbridge_keepalive_test.go
+new file mode 100644
+index 0000000..8b55e4d
+--- /dev/null
++++ b/internal/component/otelcol/exporter/datadog/config/connectbridge_keepalive_test.go
+@@ -0,0 +1,49 @@
++package datadog_config
++
++import (
++	"testing"
++	"time"
++)
++
++func TestConnectBridgeKeepaliveMigration(t *testing.T) {
++	args := DatadogClientArguments{
++		MaxIdleConns:        100,
++		MaxIdleConnsPerHost: 12,
++		IdleConnTimeout:     90 * time.Second,
++		MaxConnsPerHost:     25,
++	}
++
++	cfg := args.Convert()
++
++	if cfg == nil {
++		t.Fatal("missing HTTP client configuration")
++	}
++
++	ka := cfg.Keepalive.Get()
++
++	if ka == nil {
++		t.Fatal("keepalive should be enabled")
++	}
++
++	if ka.MaxIdleConns != 100 {
++		t.Fatal("MaxIdleConns was not preserved")
++	}
++
++	if ka.MaxIdleConnsPerHost != 12 {
++		t.Fatal("MaxIdleConnsPerHost was not preserved")
++	}
++
++	if ka.IdleConnTimeout != 90*time.Second {
++		t.Fatal("IdleConnTimeout was not preserved")
++	}
++
++	if cfg.MaxConnsPerHost != 25 {
++		t.Fatal("MaxConnsPerHost was not preserved")
++	}
++
++	args.DisableKeepAlives = true
++
++	if args.Convert().Keepalive.HasValue() {
++		t.Fatal("keepalive should be disabled")
++	}
++}
+diff --git a/internal/component/otelcol/exporter/splunkhec/config/connectbridge_keepalive_test.go b/internal/component/otelcol/exporter/splunkhec/config/connectbridge_keepalive_test.go
+new file mode 100644
+index 0000000..4725389
+--- /dev/null
++++ b/internal/component/otelcol/exporter/splunkhec/config/connectbridge_keepalive_test.go
+@@ -0,0 +1,49 @@
++package config
++
++import (
++	"testing"
++	"time"
++)
++
++func TestConnectBridgeKeepaliveMigration(t *testing.T) {
++	args := SplunkHecClientArguments{
++		MaxIdleConns:        100,
++		MaxIdleConnsPerHost: 12,
++		IdleConnTimeout:     90 * time.Second,
++		MaxConnsPerHost:     25,
++	}
++
++	cfg := args.Convert()
++
++	if cfg == nil {
++		t.Fatal("missing HTTP client configuration")
++	}
++
++	ka := cfg.Keepalive.Get()
++
++	if ka == nil {
++		t.Fatal("keepalive should be enabled")
++	}
++
++	if ka.MaxIdleConns != 100 {
++		t.Fatal("MaxIdleConns was not preserved")
++	}
++
++	if ka.MaxIdleConnsPerHost != 12 {
++		t.Fatal("MaxIdleConnsPerHost was not preserved")
++	}
++
++	if ka.IdleConnTimeout != 90*time.Second {
++		t.Fatal("IdleConnTimeout was not preserved")
++	}
++
++	if cfg.MaxConnsPerHost != 25 {
++		t.Fatal("MaxConnsPerHost was not preserved")
++	}
++
++	args.DisableKeepAlives = true
++
++	if args.Convert().Keepalive.HasValue() {
++		t.Fatal("keepalive should be disabled")
++	}
++}

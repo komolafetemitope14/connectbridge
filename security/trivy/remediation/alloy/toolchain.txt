@@ -1,0 +1,9 @@
+Alloy: v1.22.1
+Go: 1.27.5
+Node.js: 24.16.0
+npm: 11.13.0
+Architecture: linux/amd64
+configgrpc: v1.71.0
+confighttp: v1.71.0
+golang.org/x/net: v0.64.0
+golang.org/x/crypto: v0.60.0

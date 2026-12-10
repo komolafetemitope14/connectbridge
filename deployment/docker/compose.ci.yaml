@@ -1,0 +1,71 @@
+# Isolated ConnectBridge Java regression dependencies.
+# Supply generated CI credentials through --env-file.
+# Always use a dedicated Compose project name.
+
+services:
+  db:
+    image: connectbridge-ci/postgres:18
+    build:
+      context: ../../database/postgresql
+      dockerfile: Dockerfile
+    environment:
+      POSTGRES_USER: connectbridge_admin
+      POSTGRES_INITDB_ARGS: --locale=C.UTF-8 --encoding=UTF8
+      POSTGRES_PASSWORD: ${CB_POSTGRES_PASSWORD:?CI password required}
+      CB_CRM_APP_PASSWORD: ${CB_CRM_APP_PASSWORD:?CI password required}
+      CB_CRM_MIGRATION_PASSWORD: ${CB_CRM_MIGRATION_PASSWORD:?CI password required}
+      CB_INVENTORY_APP_PASSWORD: ${CB_INVENTORY_APP_PASSWORD:?CI password required}
+      CB_INVENTORY_MIGRATION_PASSWORD: ${CB_INVENTORY_MIGRATION_PASSWORD:?CI password required}
+      CB_BILLING_APP_PASSWORD: ${CB_BILLING_APP_PASSWORD:?CI password required}
+      CB_BILLING_MIGRATION_PASSWORD: ${CB_BILLING_MIGRATION_PASSWORD:?CI password required}
+      CB_MIDDLEWARE_APP_PASSWORD: ${CB_MIDDLEWARE_APP_PASSWORD:?CI password required}
+      CB_MIDDLEWARE_MIGRATION_PASSWORD: ${CB_MIDDLEWARE_MIGRATION_PASSWORD:?CI password required}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ci-postgres:/var/lib/postgresql
+      - ../../database/postgresql/10-connectbridge.sh:/docker-entrypoint-initdb.d/10-connectbridge.sh:ro
+    mem_limit: 512m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, connectbridge_admin, -d, postgres]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+
+  rabbit:
+    image: connectbridge-ci/rabbitmq:4.4.1
+    build:
+      context: ../../messaging/rabbitmq
+      dockerfile: Dockerfile
+    hostname: connectbridge-ci-rabbit
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2 +A 4"
+    ports:
+      - "127.0.0.1:5678:5672"
+    volumes:
+      - ci-rabbitmq:/var/lib/rabbitmq
+      - ../../messaging/rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/90-connectbridge.conf:ro
+      - type: bind
+        source: ${CB_CI_RABBIT_DEFINITIONS:?CI definitions required}
+        target: /etc/rabbitmq/connectbridge-definitions.json
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 512m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 35s
+    healthcheck:
+      test: [CMD-SHELL, "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
+      interval: 8s
+      timeout: 6s
+      retries: 15
+
+volumes:
+  ci-postgres:
+  ci-rabbitmq:

@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import yaml
+from source_binary import APPROVED, source_bytes, binary_record
 
 ROOT = Path(__file__).resolve().parents[2]
 HELM = ROOT / "deployment/helm"
@@ -432,7 +433,11 @@ class Assessment:
                     raise RuntimeError(f"{path}: symlink content is outside the checked source")
                 links[str(path)] = str(target)
                 continue
-            files[path] = path.with_suffix(".md.py") if path.suffix == ".md" else path
+            files[path] = (
+                path.with_suffix(path.suffix + ".py")
+                if str(path) in APPROVED or path.suffix == ".md"
+                else path
+            )
         if len(set(files.values())) != len(files):
             raise RuntimeError("Source scan path collision")
         flags = ["--scanners", "secret", "--secret-config", "",
@@ -441,6 +446,7 @@ class Assessment:
         marker = ("\n# Synthetic Trivy coverage marker " + "ghp_" +
                   "Phase12CoverageFixtureOnly0123456789" + "\n").encode()
         hashes = {}
+        binary_assets = {}
 
         def coverage(mapping, label):
             expected_lines = {}
@@ -451,6 +457,10 @@ class Assessment:
                     digest = hashlib.sha256(raw).hexdigest()
                     if hashes.setdefault(str(path), digest) != digest:
                         raise RuntimeError("Source changed between the original and fallback scans")
+                    record = binary_record(path, raw)
+                    if record is not None:
+                        binary_assets[str(path)] = record
+                    raw = source_bytes(path, raw)
                     expected_lines[alias] = raw.count(b"\n") + 2
                     for folder, content in ((original, raw), (control, raw + marker)):
                         target = folder / alias
@@ -476,7 +486,8 @@ class Assessment:
                         markdown=sum(p.suffix == ".md" for p in files), fallback_files=sorted(map(str, missing)),
                         coverage_gaps=gaps, covered=len(files) - len(gaps),
                         secret_findings=len(findings(actual, "Secrets")) + len(findings(fallback, "Secrets")),
-                        scan_paths={str(p): str(a) for p, a in results.items()}, sha256=hashes))
+                        scan_paths={str(p): str(a) for p, a in results.items()},
+                         binary_assets=binary_assets, sha256=hashes))
         if gaps:
             raise RuntimeError("Source coverage incomplete; see source-coverage.json")
         if findings(actual, "Secrets") or findings(fallback, "Secrets"):

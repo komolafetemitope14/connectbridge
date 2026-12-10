@@ -1,1102 +1,916 @@
 # ConnectBridge
 
-## Secure Enterprise Middleware and API Integration Platform
+### An End-to-End Cloud-Native Microservices, DevOps, DevSecOps and Platform Engineering Project
 
-![Status](https://img.shields.io/badge/Status-Active_Development-orange)
-![Progress](https://img.shields.io/badge/Progress-72.22%25-blue)
-![Java](https://img.shields.io/badge/Java-21-red)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.3-green)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-1.37.0-326CE5)
-![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED)
-![Helm](https://img.shields.io/badge/Helm-4.3.2-0F1689)
-![Tests](https://img.shields.io/badge/Java_Tests-93_Passed-brightgreen)
-![Infrastructure](https://img.shields.io/badge/Infrastructure-Local-success)
-
-**Latest Completed Phase:** Phase 12 — Consolidated Trivy Security Scanning
-
-**Overall Progress:** 72.22%
-
-**Last Updated:** December 8, 2026
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5)
+![Helm](https://img.shields.io/badge/Helm-Package%20Management-0F1689)
+![Terraform](https://img.shields.io/badge/Terraform-Infrastructure%20as%20Code-844FBA)
+![Ansible](https://img.shields.io/badge/Ansible-Automation-EE0000)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF)
+![Prometheus](https://img.shields.io/badge/Prometheus-Monitoring-E6522C)
+![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800)
+![Trivy](https://img.shields.io/badge/Trivy-Security%20Scanning-1904DA)
+![Status](https://img.shields.io/badge/Status-Source%20Handover-blue)
+![Release Verification](https://img.shields.io/badge/Release%20Verification-Pending-yellow)
 
 ---
 
-## Table of Contents
+## 1. Project Overview
 
-- [Overview](#overview)
-- [Project Objectives](#project-objectives)
-- [Business Use Case](#business-use-case)
-- [System Architecture](#system-architecture)
-- [Transaction Processing Workflow](#transaction-processing-workflow)
-- [Technology Stack](#technology-stack)
-- [Implemented Capabilities](#implemented-capabilities)
-- [Infrastructure Architecture](#infrastructure-architecture)
-- [Kubernetes Deployment](#kubernetes-deployment)
-- [API Overview](#api-overview)
-- [Database Architecture](#database-architecture)
-- [Messaging Architecture](#messaging-architecture)
-- [Security Architecture](#security-architecture)
-- [Reliability Engineering](#reliability-engineering)
-- [Validation Results](#validation-results)
-- [Resource Efficiency](#resource-efficiency)
-- [Project Structure](#project-structure)
-- [Development Environment](#development-environment)
-- [Getting Started](#getting-started)
-- [Implementation Roadmap](#implementation-roadmap)
-- [Documentation](#documentation)
-- [Current Limitations](#current-limitations)
-- [Engineering Focus](#engineering-focus)
-- [Author](#author)
-- [License](#license)
+ConnectBridge is a cloud-native microservices platform designed to demonstrate how modern distributed applications can be developed, secured, containerized, deployed, monitored and maintained using industry-standard software engineering and infrastructure automation practices.
+
+The project brings together application development, DevOps, DevSecOps, infrastructure engineering, platform engineering and Site Reliability Engineering (SRE) principles within a single integrated environment.
+
+Rather than focusing exclusively on application functionality, ConnectBridge explores the complete software delivery lifecycle: from source code and application dependencies to infrastructure provisioning, identity management, container orchestration, security assessment, monitoring and release verification.
+
+The platform uses Java-based microservices, PostgreSQL, RabbitMQ, Keycloak and Kong, supported by Docker, Kubernetes, Helm, Terraform, Ansible and GitHub Actions.
+
+Its observability architecture incorporates Prometheus, Grafana, Loki and Grafana Alloy.
+
+ConnectBridge serves as both a practical engineering project and a reference architecture for organizations seeking to build secure, maintainable and observable distributed systems.
+
+> **Project status:** Core application, infrastructure and CI implementation have undergone local verification. Final observability vulnerability remediation and complete release acceptance remain deferred. This repository represents a source-code handover, not a fully security-approved production release.
 
 ---
 
-## Overview
+## 2. Table of Contents
 
-ConnectBridge is a secure enterprise middleware and API integration
-platform designed to demonstrate reliable communication between
-independent business applications.
-
-The platform integrates simulated Customer Relationship Management
-(CRM), Inventory and Billing systems through a centralized middleware
-layer built with Java, Spring Boot and Apache Camel.
-
-It combines synchronous REST API communication, asynchronous
-event-driven messaging, identity management, API traffic control,
-persistent storage, infrastructure automation and Kubernetes
-application deployment.
-
-ConnectBridge is designed around practical enterprise engineering
-principles, including security, scalability considerations,
-maintainability, operational reliability and reproducible
-infrastructure.
-
-The entire platform operates within a local Linux environment without
-requiring a public cloud provider.
-
----
-
-## Project Objectives
-
-The primary objectives of ConnectBridge are to:
-
-- Integrate independent enterprise applications through a secure
-  middleware platform.
-- Implement synchronous and asynchronous communication patterns.
-- Reduce direct coupling between business applications.
-- Centralize API routing and traffic management.
-- Enforce authentication and role-based authorization.
-- Implement reliable transaction processing.
-- Prevent duplicate business transactions.
-- Provide persistent and recoverable application state.
-- Automate infrastructure provisioning and configuration.
-- Deploy containerized applications using Kubernetes and Helm.
-- Implement vulnerability management and security validation.
-- Establish centralized logging and operational visibility.
-- Automate build and testing workflows.
-- Validate application behavior under controlled failure conditions.
-- Demonstrate practical DevOps and Site Reliability Engineering
-  capabilities.
+- [Project Overview](#1-project-overview)
+- [The Problem ConnectBridge Addresses](#3-the-problem-connectbridge-addresses)
+- [Project Objectives](#4-project-objectives)
+- [Real-World Applications and Use Cases](#5-real-world-applications-and-use-cases)
+- [System Architecture](#6-system-architecture)
+- [How ConnectBridge Works](#7-how-connectbridge-works)
+- [Technology Stack](#8-technology-stack)
+- [Application and Infrastructure Components](#9-application-and-infrastructure-components)
+- [Development and Implementation Journey](#10-development-and-implementation-journey)
+- [Containerization and Deployment](#11-containerization-and-deployment)
+- [Infrastructure as Code](#12-infrastructure-as-code)
+- [CI/CD Pipeline](#13-cicd-pipeline)
+- [DevSecOps and Security Architecture](#14-devsecops-and-security-architecture)
+- [Observability and Monitoring](#15-observability-and-monitoring)
+- [Reliability and Operational Engineering](#16-reliability-and-operational-engineering)
+- [Repository Structure](#17-repository-structure)
+- [Getting Started](#18-getting-started)
+- [Testing and Verification](#19-testing-and-verification)
+- [Engineering Challenges and Solutions](#20-engineering-challenges-and-solutions)
+- [Security Remediation and Deferred Verification](#21-security-remediation-and-deferred-verification)
+- [Resuming Development on Another Computer](#22-resuming-development-on-another-computer)
+- [Engineering Principles](#23-engineering-principles)
+- [Skills Demonstrated](#24-skills-demonstrated)
+- [Future Improvements](#25-future-improvements)
+- [Project Documentation](#26-project-documentation)
+- [Contributing](#27-contributing)
+- [Author](#28-author)
+- [Conclusion](#29-conclusion)
 
 ---
 
-## Business Use Case
+## 3. The Problem ConnectBridge Addresses
 
-ConnectBridge simulates an enterprise order-processing environment
-where multiple independent business applications must collaborate
-to complete a customer transaction.
+Modern organizations increasingly depend on applications that must communicate across multiple services, process business transactions, manage user identities and remain operational as demand grows.
 
-### Enterprise Applications
+Traditional application architectures can become difficult to maintain when application functionality, infrastructure configuration, security controls and operational processes are tightly coupled.
 
-| Application | Responsibility |
-|---|---|
-| CRM | Customer information and eligibility validation |
-| Inventory | Product availability and authoritative pricing |
-| Billing | Invoice generation and billing transaction management |
-| Middleware | Integration, validation, orchestration and transaction coordination |
+Common challenges include:
 
-An authenticated enterprise client submits an order through the API
-Gateway.
+- Difficulty scaling individual application components.
+- Tight coupling between business services.
+- Inconsistent development and deployment environments.
+- Manual and error-prone infrastructure configuration.
+- Weak authentication and authorization boundaries.
+- Limited visibility into application failures.
+- Uncontrolled communication between services.
+- Inconsistent software release procedures.
+- Vulnerabilities in application dependencies and container images.
+- Difficulty reproducing deployments across environments.
+- Insufficient evidence to support security and release decisions.
 
-The middleware validates the request, verifies customer eligibility,
-checks product availability, calculates the authoritative transaction
-value and initiates asynchronous billing.
+ConnectBridge addresses these challenges through a modular architecture in which application services, identity management, messaging, data persistence, infrastructure automation and operational visibility are treated as interconnected but independently manageable concerns.
 
-The completed transaction is persisted and made available through
-an authenticated order-status API.
+The objective is not simply to make an application run.
 
-This architecture demonstrates how enterprise systems can exchange
-information without requiring direct point-to-point integration
-between every application.
+The objective is to demonstrate how an application can be delivered through a repeatable, controlled and observable engineering process.
 
 ---
 
-## System Architecture
+## 4. Project Objectives
 
-The following diagram represents the implemented local Kubernetes
-architecture and the remaining planned platform capabilities.
+ConnectBridge was developed around the following objectives:
 
-```mermaid
-flowchart TD
-    Client["Enterprise API Client"]
-
-    subgraph Host["Local Linux Workstation"]
-        subgraph Cluster["Kind Kubernetes Cluster"]
-
-            subgraph Gateway["connectbridge-gateway"]
-                Kong["Kong API Gateway"]
-            end
-
-            subgraph Identity["connectbridge-identity"]
-                KC["Keycloak Identity Provider"]
-                IDB[("Identity PostgreSQL")]
-                KC --> IDB
-            end
-
-            subgraph Application["connectbridge-app"]
-                MW["Middleware - Spring Boot and Apache Camel"]
-                CRM["CRM Service"]
-                INV["Inventory Service"]
-                BILL["Billing Service"]
-                AUD[("Persistent Replay Audit Journal")]
-            end
-
-            subgraph Messaging["connectbridge-messaging"]
-                MQ["RabbitMQ Message Broker"]
-                DLQ["Retry and Dead Letter Queues"]
-                MQ --> DLQ
-            end
-
-            subgraph Data["connectbridge-data"]
-                PG[("PostgreSQL - Four Logical Databases")]
-            end
-
-            Kong --> MW
-            MW -->|"Customer eligibility"| CRM
-            MW -->|"Availability and pricing"| INV
-
-            MW <-->|"Billing events"| MQ
-            MQ <-->|"Requests and results"| BILL
-
-            MW --> PG
-            CRM --> PG
-            INV --> PG
-            BILL --> PG
-
-            MW --> AUD
-
-            MW -.->|"Machine tokens and JWKS"| KC
-            CRM -.->|"JWKS"| KC
-            INV -.->|"JWKS"| KC
-            BILL -.->|"JWKS"| KC
-        end
-    end
-
-    Client -->|"OAuth 2.0 and PKCE"| KC
-    Client -->|"Bearer JWT"| Kong
-
-    TF["Terraform"] -.-> Host
-    AN["Ansible"] -.-> Host
-    HELM["Helm"] -.-> Cluster
-
-    TRIVY["Trivy - Local Released-Lock Security Gate"] -.-> Cluster
-
-    Cluster --> ALLOY["Grafana Alloy - Application Logs"]
-    ALLOY --> LOKI["Grafana Loki - Persistent Log Storage"]
-    LOKI --> GRAFANA["Grafana - Authenticated Log Exploration"]
-
-    CI["GitHub Actions - Planned"] -.-> HELM
-
-    classDef application fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef identity fill:#ede9fe,stroke:#7c3aed,color:#2e1065
-    classDef messaging fill:#fef3c7,stroke:#d97706,color:#451a03
-    classDef infrastructure fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-    classDef planned stroke-dasharray:5 5
-
-    class MW,CRM,INV,BILL application
-    class KC,IDB identity
-    class MQ,DLQ messaging
-    class Kong,PG,TF,AN,HELM infrastructure
-    class ALLOY,LOKI,GRAFANA,CI,TRIVY planned
-```
-
-Client access is provided through local port forwarding.
-The architecture does not require publicly exposed cloud endpoints.
-
-Dashed planned components represent capabilities that remain under
-development.
+1. Design and implement a distributed microservices architecture.
+2. Establish controlled communication between application components.
+3. Implement centralized authentication and authorization.
+4. Provide a managed API entry point.
+5. Support asynchronous communication through message queues.
+6. Establish persistent data storage.
+7. Package application components into containers.
+8. Deploy and manage workloads using Kubernetes.
+9. Automate infrastructure provisioning and configuration.
+10. Implement repeatable CI/CD verification workflows.
+11. Integrate security assessment into the software delivery lifecycle.
+12. Establish centralized logging and application monitoring.
+13. Validate infrastructure configuration before deployment.
+14. Document engineering decisions and verification evidence.
+15. Preserve reproducible remediation work for future development.
 
 ---
 
-## Transaction Processing Workflow
+## 5. Real-World Applications and Use Cases
 
-```mermaid
-sequenceDiagram
-    participant C as Enterprise Client
-    participant K as Keycloak
-    participant G as Kong
-    participant M as Middleware
-    participant CRM as CRM
-    participant I as Inventory
-    participant P as PostgreSQL
-    participant R as RabbitMQ
-    participant B as Billing
+ConnectBridge demonstrates architectural patterns that can be adapted to several real-world business environments.
 
-    C->>K: Authenticate using OAuth 2.0 PKCE
-    K-->>C: Access token
-    C->>G: Submit order with JWT and idempotency key
-    G->>M: Forward permitted request
-    M->>M: Validate JWT, permissions and request
-    M->>CRM: Verify customer eligibility
-    CRM-->>M: Customer validation result
-    M->>I: Verify availability and pricing
-    I-->>M: Authoritative product information
-    M->>P: Persist order and transactional outbox
-    M-->>G: HTTP 202 Accepted
-    G-->>C: Order ID and pending status
-    M->>R: Publish billing request
-    R->>B: Deliver billing event
-    B->>P: Persist invoice and result outbox
-    B->>R: Publish billing result
-    R->>M: Deliver billing result
-    M->>P: Update order to COMPLETED
-    C->>G: Retrieve order status
-    G->>M: Forward authenticated request
-    M->>P: Retrieve authorized order
-    M-->>G: Completed order and invoice reference
-    G-->>C: HTTP 200 OK
-```
+The following examples describe potential applications of the architecture rather than claims that every industry-specific feature has already been implemented.
 
-### Transaction Lifecycle
+### 5.1 E-Commerce and Order Management
 
-1. The client authenticates through Keycloak.
-2. Kong applies API routing and traffic controls.
-3. Middleware validates the access token and permissions.
-4. CRM validates customer eligibility.
-5. Inventory validates product availability and pricing.
-6. Middleware persists the order and transactional outbox event.
-7. RabbitMQ delivers the asynchronous billing request.
-8. Billing generates and persists an invoice.
-9. Billing publishes the transaction result.
-10. Middleware updates the order status.
-11. The authorized client retrieves the completed transaction.
+An e-commerce organization may require independent services for customers, products, orders, inventory and transaction processing.
+
+A ConnectBridge-style architecture can support:
+
+- Centralized customer authentication.
+- Controlled access to business APIs.
+- Order creation and processing.
+- Asynchronous communication between services.
+- Independent deployment of business components.
+- Monitoring of transaction failures.
+- Centralized operational logging.
+
+For example, an order can be accepted by an application service, persisted in a database and communicated to downstream components through RabbitMQ.
+
+This reduces the need for every downstream operation to execute within the original client request.
+
+### 5.2 Financial Technology Platforms
+
+Financial technology organizations require strong identity controls, reliable transaction processing and visibility into application behavior.
+
+The architectural patterns demonstrated by ConnectBridge can be adapted to:
+
+- Customer account management.
+- Transaction processing workflows.
+- Payment-related event processing.
+- Internal service communication.
+- Operational monitoring.
+- Security assessment and controlled releases.
+
+Additional financial controls, regulatory compliance, transaction integrity mechanisms and independent security validation would be required for an actual financial production environment.
+
+### 5.3 Logistics and Supply Chain Management
+
+A logistics platform may need to coordinate orders, shipments, warehouse activities and delivery events.
+
+Asynchronous messaging allows different components to process events independently while centralized monitoring provides visibility into operational failures.
+
+Potential applications include:
+
+- Shipment tracking.
+- Inventory synchronization.
+- Order fulfillment.
+- Warehouse event processing.
+- Delivery status updates.
+- Operational dashboards.
+
+### 5.4 Enterprise Internal Platforms
+
+Organizations frequently operate multiple internal applications that require common authentication, infrastructure standards and deployment procedures.
+
+ConnectBridge demonstrates patterns that can support:
+
+- Shared identity management.
+- Standardized application deployment.
+- Centralized API access.
+- Common security policies.
+- Reusable infrastructure automation.
+- Shared monitoring and logging services.
+
+### 5.5 Software-as-a-Service Platforms
+
+A SaaS organization can adapt the architecture to establish independently managed application components supported by centralized infrastructure and operational services.
+
+Potential applications include:
+
+- Customer-facing business APIs.
+- Background processing.
+- Account management.
+- Service-level monitoring.
+- Automated software verification.
+- Controlled application releases.
+
+Tenant isolation, billing and other SaaS-specific capabilities would require additional implementation.
+
+### 5.6 DevOps and Platform Engineering Reference Environment
+
+ConnectBridge can also serve as a practical environment for engineers learning or demonstrating:
+
+- Microservices deployment.
+- Kubernetes administration.
+- Infrastructure as Code.
+- Container security.
+- CI/CD automation.
+- Identity and access management.
+- Observability.
+- Incident investigation.
+- Software supply chain security.
+- Release governance.
 
 ---
 
-## Technology Stack
+## 6. System Architecture
 
-| Category | Technology | Status |
+ConnectBridge separates the application environment into several logical layers.
+
+Each layer has a specific responsibility while contributing to the overall operation of the platform.
+
+![ConnectBridge System Architecture](docs/images/architecture.png)
+
+*Figure 1: ConnectBridge system architecture, illustrating the relationship between application services, identity management, API access, messaging, persistence, infrastructure and observability.*
+
+### 6.1 Access Layer
+
+The access layer provides a controlled entry point into the application environment.
+
+Kong acts as the API gateway, supporting centralized routing and access management.
+
+Instead of exposing every application service directly, the gateway provides a common interface through which application requests can be directed to the appropriate service.
+
+### 6.2 Identity Layer
+
+Keycloak provides centralized identity and access management.
+
+Its responsibilities include:
+
+- User authentication.
+- Identity management.
+- Token issuance.
+- Role-based access control.
+- Integration with protected application services.
+
+Centralizing identity management reduces the need for individual services to implement separate authentication systems.
+
+### 6.3 Application Layer
+
+Java-based microservices implement application business logic.
+
+The microservices architecture allows application responsibilities to be separated into smaller components that can be developed, tested and managed independently.
+
+Application services interact with supporting infrastructure through defined interfaces.
+
+### 6.4 Messaging Layer
+
+RabbitMQ supports asynchronous communication between application components.
+
+Message-based communication can reduce direct dependencies between services and allow background operations to be processed independently of client requests.
+
+### 6.5 Data Layer
+
+PostgreSQL provides relational data persistence.
+
+Persistent storage separates durable application state from the lifecycle of individual application containers.
+
+### 6.6 Infrastructure Layer
+
+Docker, Kubernetes, Helm, Terraform and Ansible support the infrastructure and deployment lifecycle.
+
+These technologies provide mechanisms for packaging, provisioning, configuring and operating the application environment.
+
+### 6.7 Observability Layer
+
+Prometheus, Grafana, Loki and Grafana Alloy support monitoring and operational visibility.
+
+The observability layer provides mechanisms for collecting metrics and logs, investigating application behavior and identifying infrastructure or service failures.
+
+---
+
+## 7. How ConnectBridge Works
+
+The following example illustrates a representative business request moving through the platform.
+
+### Step 1 — Authentication
+
+A client authenticates through the identity management system.
+
+Keycloak issues an access token according to the configured identity and authorization policies.
+
+### Step 2 — API Request
+
+The client submits a request to the application through the API gateway.
+
+The gateway provides a controlled entry point and routes the request according to the configured API rules.
+
+### Step 3 — Application Processing
+
+The appropriate microservice processes the request.
+
+The service performs the required business operation and interacts with supporting infrastructure as necessary.
+
+### Step 4 — Data Persistence
+
+Where the operation requires persistent state, application data is stored in PostgreSQL.
+
+This allows business information to survive application container restarts.
+
+### Step 5 — Asynchronous Communication
+
+Where an operation requires downstream processing, RabbitMQ provides a mechanism for publishing and consuming messages.
+
+This allows components to communicate without requiring every operation to execute synchronously.
+
+### Step 6 — Operational Visibility
+
+Application and infrastructure metrics can be collected by Prometheus.
+
+Application and infrastructure logs can be collected through Grafana Alloy and stored in Loki.
+
+Grafana provides an interface for exploring configured observability data sources.
+
+### Step 7 — Continuous Verification
+
+Changes to the application and infrastructure can be evaluated through the CI workflow.
+
+Application tests, configuration validation and security assessments provide evidence that supports engineering and release decisions.
+
+---
+
+## 8. Technology Stack
+
+| Category | Technology | Responsibility |
 |---|---|---|
-| Programming Language | Java 21 | Implemented |
-| Application Framework | Spring Boot 4.1.3 | Implemented |
-| Enterprise Middleware | Apache Camel 4.22.3 | Implemented |
-| API Gateway | Kong OSS 3.9.5 | Implemented |
-| Identity Management | Keycloak 26.8.2 | Implemented |
-| Message Broker | RabbitMQ 4.4.1 | Implemented |
-| Database | PostgreSQL 18 | Implemented |
-| Database Migrations | Flyway | Implemented |
-| Authentication | OAuth 2.0 and OpenID Connect | Implemented |
-| Authorization | Spring Security and RBAC | Implemented |
-| Containerization | Docker | Implemented |
-| Local Development | Docker Compose | Implemented |
-| Container Orchestration | Kubernetes | Implemented |
-| Local Kubernetes | Kind | Implemented |
-| Infrastructure as Code | Terraform | Implemented |
-| Configuration Management | Ansible | Implemented |
-| Kubernetes Packaging | Helm | Implemented |
-| Security Scanning | Trivy | Implemented with a local release gate |
-| Log Collection | Grafana Alloy | Implemented for the four application containers |
-| Centralized Logging | Grafana Loki | Implemented with local persistent storage |
-| Log Exploration | Grafana | Implemented through a provisioned Loki datasource |
-| Operational Dashboards | Grafana | Planned |
-| Build Management | Maven | Implemented |
-| Continuous Integration | GitHub Actions | Planned |
-| Version Control | Git and GitHub | Implemented |
+| Application development | Java 21 | Microservices and business logic |
+| Application build | Maven | Dependency and build management |
+| Database | PostgreSQL | Relational data persistence |
+| Messaging | RabbitMQ | Asynchronous communication |
+| Identity management | Keycloak | Authentication and authorization |
+| API management | Kong | API gateway and request routing |
+| Containerization | Docker | Application packaging |
+| Local integration | Docker Compose | Multi-container integration environments |
+| Orchestration | Kubernetes | Workload deployment and management |
+| Local Kubernetes | kind | Local Kubernetes cluster |
+| Package management | Helm | Kubernetes deployment configuration |
+| Infrastructure as Code | Terraform | Declarative infrastructure provisioning |
+| Configuration management | Ansible | Infrastructure configuration and automation |
+| Continuous integration | GitHub Actions | Automated verification workflows |
+| Security assessment | Trivy | Vulnerability, secret and configuration assessment |
+| Metrics | Prometheus | Metrics collection and monitoring |
+| Visualization | Grafana | Operational data exploration |
+| Log storage | Loki | Centralized log storage |
+| Log collection | Grafana Alloy | Log collection and forwarding |
+| Automation | Bash and Python | Validation, verification and operational tooling |
+| Version control | Git and GitHub | Source management and collaboration |
 
 ---
 
-## Implemented Capabilities
+## 9. Application and Infrastructure Components
 
-### Application Engineering
+### Java Microservices
 
-- Four independently deployable Spring Boot services.
-- RESTful API communication.
-- Shared HTTP and messaging support libraries.
-- Request and business validation.
-- Standardized API error responses.
-- Database schema management using Flyway.
-- Structured JSON application logging.
-- Correlation identifier propagation.
-- Graceful application shutdown.
-- Liveness and readiness endpoints.
+Application functionality is organized into independently managed Java components.
 
-### Enterprise Integration
+Maven provides dependency management, application compilation and test execution.
 
-- Apache Camel integration routes.
-- Request-reply integration patterns.
-- Content-based routing.
-- Message enrichment.
-- JSON and XML transformation.
-- Secure XML processing.
-- Bounded retry mechanisms.
-- Dependency failure handling.
-- Authoritative transaction pricing.
+The project includes automated regression verification for the Java application modules.
 
-### Event-Driven Architecture
+### PostgreSQL
 
-- RabbitMQ asynchronous messaging.
-- Durable exchanges and queues.
-- Quorum queues.
-- Transactional outbox pattern.
-- Consumer deduplication.
-- Publisher confirmation and routability checks.
-- Retry queues and dead-letter queues.
-- Authorized message replay.
-- Persistent replay audit records.
-- Idempotent invoice generation.
+PostgreSQL provides persistent relational storage for application and identity-related data.
 
-### Identity and API Management
+Database initialization and configuration are managed through the repository's deployment assets.
 
-- Keycloak identity management.
-- OAuth 2.0 authorization code flow with PKCE.
-- Machine-to-machine client credentials.
-- JWT signature and audience validation.
-- Role-based authorization.
-- Order ownership enforcement.
-- Kong API Gateway.
-- API route allowlisting.
-- Request size restrictions.
-- Rate limiting.
-- Correlation header handling.
-- Bounded gateway timeouts.
+### RabbitMQ
 
----
+RabbitMQ provides the messaging infrastructure required for asynchronous communication.
 
-## Infrastructure Architecture
+Its deployment is supported by configuration management and operational validation.
 
-ConnectBridge uses locally hosted infrastructure.
+### Keycloak
 
-```mermaid
-flowchart TD
-    HOST["Ubuntu Linux Workstation"]
-    DOCKER["Docker Engine"]
-    TF["Terraform Infrastructure Provisioning"]
-    AN["Ansible Configuration Management"]
-    COMPOSE["Docker Compose Development Environment"]
-    KIND["Kind Kubernetes Cluster"]
-    HELM["Helm Release Management"]
-    APP["ConnectBridge Application Workloads"]
-    STORAGE[("Persistent Storage")]
+Keycloak centralizes identity and access management.
 
-    HOST --> DOCKER
-    TF --> DOCKER
-    AN --> HOST
-    DOCKER --> COMPOSE
-    DOCKER --> KIND
-    KIND --> HELM
-    HELM --> APP
-    APP --> STORAGE
-```
+It establishes a common authentication foundation for protected application resources.
 
-### Terraform
+### Kong
 
-Terraform manages selected local Docker infrastructure resources.
+Kong provides centralized API routing and gateway functionality.
 
-Implemented capabilities include:
-
-- Declarative Docker network provisioning.
-- Persistent Docker volume provisioning.
-- Infrastructure state management.
-- Infrastructure drift detection.
-- Controlled infrastructure recovery.
-- Repeatable provisioning.
-
-Managed resources:
-
-- Network: `connectbridge-dev`
-- Volume: `connectbridge-dev-data`
-
-See the [Terraform documentation](infrastructure/terraform/README.md).
-
-### Ansible
-
-Ansible provides repeatable environment configuration and validation.
-
-Implemented capabilities include:
-
-- Host environment validation.
-- Docker environment validation.
-- Role-based configuration management.
-- Project runtime configuration.
-- Configuration drift detection and recovery.
-- Idempotency verification.
-- Automated environment acceptance testing.
-
-See the [Ansible documentation](infrastructure/ansible/README.md).
-
-### Docker
-
-Docker provides the container runtime environment for application
-development and the local Kubernetes cluster.
-
-The platform uses:
-
-- Version-controlled Dockerfiles.
-- Pinned container image references.
-- Non-root application containers.
-- Resource constraints.
-- Container health checks.
-- Persistent volumes.
-- Restricted service exposure.
-- Docker Compose deployment configurations.
+This separates external API access from the internal organization of application services.
 
 ### Kubernetes
 
-Kind provides a local Kubernetes cluster for application deployment
-and infrastructure validation.
+Kubernetes provides the orchestration environment for application and infrastructure workloads.
 
-| Component | Configuration |
-|---|---|
-| Cluster Name | connectbridge |
-| Kubernetes Version | 1.37.0 |
-| Kind Version | 0.33.0 |
-| Cluster Topology | Single-node development cluster |
-| Container Runtime | containerd |
-| Networking | Kindnet and kube-proxy |
-| DNS | CoreDNS |
-| Storage | Local Path Provisioner |
-| API Exposure | Local loopback interface |
-| Kubernetes Context | kind-connectbridge |
+The deployment configuration includes resources such as:
 
-See the [Kubernetes documentation](infrastructure/kind/README.md).
+- Deployments.
+- Services.
+- ConfigMaps.
+- PersistentVolumeClaims.
+- ServiceAccounts.
+- Roles and RoleBindings.
+- NetworkPolicies.
+
+### Helm
+
+Helm organizes Kubernetes deployment configuration into reusable charts and deployment profiles.
+
+The verification process evaluates rendered manifests before deployment decisions are made.
 
 ---
 
-## Kubernetes Deployment
+## 10. Development and Implementation Journey
 
-ConnectBridge has been successfully deployed to the local Kubernetes
-cluster using Helm.
+ConnectBridge was developed progressively rather than treating infrastructure, security and monitoring as independent afterthoughts.
 
-The current deployment uses five independent Helm releases and
-nine application and infrastructure workloads.
+### Stage 1 — Application Foundation
 
-### Namespace Architecture
+The initial foundation established Java application components, dependency management and business functionality.
 
-| Namespace | Responsibility |
+### Stage 2 — Data and Messaging
+
+PostgreSQL and RabbitMQ were integrated to provide persistent storage and asynchronous communication.
+
+### Stage 3 — Identity and API Management
+
+Keycloak and Kong established centralized authentication and controlled API access.
+
+### Stage 4 — Containerization
+
+Application and infrastructure components were packaged into containers.
+
+Docker Compose supported local integration and dependency verification.
+
+### Stage 5 — Kubernetes Deployment
+
+The platform was organized into Kubernetes workloads, services, configuration resources and persistent storage.
+
+### Stage 6 — Infrastructure Automation
+
+Terraform and Ansible introduced declarative infrastructure management and repeatable configuration procedures.
+
+### Stage 7 — Observability
+
+Prometheus, Grafana, Loki and Alloy established the foundation for operational monitoring and centralized logging.
+
+### Stage 8 — Security Engineering
+
+Security assessment was integrated across application dependencies, container images, source files and infrastructure configuration.
+
+### Stage 9 — CI/CD Verification
+
+GitHub Actions and portable verification scripts established repeatable application and infrastructure validation workflows.
+
+### Stage 10 — Release Evidence and Remediation
+
+The final engineering stage focused on verification evidence, security policy enforcement, vulnerability remediation and reproducible release decisions.
+
+Some resource-intensive observability remediation and final release verification remain deferred and are documented separately.
+
+---
+
+## 11. Containerization and Deployment
+
+Docker provides a consistent packaging mechanism for application components and their runtime dependencies.
+
+Containerization helps reduce differences between development and deployment environments.
+
+### Docker Compose
+
+Docker Compose supports local integration environments.
+
+The CI-specific Compose configuration is located at:
+
+```text
+deployment/docker/compose.ci.yaml
+```
+
+It supports isolated application regression verification using PostgreSQL and RabbitMQ dependencies.
+
+The portable CI workflow provisions the required test dependencies, executes application verification and performs scoped cleanup.
+
+### Kubernetes Deployment
+
+Kubernetes manages application and infrastructure workloads.
+
+The local verification environment uses kind to provide a Kubernetes cluster suitable for development and integration testing.
+
+Kubernetes provides mechanisms for:
+
+- Declarative workload management.
+- Container restart and recovery.
+- Service discovery.
+- Configuration management.
+- Persistent storage.
+- Network isolation.
+- Role-based access control.
+- Workload health evaluation.
+
+### Helm Deployment Profiles
+
+The infrastructure verification process evaluates seven Helm render profiles:
+
+| Profile | Responsibility |
 |---|---|
-| connectbridge-app | Middleware, CRM, Inventory and Billing |
-| connectbridge-data | Application PostgreSQL |
-| connectbridge-identity | Keycloak and identity PostgreSQL |
-| connectbridge-messaging | RabbitMQ |
-| connectbridge-gateway | Kong API Gateway |
-| connectbridge-observability | Grafana Alloy, Loki and Grafana |
+| Data | Persistent data infrastructure |
+| Identity | Authentication infrastructure |
+| Messaging | Message broker infrastructure |
+| Application | Business application workloads |
+| Gateway | API access infrastructure |
+| Observability | Logging and visualization infrastructure |
+| Metrics | Monitoring infrastructure |
 
-### Helm Releases
+Separating these concerns supports more controlled infrastructure management and verification.
 
-| Release | Responsibility |
-|---|---|
-| connectbridge-data | Application database deployment |
-| connectbridge-identity | Identity management deployment |
-| connectbridge-messaging | Messaging infrastructure |
-| connectbridge-app | Business application deployment |
-| connectbridge-gateway | API Gateway deployment |
+---
 
-### Deployed Workloads
+## 12. Infrastructure as Code
 
-| Workload | Purpose |
-|---|---|
-| Middleware | Enterprise integration and orchestration |
-| CRM | Customer eligibility |
-| Inventory | Product availability and pricing |
-| Billing | Invoice generation |
-| PostgreSQL | Application data persistence |
-| Identity PostgreSQL | Identity data persistence |
-| Keycloak | Authentication and authorization |
-| RabbitMQ | Asynchronous messaging |
-| Kong | API traffic management |
+Infrastructure as Code allows infrastructure configuration to be defined, reviewed and maintained through version-controlled files.
+
+### Terraform
+
+Terraform provides declarative infrastructure definitions.
+
+Instead of relying exclusively on manual infrastructure configuration, the required infrastructure can be represented as code and subjected to validation.
+
+Terraform configuration is maintained under:
+
+```text
+infrastructure/terraform/
+```
+
+### Ansible
+
+Ansible supports repeatable infrastructure configuration and automation.
+
+Its configuration and playbooks can be validated before operational execution.
+
+### Benefits
+
+Combining infrastructure provisioning and configuration automation supports:
+
+- Repeatability.
+- Configuration consistency.
+- Version-controlled infrastructure changes.
+- Improved engineering collaboration.
+- Reduced manual configuration errors.
+- More predictable environment reconstruction.
+- Easier review of infrastructure modifications.
+
+Infrastructure validation does not automatically establish that every possible cloud deployment has been tested.
+
+Environment-specific configuration and operational verification remain necessary.
+
+---
+
+## 13. CI/CD Pipeline
+
+ConnectBridge incorporates a continuous integration architecture that evaluates application changes, infrastructure configuration and security evidence.
+
+The pipeline is designed around repeatable verification rather than treating successful compilation as sufficient evidence of release readiness.
+
+![ConnectBridge CI/CD Pipeline](docs/images/ci-pipeline.png)
+
+*Figure 2: ConnectBridge software delivery and verification pipeline, illustrating the progression from source changes through automated testing, infrastructure validation, security assessment and release decisions.*
+
+### 13.1 Source Control
+
+Git and GitHub provide the foundation for source management, change tracking and collaboration.
+
+Source changes can be reviewed before being incorporated into a release.
+
+### 13.2 CI Tooling Verification
+
+The tooling verification stage evaluates the scripts responsible for automated validation.
+
+This includes:
+
+- Shell syntax checks.
+- Python compilation checks.
+- Automated Python regression tests.
+- Verification of CI-related tooling behavior.
+
+### 13.3 Java Application Verification
+
+The Java regression stage evaluates application behavior using Maven and isolated infrastructure dependencies.
+
+The portable CI workflow establishes the required test environment and executes the application regression suite.
+
+### 13.4 Infrastructure Verification
+
+Infrastructure verification evaluates:
+
+- Terraform configuration.
+- Ansible playbook syntax.
+- Helm chart rendering.
+- Kubernetes resource structure.
+- Prometheus configuration.
+- Prometheus rule behavior.
+
+### 13.5 Security Verification
+
+Security assessment evaluates relevant source files, Java dependencies and infrastructure configuration.
+
+The broader release assessment also supports container image security verification.
+
+### 13.6 Policy Enforcement
+
+Security findings are evaluated against explicit policy requirements.
+
+The policy enforcement process distinguishes between:
+
+- Successful assessment execution.
+- Acceptable findings.
+- Approved and time-limited exceptions.
+- Blocking findings.
+- Invalid or incomplete evidence.
+
+This distinction prevents a successful scanner execution from being incorrectly interpreted as a successful security decision.
+
+### 13.7 Release Decisions
+
+A release decision should depend on the required application, infrastructure, security and operational verification results.
+
+The current GitHub Actions implementation provides automated CI verification.
+
+Final deployment promotion and complete release acceptance require additional controlled procedures.
+
+The workflow is located at:
+
+```text
+.github/workflows/ci.yml
+```
+
+---
+
+## 14. DevSecOps and Security Architecture
+
+Security is integrated into the ConnectBridge engineering process rather than being treated as an activity performed only after deployment.
+
+### 14.1 Identity and Access Management
+
+Keycloak provides centralized authentication and authorization capabilities.
+
+Application access is managed through configured identities, roles and tokens.
+
+### 14.2 Controlled API Access
+
+Kong provides a managed API entry point.
+
+This helps separate external application access from internal service organization.
+
+### 14.3 Network Isolation
+
+Kubernetes NetworkPolicies establish explicit communication boundaries between workloads.
+
+Network isolation reduces unnecessary communication paths and supports least-privilege infrastructure design.
+
+### 14.4 Role-Based Access Control
+
+Kubernetes ServiceAccounts, Roles and RoleBindings provide mechanisms for restricting access to Kubernetes resources.
+
+The objective is to grant workloads only the permissions required for their responsibilities.
+
+### 14.5 Vulnerability Assessment
+
+Trivy supports security assessment across relevant project assets.
+
+The assessment scope includes:
+
+- Application dependencies.
+- Java artifacts.
+- Container images.
+- Source files.
+- Dockerfiles.
+- Terraform configuration.
+- Rendered Kubernetes manifests.
+- Secret detection.
+
+### 14.6 Security Policy Enforcement
+
+ConnectBridge uses explicit security policy evaluation to determine whether findings should block a verification or release decision.
+
+The security tooling supports:
+
+- Severity-based enforcement.
+- Exact-match exception evaluation.
+- Approval requirements.
+- Review deadlines.
+- Exception expiration.
+- Evidence validation.
+- Image identity verification.
+- Fail-closed behavior for invalid evidence.
+
+Critical findings are not treated as acceptable simply because an assessment completed successfully.
+
+### 14.7 Evidence Integrity
+
+Security and infrastructure verification procedures incorporate evidence integrity mechanisms such as:
+
+- SHA-256 checksums.
+- Source inventory validation.
+- Report validation.
+- Scanner identity verification.
+- Evidence freshness checks.
+- Manifest integrity verification.
+- Configuration inventory reconciliation.
+
+These controls help ensure that verification decisions are associated with the intended source and configuration.
+
+### 14.8 Documentation Binary Coverage
+
+The project includes architecture and pipeline diagrams stored as PNG files.
+
+Rather than silently excluding these binary documentation assets from source coverage, the security implementation records their exact identities and creates controlled printable-text projections for assessment.
+
+This mechanism binds the approved documentation assets to their recorded checksums.
+
+It does not claim to inspect every possible hidden or compressed representation inside an image.
+
+### 14.9 Security Limitations
+
+Security assessment reduces uncertainty but does not prove that a system contains no vulnerabilities.
+
+The current repository includes outstanding observability remediation work.
+
+Final security approval must not be inferred from the completion of earlier application and infrastructure checks.
+
+---
+
+## 15. Observability and Monitoring
+
+Distributed systems require visibility into application behavior and infrastructure health.
+
+ConnectBridge establishes an observability architecture using complementary monitoring and logging technologies.
+
+### Prometheus
+
+Prometheus provides metrics collection and monitoring.
+
+Its configuration supports evaluation of application and infrastructure metrics, monitoring targets and alerting rules.
+
+Potential monitoring concerns include:
+
+- Service availability.
+- Request behavior.
+- Application resource consumption.
+- Infrastructure health.
+- Messaging infrastructure health.
+- Database availability.
+
+### Grafana
+
+Grafana provides an interface for exploring operational data through configured data sources.
+
+It supports the investigation and visualization of application and infrastructure behavior.
+
+### Loki
+
+Loki provides centralized log storage.
+
+Centralized logging helps engineers investigate failures without depending exclusively on direct access to individual application containers.
+
+### Grafana Alloy
+
+Grafana Alloy provides log collection and forwarding capabilities.
+
+The ConnectBridge observability configuration emphasizes controlled log collection and restricted communication.
+
+### Operational Benefits
+
+The observability architecture supports:
+
+- Faster identification of application failures.
+- Investigation of infrastructure problems.
+- Correlation of operational events.
+- Improved troubleshooting.
+- Visibility into application dependencies.
+- More informed incident response.
+
+Monitoring and logging provide complementary information. Metrics help identify when behavior changes, while logs can help explain why those changes occurred.
+
+---
+
+## 16. Reliability and Operational Engineering
+
+ConnectBridge incorporates operational engineering practices intended to improve the maintainability and reliability of distributed applications.
+
+### Workload Health
+
+Kubernetes health and availability mechanisms provide visibility into workload readiness and deployment status.
+
+### Dependency Readiness
+
+The portable verification environment checks that required infrastructure dependencies are available before executing application regression tests.
 
 ### Persistent Storage
 
-Four persistent volume claims provide storage for:
+PersistentVolumeClaims provide mechanisms for retaining application data independently of individual container lifecycles.
 
-- Application PostgreSQL data.
-- Identity PostgreSQL data.
-- RabbitMQ durable messaging data.
-- Middleware replay audit records.
+### Configuration Validation
 
-### Deployment Controls
+Infrastructure configuration is evaluated before deployment decisions.
 
-- Namespace-scoped deployments.
-- Kubernetes ClusterIP Services.
-- NetworkPolicy enforcement.
-- Startup, readiness and liveness probes.
-- CPU and memory resource requests and limits.
-- Restricted ServiceAccount permissions.
-- Container security contexts.
-- Locked container image identities.
-- External Secret provisioning.
-- Persistent volume management.
+Rendered Kubernetes manifests are subjected to structural validation and strict server-side dry-run checks.
 
-### Current Deployment Status
+### Deployment Ownership
 
-The Phase 12 release checkpoint verified the following on the local Kind cluster:
+Kubernetes server-side apply ownership conflicts are distinguished from structural validation failures.
 
-- Nine healthy ConnectBridge workloads.
-- Nine healthy Kubernetes system Pods.
-- Five deployed Helm releases.
-- Four preserved persistent volume bindings.
-- Eight verified locked container images.
-- Fourteen permitted network paths.
-- Five denied network paths.
-- Successful authenticated end-to-end transaction processing.
-- Successful asynchronous invoice generation.
-- Persistent data retention during workload replacement.
-- Controlled Middleware outage and recovery.
+Where appropriate, the verification procedure can evaluate a strict forced-conflict dry run without performing a live deployment mutation.
 
-The deployed Helm revisions are data 1, identity 5, messaging 4,
-application 7 and gateway 2. Seven hardened images were promoted in
-Assignment C. The data release and both database workloads retain the same
-verified PostgreSQL image. [Phase 12 verification](docs/phase-12-verification.md)
+Successful dry-run validation does not establish that the live deployment has been reconciled with the rendered configuration.
 
-Phase 11 Assignment C verified a controlled Middleware Helm upgrade from revision 4
-to revision 5, then restored revision 4's configuration as revision 6.
-The Recreate deployment strategy caused brief Middleware downtime during
-Pod replacement.
+### Evidence-Based Operations
 
-See the [Phase 11 verification report](docs/phase-11-verification.md).
+Operational decisions are supported by recorded verification evidence rather than assumptions based solely on container availability.
 
 ---
 
-## API Overview
+## 17. Repository Structure
 
-The platform provides REST APIs for enterprise transaction processing
-and authorized operational activities.
-
-### External Business APIs
-
-| Method | Endpoint | Responsibility |
-|---|---|---|
-| POST | /api/v1/orders | Submit an order |
-| GET | /api/v1/orders/{orderId} | Retrieve an authorized order |
-
-External business API requests are routed through Kong.
-
-### Internal Service APIs
-
-| Method | Endpoint | Responsibility |
-|---|---|---|
-| GET | /api/v1/customers/{customerId} | Retrieve customer information |
-| GET | /api/v1/products/{productId} | Retrieve product information |
-| POST | /api/v1/inventory/check | Validate availability and pricing |
-| GET | /api/v1/invoices/{invoiceId} | Retrieve authorized invoice information |
-
-### Operational APIs
-
-| Method | Endpoint | Responsibility |
-|---|---|---|
-| GET | /api/v1/operations/dead-letters/{flow} | Inspect dead-letter messages |
-| POST | /api/v1/operations/dead-letters/{flow}/replay | Replay authorized failed messages |
-| GET | /actuator/health/liveness | Application liveness |
-| GET | /actuator/health/readiness | Application readiness |
-
-Internal service and operational APIs are not exposed as public
-business routes through Kong.
-
-### Example Order Request
-
-```json
-{
-  "customerId": "CUST-001",
-  "items": [
-    {
-      "productId": "PROD-001",
-      "quantity": 2
-    }
-  ]
-}
-```
-
-Order submission requires an authorized bearer token and an
-idempotency key.
-
-The platform obtains authoritative pricing from the Inventory service
-rather than trusting client-supplied transaction prices.
-
-See the [API contracts](docs/api-contracts.md) for detailed request
-and response definitions.
-
----
-
-## Database Architecture
-
-PostgreSQL provides persistent storage for business applications.
-
-Each business service uses an independent logical database.
-
-| Database | Owner |
-|---|---|
-| cb_crm | CRM service |
-| cb_inventory | Inventory service |
-| cb_billing | Billing service |
-| cb_middleware | Middleware service |
-| cb_identity | Keycloak |
-
-The identity database operates in a separate PostgreSQL deployment.
-
-### Database Design Principles
-
-- Independent application database ownership.
-- Separate runtime and migration credentials.
-- Least-privilege database access.
-- No cross-service database grants.
-- Flyway-managed schema migrations.
-- Transactional consistency within each service.
-- Unique constraints for duplicate prevention.
-- Persistent order and invoice records.
-- Transactional outbox storage.
-- Processed-message tracking.
-- Audit event persistence.
-
-Cross-service communication occurs through APIs and messaging rather
-than direct access to another application's database.
-
-See the [data models](docs/data-models.md).
-
----
-
-## Messaging Architecture
-
-RabbitMQ provides asynchronous communication between Middleware
-and Billing.
-
-```mermaid
-flowchart LR
-    MW["Middleware"]
-    MO[("Middleware Outbox")]
-    MQ["RabbitMQ"]
-    BILL["Billing"]
-    BO[("Billing Outbox")]
-    RETRY["Retry Queues"]
-    DLQ["Dead Letter Queues"]
-    OP["Authorized Replay Operator"]
-
-    MW --> MO
-    MO -->|"BillingRequested"| MQ
-    MQ --> BILL
-    BILL --> BO
-    BO -->|"BillingCompleted or BillingFailed"| MQ
-    MQ --> MW
-
-    MQ --> RETRY
-    RETRY --> MQ
-    RETRY --> DLQ
-    OP -->|"Controlled Replay"| DLQ
-    DLQ -.->|"Republish Original Event"| MQ
-```
-
-### Messaging Reliability Controls
-
-- Durable message exchanges.
-- Ten durable quorum queues.
-- Publisher confirmation.
-- Message routability verification.
-- Transactional outbox publishing.
-- Consumer acknowledgements after successful persistence.
-- Consumer deduplication.
-- Bounded retry behavior.
-- Dead-letter message isolation.
-- Controlled and authorized replay.
-- Persistent audit records.
-
-The messaging architecture uses at-least-once delivery with
-idempotent business processing.
-
-It does not claim exactly-once message delivery.
-
----
-
-## Security Architecture
-
-Security is implemented across the application, identity, gateway,
-database and infrastructure layers.
-
-### Authentication
-
-- OAuth 2.0 authorization code flow.
-- PKCE for interactive authentication.
-- Client credentials for machine-to-machine communication.
-- RSA-signed JWT access tokens.
-- Exact issuer validation.
-- Service-specific audience validation.
-- Token expiration validation.
-- Independent internal JWKS access.
-
-### Authorization
-
-- Role-based access control.
-- Permission-based API authorization.
-- Separate machine identities.
-- Order ownership enforcement.
-- Restricted invoice access.
-- Authorized operational message replay.
-- Deny-by-default application security.
-
-### API Gateway Security
-
-| Control | Configuration |
-|---|---|
-| Gateway | Kong OSS |
-| Deployment Mode | DB-less |
-| Business Routes | Explicit allowlist |
-| Order Submission Limit | 20 requests per minute |
-| Order Retrieval Limit | 120 requests per minute |
-| Maximum Request Size | 64 KiB |
-| Connection Timeout | 1 second |
-| Read and Write Timeout | 5 seconds |
-| Gateway Retries | Disabled |
-| Administrative Interface | Disabled |
-| External Access | Local loopback port forwarding |
-
-Rate limiting uses local gateway counters and the observed client
-network identity.
-
-### Container Security
-
-- Non-root application execution.
-- Read-only root filesystems where configured.
-- Dropped Linux capabilities.
-- Restricted privilege escalation.
-- Resource limits.
-- Locked container image identities.
-- Restricted administrative interfaces.
-- Namespace-scoped credentials.
-
-### Network Security
-
-Kubernetes NetworkPolicies restrict communication between application
-components.
-
-Validation demonstrated:
-
-- Fourteen permitted network paths.
-- Five denied network paths.
-- Successful authorized service communication.
-- Rejection of unauthorized network connections.
-
-### Secret Management
-
-Sensitive runtime configuration is generated locally and excluded
-from version control.
-
-The repository must not contain:
-
-- Database passwords.
-- Access tokens.
-- Client secrets.
-- Private signing keys.
-- Generated Kubernetes Secret contents.
-- Private kubeconfig files.
-- Terraform state containing sensitive information.
-- Private runtime configuration.
-
-### Vulnerability Management
-
-Trivy assessments cover the eight original and three observability Linux amd64
-image locks, OS and recognized embedded libraries, image and source secrets, Maven POMs,
-packaged JARs, recorded test-classpath dependencies and infrastructure
-configuration. Native Compose, Ansible and Terraform checks supplement
-the scanner. Source evidence includes file checksums, positive controls
-for Markdown and byte-for-byte coverage of tracked symlink targets.
-
-The automated local release gate checks image identity, scanner results,
-the observability Helm render, source checksums and a maximum data age of 48 hours for the vulnerability
-database and 96 hours for the Java index. Critical vulnerabilities and
-detected secrets block release. High vulnerabilities and High or Critical
-configuration findings require the policy's exact approved scope.
-Approved observability dispositions also require live control evidence
-that matches the scanned Alloy report and observability Helm render.
-[Gate implementation](security/trivy/gate.py) · [Security policy](security/trivy/policy.json)
-
-Using the same December 5 intelligence, the image hardening removed 88
-package/advisory rows, reducing the count from 539 to 451. The December 8
-released-lock assessment reported 508 rows after the intelligence refresh,
-including two approved Keycloak High findings and six scanner-listed fixes.
-The Guava finding remains an accepted residual risk for local development.
-The other Keycloak High has a verified vendor CA backport. Three exact
-ConfigMap findings have approved false-positive dispositions. All five
-exceptions are reviewed on December 12 and expire December 19, 2026 at
-00:00 UTC. [Phase 12 verification](docs/phase-12-verification.md)
-
-The chart lock and provenance index record the approved Docker digest,
-platform manifest, runtime config identity and local Kind alias.
-Replicating the exact deployment requires the retained OCI artifacts.
-Fresh-checkout reconstruction remains untested.
-[Image lock](deployment/helm/connectbridge/files/images.json) · [Image provenance](deployment/helm/image-provenance.json)
-
----
-
-## Reliability Engineering
-
-ConnectBridge implements reliability mechanisms designed to preserve
-business transaction integrity during controlled infrastructure and
-application failures.
-
-### Implemented Reliability Mechanisms
-
-- Application liveness and readiness probes.
-- Bounded dependency retries.
-- Dependency timeout handling.
-- Transactional outbox processing.
-- Idempotent order submission.
-- Consumer deduplication.
-- Duplicate invoice prevention.
-- Persistent transaction storage.
-- Dead-letter queue isolation.
-- Authorized message replay.
-- Structured logging.
-- Correlation identifier propagation.
-- Graceful application shutdown.
-- Persistent audit records.
-
-### Validated Failure Scenarios
-
-The development process has included controlled testing of:
-
-- CRM service unavailability.
-- Inventory dependency failures.
-- PostgreSQL unavailability.
-- RabbitMQ unavailability.
-- Broker restart and recovery.
-- Duplicate order submissions.
-- Duplicate billing event delivery.
-- Transaction rollback.
-- Billing failure and retry exhaustion.
-- Dead-letter message replay.
-- Keycloak token acquisition failures.
-- Invalid and unauthorized access tokens.
-- Gateway upstream failures.
-- Gateway timeout handling.
-- Application workload replacement.
-- Helm upgrade and rollback with persistent data verification.
-- Kubernetes network isolation.
-
-### Remaining Reliability Validation
-
-- Comprehensive cross-component failure testing.
-- Sustained workload and performance testing.
-- Backup and restore exercises.
-- Recovery objective measurement.
-- Final user acceptance testing.
-
-See the [reliability conventions](docs/reliability-conventions.md).
-
----
-
-## Validation Results
-
-The following results represent recorded development checkpoints,
-rather than continuous production monitoring.
-
-| Validation Area | Recorded Result |
-|---|---|
-| Kubernetes Infrastructure Acceptance Tests | 39/39 passed |
-| Java 21 Regression Tests at Phase 12 | 93 passed, 0 failures, 0 errors, 0 skipped |
-| Security Gate Tests | 26 passed, including 18 synthetic integration cases |
-| ConnectBridge Kubernetes Workloads | 9/9 healthy |
-| Kubernetes System Pods | 9/9 healthy |
-| Helm Releases | 5 deployed |
-| Persistent Volume Bindings | 4 preserved and bound |
-| Locked Container Images | 8 verified |
-| Permitted Network Paths | 14 passed |
-| Denied Network Paths | 5 passed |
-| Completed Orders at Phase 12 Checkpoint | 8 |
-| Persisted Invoices | 1 per completed order |
-| Authenticated End-to-End Workflow | Passed |
-| Controlled Middleware Outage Recovery | Passed |
-| Helm Upgrade and Rollback | Passed |
-
-### Business Transaction Integrity
-
-All six original orders and invoices remained intact. The two verification
-orders reached `COMPLETED` with one invoice each. Both outbox events per
-order were published, with a single persisted deduplication row for each
-corresponding consumer and the original correlation ID.
-[Phase 12 runtime evidence](docs/phase-12-verification.md#promotion-and-runtime-regression)
-
-### Security Validation
-
-Implemented security testing has covered:
-
-- Missing access tokens.
-- Malformed access tokens.
-- Tampered token signatures.
-- Expired access tokens.
-- Incorrect token audiences.
-- Insufficient permissions.
-- Unauthorized order retrieval.
-- Forged identity headers.
-- Request size enforcement.
-- API rate limiting.
-- Unauthorized network communication.
-
-Detailed results and residual findings are maintained in the phase
-verification documentation.
-
----
-
-## Resource Efficiency
-
-ConnectBridge is designed to operate within a resource-constrained
-local development environment.
-
-### Recorded Development Environment
-
-| Resource | Configuration |
-|---|---|
-| Workstation | Lenovo ThinkPad T480 |
-| Processor | Intel Core i7-8550U |
-| Logical CPUs | 8 |
-| Installed Memory | 16 GB |
-| Storage | Local NVMe SSD |
-| Deployment Environment | Ubuntu Linux |
-| Public Cloud Dependency | None |
-
-### Recorded Kubernetes Memory Consumption
-
-| Component | Observed Memory |
-|---|---:|
-| Keycloak | 604.2 MB |
-| Kubernetes API Server | 300.2 MB |
-| Middleware | 271.2 MB |
-| Billing | 252.4 MB |
-| Inventory | 231.0 MB |
-| CRM | 228.7 MB |
-| RabbitMQ | 181.0 MB |
-| Kong | 101.2 MB |
-| Application PostgreSQL | 90.52 MB |
-| Identity PostgreSQL | 46.55 MB |
-
-The complete Kind control-plane container was observed using
-approximately 2.6 GiB of memory during a development snapshot.
-
-These figures are point-in-time measurements, not sustained
-performance benchmarks or production sizing guarantees.
-
-Resource utilization will be evaluated further during the remaining
-observability and integration testing phases.
-
----
-
-## Project Structure
+The following is a simplified view of the main project areas.
 
 ```text
 connectbridge/
+│
 ├── .github/
 │   └── workflows/
-├── infrastructure/
-│   ├── terraform/
-│   ├── ansible/
-│   └── kind/
-├── services/
-│   ├── middleware/
-│   ├── crm/
-│   ├── inventory/
-│   ├── billing/
-│   ├── http-support/
-│   └── messaging-support/
-├── gateway/
-│   └── kong/
-├── identity/
-│   └── keycloak/
-├── messaging/
-│   └── rabbitmq/
+│       └── ci.yml
+│
 ├── database/
-│   └── postgresql/
-├── observability/
-│   ├── alloy/
-│   ├── loki/
-│   └── grafana/
+│
 ├── deployment/
 │   ├── docker/
+│   │   └── compose.ci.yaml
 │   └── helm/
+│       └── connectbridge/
+│
+├── docs/
+│   ├── images/
+│   │   ├── architecture.png
+│   │   └── ci-pipeline.png
+│   ├── deferred-verification.md
+│   └── phase-14-verification.md
+│
+├── gateway/
+│
+├── identity/
+│
+├── infrastructure/
+│   └── terraform/
+│
+├── messaging/
+│
+├── observability/
+│
+├── scripts/
+│   └── ci/
+│       ├── assess-configuration.sh
+│       ├── assess-security.sh
+│       ├── configuration-gate.py
+│       ├── helm_evidence.py
+│       ├── java-verify.sh
+│       ├── provision-configuration-tools.sh
+│       ├── provision-infrastructure-tools.sh
+│       ├── provision-security-tools.sh
+│       ├── run-infrastructure-ci.sh
+│       ├── run-portable-ci.sh
+│       ├── run-security-ci.sh
+│       ├── security-gate.py
+│       ├── validate-helm.sh
+│       ├── validate-infrastructure.sh
+│       ├── validate-kubernetes-api.sh
+│       ├── validate-native-infrastructure.sh
+│       └── validate-prometheus.sh
+│
 ├── security/
 │   └── trivy/
-├── tests/
-│   ├── integration/
-│   ├── security/
-│   ├── reliability/
-│   └── uat/
-├── docs/
-├── AGENTS.md
+│       ├── assess.py
+│       ├── gate.py
+│       ├── policy.json
+│       ├── source_binary.py
+│       └── remediation/
+│           └── alloy/
+│               ├── alloy-v1.22.1.patch
+│               ├── SHA256SUMS
+│               ├── toolchain.txt
+│               └── upstream-commit.txt
+│
+├── services/
+│   └── pom.xml
+│
+├── .gitattributes
 ├── .gitignore
-├── LICENSE
 └── README.md
 ```
 
-The structure includes directories reserved for upcoming
-implementation phases.
-
-Generated runtime data, credentials, local logs and build artifacts
-are excluded from version control.
+Temporary build environments, local verification evidence and sensitive runtime configuration are not intended to be committed indiscriminately to the repository.
 
 ---
 
-## Development Environment
+## 18. Getting Started
 
-The following tool versions represent the verified local
-development baseline.
-
-| Component | Version |
-|---|---|
-| Operating System | Ubuntu 26.04 LTS |
-| Docker Engine | 29.10.1 |
-| Docker Compose | 5.8.0 |
-| Docker Buildx | 0.39.1 |
-| Terraform | 1.17.2 |
-| Ansible Core | 2.20.1 |
-| kubectl | 1.37.3 |
-| Kubernetes | 1.37.0 |
-| Kind | 0.33.0 |
-| Helm | 4.3.2 |
-| Trivy | 0.76.2 |
-| OpenJDK | 21.0.13.1 |
-| Maven | 3.9.12 |
-| Spring Boot | 4.1.3 |
-| Apache Camel | 4.22.3 |
-| PostgreSQL | 18 |
-| RabbitMQ | 4.4.1 |
-| Keycloak | 26.8.2 |
-| Kong OSS | 3.9.5 |
-
-Application dependencies and container image references are pinned
-where appropriate to improve deployment reproducibility.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-The local development environment requires:
-
-- Linux operating system.
-- Git.
-- Docker Engine and Docker Compose.
-- Java 21.
-- Maven.
-- Terraform.
-- Ansible.
-- kubectl.
-- Kind.
-- Helm.
-- Python 3.
-- Trivy.
-
-A workstation with at least four logical CPUs, 8 GB of RAM and
-sufficient available disk space is the minimum environment baseline.
-Additional memory is recommended for running the complete platform
-alongside development applications.
-
-### Clone the Repository
+### 18.1 Clone the Repository
 
 ```bash
 git clone https://github.com/komolafetemitope14/connectbridge.git
@@ -1104,407 +918,703 @@ git clone https://github.com/komolafetemitope14/connectbridge.git
 cd connectbridge
 ```
 
-### Review the Environment
+### 18.2 General Prerequisites
+
+The required tools depend on which part of the project is being evaluated.
+
+The complete engineering environment includes:
+
+- Linux.
+- Git.
+- Java 21.
+- Maven.
+- Python 3.
+- Docker.
+- Docker Compose.
+- Docker Buildx.
+- Kubernetes CLI (kubectl).
+- kind.
+- Helm.
+- Terraform.
+- Ansible.
+- Trivy.
+- Prometheus tooling.
+
+The Alloy remediation workflow additionally requires the specified Go and Node.js toolchains and native build dependencies.
+
+### 18.3 Recommended Hardware
+
+For resource-intensive compilation, container assessment and complete integration verification, the following configuration is recommended:
+
+| Resource | Recommended configuration |
+|---|---|
+| Operating system | Linux x86_64 |
+| CPU | 8 cores or more |
+| RAM | 32 GB or more |
+| Available storage | At least 100 GB SSD |
+| Container runtime | Docker with Compose and Buildx |
+| Network | Reliable internet connection |
+
+These are recommended resources rather than guaranteed minimum requirements.
+
+Individual application or infrastructure checks may require considerably fewer resources.
+
+### 18.4 Verify the Development Environment
 
 ```bash
-docker version
-docker compose version
+git --version
+
 java -version
+
 mvn -version
-terraform version
-ansible --version
+
+python3 --version
+
+docker --version
+
+docker compose version
+
 kubectl version --client
+
 kind version
+
 helm version
+
+terraform version
+
+ansible --version
+
 trivy --version
 ```
 
-Java 21 must be selected when building the application modules.
+Install the required tool versions before executing the corresponding verification procedures.
 
-### Infrastructure Setup
+### 18.5 Run Portable Application Verification
 
-Follow the infrastructure documentation in this order:
+```bash
+bash scripts/ci/run-portable-ci.sh
+```
 
-1. [Environment baseline](docs/environment-baseline.md)
-2. [Terraform infrastructure](infrastructure/terraform/README.md)
-3. [Ansible configuration](infrastructure/ansible/README.md)
-4. [Kind Kubernetes infrastructure](infrastructure/kind/README.md)
+This workflow establishes isolated test dependencies and executes the Java application regression process.
 
-### Application Deployment
+Docker must be available, and sufficient memory and storage must be present.
 
-Docker Compose configurations are maintained under:
+### 18.6 Run Java Verification
+
+With the required application test dependencies already configured and available:
+
+```bash
+bash scripts/ci/java-verify.sh
+```
+
+The portable CI workflow is generally preferable when a reproducible dependency environment is required.
+
+### 18.7 Run Security Verification
+
+After provisioning the required scanner and security databases:
+
+```bash
+bash scripts/ci/run-security-ci.sh
+```
+
+Security verification may fail if required evidence is invalid, databases are stale or policy requirements are not satisfied.
+
+### 18.8 Run Infrastructure Verification
+
+After installing the required infrastructure and configuration assessment tools:
+
+```bash
+bash scripts/ci/run-infrastructure-ci.sh
+```
+
+This workflow evaluates infrastructure configuration, Helm rendering, Prometheus configuration and configuration security policy.
+
+Outstanding security policy review requirements may prevent successful enforcement.
+
+### 18.9 Inspect the Kubernetes Environment
+
+For an existing, correctly configured ConnectBridge Kubernetes cluster:
+
+```bash
+kubectl config current-context
+
+kubectl get nodes
+
+kubectl get namespaces
+
+kubectl get deployments -A
+
+kubectl get pods -A
+
+kubectl get services -A
+
+kubectl get pvc -A
+
+kubectl get networkpolicies -A
+```
+
+Confirm that the selected Kubernetes context is the intended environment before executing operational commands.
+
+### 18.10 Deployment Considerations
+
+The repository contains deployment configuration and verification tooling.
+
+A complete deployment requires appropriate environment-specific configuration, credentials, image availability, infrastructure prerequisites and security approval.
+
+Do not assume that cloning the repository alone creates a running Kubernetes environment.
+
+---
+
+## 19. Testing and Verification
+
+ConnectBridge incorporates several verification layers.
+
+The following results summarize successful checks recorded during earlier local development and verification stages.
+
+They do not represent a fresh acceptance result for every subsequent source modification.
+
+| Verification area | Previously recorded result |
+|---|---|
+| Java application regression | 94 tests passed |
+| Portable Python verification | 61 tests passed |
+| Shared security verification | 68 tests passed |
+| Combined Python verification | 129 tests passed |
+| Combined Java and Python suites | 223 tests passed |
+| Helm render profiles | 7 validated |
+| Rendered Kubernetes resources | 104 validated |
+| Strict Kubernetes API validation | 7 profiles passed |
+| Terraform configuration | Validation passed |
+| Ansible configuration | Syntax validation passed |
+| Prometheus scrape jobs | 10 validated |
+| Prometheus rules | 9 validated |
+| Prometheus rule test scenarios | 9 passed |
+| Prometheus rule assertions | 37 passed |
+| Source security assessment | Previously passed |
+| Java security assessment | Previously passed |
+| Documentation binary coverage | Previously passed |
+| Targeted Alloy HTTP compatibility tests | Previously passed |
+| Remaining Alloy regression packages | Deferred |
+| Final Alloy binary acceptance | Pending |
+| Final Alloy container acceptance | Pending |
+| Grafana vulnerability remediation | Outstanding |
+| Complete release security acceptance | Pending |
+| Final hosted GitHub Actions verification | Not yet established |
+
+### Why Verification Is Separated into Layers
+
+Different verification procedures answer different engineering questions.
+
+Application tests evaluate business logic.
+
+Infrastructure validation evaluates configuration correctness.
+
+Security assessment identifies potential vulnerabilities and policy violations.
+
+Operational checks evaluate the behavior and availability of deployed components.
+
+Release acceptance combines the required evidence into a controlled decision.
+
+Passing one verification layer does not automatically establish that every other layer has passed.
+
+---
+
+## 20. Engineering Challenges and Solutions
+
+ConnectBridge involved several practical engineering challenges encountered when integrating application development, infrastructure and security.
+
+### Challenge 1 — Environment Consistency
+
+Application verification required consistent access to PostgreSQL and RabbitMQ.
+
+**Approach:** Implement isolated Docker Compose integration environments, dependency readiness checks and controlled test fixtures.
+
+### Challenge 2 — Kubernetes Configuration Validation
+
+Rendered Kubernetes resources needed to be evaluated without unintentionally modifying the live cluster.
+
+**Approach:** Implement strict server-side dry-run validation and distinguish field ownership conflicts from invalid resource configuration.
+
+### Challenge 3 — Security Evidence Reliability
+
+A scanner completing successfully does not necessarily mean that its findings are acceptable or that the evidence is complete.
+
+**Approach:** Separate assessment execution from policy enforcement and validate report integrity, source coverage, scanner identity and evidence freshness.
+
+### Challenge 4 — Infrastructure Configuration Coverage
+
+Infrastructure configuration exists across multiple technologies and file formats.
+
+**Approach:** Establish explicit configuration inventories covering rendered Helm manifests, Terraform files and Dockerfiles.
+
+### Challenge 5 — Binary Documentation Assets
+
+Architecture diagrams introduced binary files that could not be assessed through the ordinary text-source coverage mechanism.
+
+**Approach:** Implement exact checksum-bound binary documentation coverage with controlled printable-text projections.
+
+### Challenge 6 — Dependency Compatibility
+
+Security-related dependency upgrades introduced compatibility changes in the Grafana Alloy HTTP configuration API.
+
+**Approach:** Update affected configuration conversions and regression expectations while preserving legacy keepalive behavior.
+
+The remediation source changes are preserved as a portable patch.
+
+Complete regression and binary acceptance remain pending.
+
+### Challenge 7 — Hardware Resource Limitations
+
+Large Go dependency graphs, container builds and security assessments placed significant demands on the local development computer.
+
+**Approach:** Preserve the remediation source, exact upstream revision, toolchain requirements and deferred verification procedures so development can resume on a more capable computer.
+
+### Challenge 8 — Security Exception Governance
+
+Previously accepted security findings required explicit review and expiration controls.
+
+**Approach:** Maintain time-limited security exceptions and prevent overdue approvals from being treated as automatically renewed.
+
+Outstanding exception reviews and vulnerability remediation remain part of final release acceptance.
+
+---
+
+## 21. Security Remediation and Deferred Verification
+
+The remaining observability remediation work has been preserved to support continuation on another development computer.
+
+### Alloy Remediation
+
+The Alloy remediation source includes:
+
+- Updated security-related Go dependencies.
+- HTTP keepalive configuration compatibility changes.
+- Datadog exporter compatibility changes.
+- Splunk HEC exporter compatibility changes.
+- Updated exporter and receiver regression expectations.
+- Additional targeted regression tests.
+
+The portable remediation assets are located at:
 
 ```text
-deployment/docker/
+security/trivy/remediation/alloy/
 ```
 
-Helm charts and Kubernetes verification tools are maintained under:
+| File | Purpose |
+|---|---|
+| `alloy-v1.22.1.patch` | Preserved remediation source modifications |
+| `upstream-commit.txt` | Exact upstream source revision |
+| `toolchain.txt` | Required build toolchain and dependency versions |
+| `SHA256SUMS` | Remediation file integrity checks |
+
+The patch is not a verified replacement container image.
+
+It must undergo the remaining regression, compilation, vulnerability assessment and runtime acceptance procedures.
+
+### Grafana Remediation
+
+Remaining Grafana security findings require further investigation and remediation.
+
+The required work includes candidate image assessment, bundled component verification, runtime functionality checks and release security evaluation.
+
+### Release Acceptance
+
+Final acceptance requires:
+
+- Successful remaining Alloy regression tests.
+- Successful Alloy binary compilation.
+- Binary vulnerability assessment.
+- Candidate container construction and assessment.
+- Grafana vulnerability remediation.
+- Verified image identity and build provenance.
+- Controlled image promotion.
+- Deployment reconciliation.
+- Runtime and observability verification.
+- Complete release security assessment.
+- Fresh application and infrastructure verification.
+- Hosted CI verification for the final revision.
+
+Security controls must not be bypassed to obtain an artificial successful result.
+
+See the complete handover document:
+
+[Deferred Technical Verification](docs/deferred-verification.md)
+
+---
+
+## 22. Resuming Development on Another Computer
+
+The repository preserves the source changes required to continue Alloy remediation without manually recreating the previous source modifications.
+
+### Step 1 — Clone ConnectBridge
+
+```bash
+git clone https://github.com/komolafetemitope14/connectbridge.git
+
+cd connectbridge
+
+ROOT="$(pwd -P)"
+PATCH="$ROOT/security/trivy/remediation/alloy"
+```
+
+### Step 2 — Verify Remediation Files
+
+```bash
+(
+    cd "$PATCH"
+    sha256sum -c SHA256SUMS
+)
+```
+
+All recorded checksums must pass.
+
+### Step 3 — Review the Required Toolchain
+
+```bash
+cat "$PATCH/toolchain.txt"
+```
+
+The recorded remediation environment uses:
+
+| Component | Version |
+|---|---|
+| Grafana Alloy | v1.22.1 |
+| Go | 1.27.5 |
+| Node.js | 24.16.0 |
+| npm | 11.13.0 |
+| configgrpc | v1.71.0 |
+| confighttp | v1.71.0 |
+| golang.org/x/net | v0.64.0 |
+| golang.org/x/crypto | v0.60.0 |
+
+Install the required toolchain and native build dependencies before continuing.
+
+### Step 4 — Clone the Upstream Alloy Source
+
+```bash
+mkdir -p "$HOME/connectbridge-build"
+
+cd "$HOME/connectbridge-build"
+
+git clone \
+    --branch v1.22.1 \
+    --single-branch \
+    https://github.com/grafana/alloy.git
+
+cd alloy
+```
+
+### Step 5 — Verify the Upstream Revision
+
+```bash
+test "$(git rev-parse HEAD)" = \
+    "$(cat "$PATCH/upstream-commit.txt")"
+```
+
+The expected upstream revision is:
 
 ```text
-deployment/helm/
+0fa97b293b92927a6003e28ad6643b4ad3cf614f
 ```
 
-Follow the relevant phase verification documents for the required
-bootstrap configuration, image preparation, credential provisioning
-and deployment sequence.
+Do not apply the patch to an unrelated upstream revision.
 
-Generated credentials and private runtime files are intentionally
-not included in the repository.
-
-Some locked images are locally built artifacts and may require
-additional preparation on a fresh workstation.
-
-A consolidated fresh-install procedure will be finalized during
-the final documentation phase.
-
-### Kubernetes Status Verification
-
-After completing the documented cluster setup:
+### Step 6 — Apply the Preserved Remediation
 
 ```bash
-KCFG="$PWD/data/runtime/config/kubeconfig.yaml"
+git apply --check "$PATCH/alloy-v1.22.1.patch"
 
-kubectl --kubeconfig "$KCFG" \
-  --context kind-connectbridge get nodes
+git apply "$PATCH/alloy-v1.22.1.patch"
 
-kubectl --kubeconfig "$KCFG" \
-  --context kind-connectbridge get pods -A
-
-kubectl --kubeconfig "$KCFG" \
-  --context kind-connectbridge get pvc -A
-
-helm --kubeconfig "$KCFG" \
-  --kube-context kind-connectbridge list -A
+git diff --check
 ```
 
-### Container Image Verification
-
-After preparing the required local container images:
+### Step 7 — Verify Go Dependencies
 
 ```bash
-python3 deployment/helm/load-images.py --check
+go version
+
+go mod verify
+
+(
+    cd collector
+    go mod verify
+)
 ```
 
-### Kubernetes Deployment Verification
+### Step 8 — Prepare Build Assets
 
-After completing the documented application deployment:
+Follow the upstream Alloy build requirements for:
+
+- UI dependency installation.
+- UI generation.
+- Required Beyla assets.
+- Native development libraries.
+- Appropriate release build configuration.
+
+Use a build environment compatible with the intended container runtime.
+
+Configure Go temporary storage on a filesystem with sufficient available capacity.
+
+### Step 9 — Execute Regression Verification
 
 ```bash
-python3 deployment/helm/verify-deployed.py
+go test -p 2 -count=1 -timeout=30m \
+    ./internal/component/otelcol \
+    ./internal/component/otelcol/exporter/datadog/config \
+    ./internal/component/otelcol/exporter/splunkhec/config \
+    ./internal/component/otelcol/exporter/datadog \
+    ./internal/component/otelcol/exporter/faro \
+    ./internal/component/otelcol/exporter/otlphttp \
+    ./internal/component/otelcol/exporter/splunkhec \
+    ./internal/component/otelcol/receiver/faro \
+    ./internal/component/otelcol/receiver/influxdb \
+    ./internal/component/otelcol/receiver/otlp \
+    ./internal/component/otelcol/receiver/splunkhec \
+    ./internal/component/otelcol/receiver/zipkin
 ```
 
-### Local Business API Access
+Resolve any remaining failures before accepting the candidate binary.
 
-| Component | Local Endpoint |
-|---|---|
-| Kong API Gateway | http://127.0.0.1:8088 |
-| Keycloak | http://127.0.0.1:8090 |
+### Step 10 — Continue Release Verification
 
-These endpoints require the corresponding local port-forwarding
-sessions or documented Docker Compose deployment.
+After regression verification, follow the upstream build procedure and the remaining acceptance requirements in:
 
----
+[Deferred Technical Verification](docs/deferred-verification.md)
 
-## Implementation Roadmap
+The preserved source patch avoids repeating the completed source editing work.
 
-### Overall Progress
-
-**77.78% locally accepted** (14 of 18 phases) and **72.22% published**
-(13 of 18 phases through Phase 12). These counts weight each roadmap
-phase equally.
-
-| Phase | Implementation | Status |
-|---|---|---|
-| 0 | Environment Cleanup and Preparation | Completed |
-| 1 | Development Tool Installation | Completed |
-| 2 | Repository and Architecture Documentation | Completed |
-| 3 | Terraform Infrastructure Provisioning | Completed |
-| 4 | Ansible Configuration Automation | Completed |
-| 5 | Local Kubernetes Infrastructure | Completed |
-| 6 | Spring Boot Microservices | Completed |
-| 7 | Apache Camel Middleware | Completed |
-| 8 | RabbitMQ Messaging Integration | Completed |
-| 9 | Keycloak Authentication and Authorization | Completed |
-| 10 | Kong API Gateway Integration | Completed |
-| 11 | Helm Application Deployment | Completed |
-| 12 | Consolidated Trivy Security Scanning | Completed |
-| 13 | Logging, metrics and native Prometheus alerting | Owner accepted locally, publication pending |
-| 14 | GitHub Actions CI Pipeline | Pending |
-| 15 | Integration, Security and Reliability Testing | Pending |
-| 16 | User Acceptance Testing | Pending |
-| 17 | Final Documentation and Release | Pending |
-
-### Implementation Checklist
-
-- [x] Local infrastructure preparation
-- [x] GitHub repository initialization
-- [x] Infrastructure tool installation
-- [x] Project directory structure
-- [x] Git exclusion configuration
-- [x] Functional and non-functional requirements
-- [x] Architecture documentation
-- [x] Terraform infrastructure provisioning
-- [x] Ansible configuration automation
-- [x] Local Kubernetes cluster deployment
-- [x] Spring Boot application development
-- [x] PostgreSQL database integration
-- [x] Apache Camel middleware implementation
-- [x] RabbitMQ messaging integration
-- [x] Transactional outbox implementation
-- [x] Idempotent transaction processing
-- [x] Keycloak authentication and authorization
-- [x] Kong API Gateway integration
-- [x] Kubernetes application deployment
-- [x] Kubernetes NetworkPolicy validation
-- [x] Persistent volume validation
-- [x] Helm upgrade and rollback verification
-- [x] Consolidated Trivy security scanning
-- [x] Grafana Alloy and Loki integration for centralized application logs
-- [x] Private Prometheus metrics and native alert evaluation
-- [x] Controlled alert detection and recovery
-- [ ] Grafana operational dashboards
-- [ ] GitHub Actions CI pipeline
-- [ ] Comprehensive integration and security testing
-- [ ] Final reliability and failure recovery testing
-- [ ] Backup and restore validation
-- [ ] User acceptance testing
-- [ ] Final documentation and release
-
-### Latest Completed Milestone
-
-Phase 13 Assignment A passed its local rollout and security acceptance.
-Eight patched images resolved CVE-2026-136270. Grafana 13.4.0 and Alloy
-1.22.0 serve the verified correlation-ID dashboard and log pipeline. The
-released security gate passed, and all seven persistent volume pairs and
-the original business records were preserved. Assignment B adds a private
-Prometheus release and two PostgreSQL exporters. All ten scrape targets
-passed locally, and Prometheus retained historical data across a restart.
-The owner accepted Assignment B under the Loki-only Grafana scope.
-The owner accepted Assignment C and closed Phase 13 under the agreed
-simplified scope. Prometheus evaluates nine local alerts.
-A controlled exporter outage produced a pending alert, a firing alert
-and a verified resolution. Prometheus retains data for up to 48 hours
-or 1 GiB on a 2 GiB claim. Grafana remains Loki-only. External notification
-delivery and Grafana metrics dashboards are outside the authorized scope.
-The exact local image locks require access to the verified OCI artifacts.
-Installation, image reconstruction, and evidence locations are documented
-separately. [Observability operations](observability/README.md)
-
-[Phase 13 verification](docs/phase-13-verification.md) ·
-[Alert runbooks](docs/observability-runbooks.md)
-
-Phase 12 completed the local security inventory, image remediation,
-provenance verification, policy tests and released-lock assessment.
-The repository owner approved the local release. Phase 13 covers Grafana,
-Alloy and Loki observability. [Phase 12 verification](docs/phase-12-verification.md)
-
-Phase 11 completed the Helm deployment and rollback milestones:
-
-- Helm chart implementation.
-- Locked container image preparation.
-- Kubernetes Secret provisioning.
-- Database deployment.
-- Identity management deployment.
-- Messaging infrastructure deployment.
-- Business application deployment.
-- API Gateway deployment.
-- Network security validation.
-- Authenticated business workflow validation.
-- Controlled Helm upgrade and rollback with persistence verification.
-- Final runtime, Java, configuration and source-secret regression.
+It does not eliminate the need for compilation, testing or security verification.
 
 ---
 
-## Documentation
+## 23. Engineering Principles
 
-### Architecture and Requirements
+The development of ConnectBridge emphasizes several engineering principles.
 
-| Document | Description |
-|---|---|
-| [System Architecture](docs/architecture.md) | Overall platform architecture |
-| [Environment Baseline](docs/environment-baseline.md) | Local infrastructure requirements |
-| [Functional Requirements](docs/functional-requirements.md) | Business and application requirements |
-| [Non-Functional Requirements](docs/non-functional-requirements.md) | Security, reliability and performance objectives |
-| [Application Architecture](docs/application-architecture.md) | Application component design |
-| [API Contracts](docs/api-contracts.md) | API request and response specifications |
-| [Data Models](docs/data-models.md) | Database and event data structures |
-| [Reliability Conventions](docs/reliability-conventions.md) | Reliability and operational engineering standards |
+### Separation of Concerns
 
-### Infrastructure Documentation
+Application services, identity management, messaging, persistence and infrastructure operations are organized around distinct responsibilities.
 
-| Document | Description |
-|---|---|
-| [Terraform](infrastructure/terraform/README.md) | Infrastructure provisioning |
-| [Ansible](infrastructure/ansible/README.md) | Configuration management |
-| [Kind](infrastructure/kind/README.md) | Kubernetes infrastructure |
-| [Kubernetes Acceptance Tests](infrastructure/kind/tests/README.md) | Infrastructure validation |
+### Automation First
 
-### Implementation Verification
+Repeatable engineering activities are represented through scripts, infrastructure configuration and CI workflows wherever practical.
 
-| Document | Description |
-|---|---|
-| [Phase 9 Verification](docs/phase-9-verification.md) | Identity management and authorization |
-| [Phase 10 Verification](docs/phase-10-verification.md) | API Gateway implementation |
-| [Phase 11 Verification](docs/phase-11-verification.md) | Helm and Kubernetes application deployment |
-| [Phase 12 Verification](docs/phase-12-verification.md) | Security scanning, image promotion and local release gate |
-| [Phase 13 Verification](docs/phase-13-verification.md) | Local observability infrastructure and log verification |
+### Infrastructure as Code
 
-Additional documentation and verification records are maintained
-throughout the repository.
+Infrastructure configuration is maintained as version-controlled code.
 
----
+### Security by Design
 
-## Current Limitations
+Security assessment, access control, network isolation and release policy are incorporated into the engineering process.
 
-ConnectBridge is an active engineering and learning project.
+### Least Privilege
 
-The current implementation has the following limitations:
+Services and infrastructure components should receive only the permissions and communication access required for their responsibilities.
 
-- Deployment operates on a single-node local Kubernetes cluster.
-- High availability across multiple nodes has not been implemented.
-- RabbitMQ quorum queues operate within a single-node environment.
-- Public cloud deployment is outside the current project scope.
-- Local HTTP and messaging communication are not equivalent to
-  production-grade encrypted service communication.
-- Production certificate lifecycle management is not implemented.
-- Gateway rate limiting uses local counters.
-- Inventory validation does not implement distributed stock
-  reservation.
-- Messaging provides at-least-once delivery rather than exactly-once
-  delivery.
-- Container vulnerabilities remain, including the time-limited Keycloak
-  Guava exception. Trivy coverage depends on recognized packages and rule
-  support. Native Compose and Ansible checks supplement limited scanner
-  detection for these formats.
-- Exact local image locks require retained OCI content. Fresh-checkout
-  reconstruction and portable signed provenance remain open.
-- A maintained and compatible Kong OSS replacement remains unverified.
-- Persistent volumes use a Delete reclaim policy and must be
-  handled carefully.
-- Persistent volume retention during release uninstall has not
-  been established.
-- Centralized application logs use the local single-node store.
-  Prometheus collects private metrics and evaluates alerts locally.
-  Grafana's Prometheus datasource, metrics dashboards and external alert
-  delivery remain deferred.
-- Continuous integration automation remains planned.
-- Sustained performance benchmarks remain incomplete.
-- Backup and disaster recovery objectives have not been fully
-  validated.
-- Final user acceptance testing remains pending.
+### Observability by Design
 
-The platform is not presented as a production-certified,
-highly available enterprise deployment.
+Operational visibility is treated as an essential component of distributed application architecture.
+
+### Reproducibility
+
+Toolchain versions, source revisions, configuration inventories and remediation assets are preserved to support repeatable verification.
+
+### Fail-Closed Verification
+
+Incomplete, invalid or unacceptable security evidence should prevent approval rather than being silently ignored.
+
+### Evidence-Based Release Decisions
+
+Release decisions should be based on validated application, infrastructure, security and operational evidence.
+
+### Honest Engineering Documentation
+
+Completed implementation, previously successful verification and outstanding work are documented separately.
+
+A successful build or deployment must not be represented as proof of complete security or production readiness.
 
 ---
 
-## Engineering Focus
+## 24. Skills Demonstrated
 
-ConnectBridge demonstrates practical engineering capabilities
-across multiple infrastructure and software disciplines.
+ConnectBridge demonstrates practical experience across several engineering disciplines.
 
-### Forward Deployed Engineering
+### Software Engineering
 
-- Enterprise application integration.
-- Business workflow implementation.
-- API interoperability.
-- Authentication and authorization.
-- Deployment configuration.
-- Technical troubleshooting.
-- Translating business requirements into working systems.
+- Java application development.
+- Microservices architecture.
+- Maven build management.
+- Application dependency management.
+- Automated regression verification.
+- Relational data integration.
+- Asynchronous service communication.
 
 ### DevOps Engineering
 
-- Infrastructure as Code.
-- Configuration management.
-- Containerization.
+- Docker containerization.
+- Docker Compose integration environments.
 - Kubernetes orchestration.
-- Helm deployment management.
-- Environment reproducibility.
-- Dependency and image management.
-- Planned continuous integration automation.
+- Helm deployment configuration.
+- GitHub Actions automation.
+- CI workflow implementation.
+- Build and dependency automation.
+- Environment readiness validation.
 
-### Site Reliability Engineering
+### Cloud and Infrastructure Engineering
 
-- Failure isolation.
-- Controlled recovery testing.
-- Application health monitoring.
-- Idempotent transaction processing.
-- Dependency timeout management.
-- Persistent storage validation.
-- Resource utilization analysis.
-- Operational documentation.
-- Centralized application logging and correlation searches.
+- Infrastructure as Code.
+- Terraform configuration.
+- Ansible automation.
+- Kubernetes resource management.
+- Persistent storage.
+- Service discovery.
+- Infrastructure configuration validation.
+
+### DevSecOps Engineering
+
+- Vulnerability assessment.
+- Secret detection.
+- Infrastructure misconfiguration assessment.
+- Security policy enforcement.
+- Security exception governance.
+- Scanner and evidence integrity.
+- Software supply chain verification.
+- Dependency vulnerability remediation.
+- Network isolation.
+- Role-based access control.
 
 ### Platform Engineering
 
-- Shared application support libraries.
-- Standardized deployment configurations.
-- Namespace isolation.
-- Service identity management.
-- API traffic governance.
-- Reusable infrastructure components.
-- Security and reliability conventions.
+- Reusable deployment configuration.
+- Standardized verification workflows.
+- Shared identity infrastructure.
+- Centralized API access.
+- Reproducible development environments.
+- Operational tooling.
+- Engineering documentation.
 
-### AI Infrastructure Engineering Foundations
+### Site Reliability Engineering
 
-Although ConnectBridge does not currently implement AI model
-serving or machine learning workloads, its infrastructure provides
-transferable engineering foundations for:
-
-- Containerized service deployment.
-- Resource-constrained workload management.
-- Distributed application communication.
-- API-based service integration.
-- Infrastructure automation.
-- Secure workload isolation.
-- Operational reliability.
-- Future observability and deployment automation.
+- Workload availability evaluation.
+- Dependency readiness.
+- Monitoring configuration.
+- Centralized logging.
+- Operational troubleshooting.
+- Evidence-based acceptance.
+- Configuration drift awareness.
+- Reliability-oriented deployment practices.
 
 ---
 
-## Project Scope
+## 25. Future Improvements
 
-ConnectBridge is a hands-on enterprise integration, infrastructure
-automation and reliability engineering project.
+ConnectBridge provides a foundation for additional engineering development.
 
-The CRM, Inventory and Billing services represent simulated
-enterprise applications.
+Potential future improvements include:
 
-All business transactions use development and test data.
+- Completion of Alloy and Grafana vulnerability remediation.
+- Full release security acceptance.
+- Automated candidate image build and promotion workflows.
+- Software Bill of Materials generation and publication.
+- Expanded artifact signing and provenance verification.
+- GitOps-based deployment management.
+- Cloud-specific infrastructure deployment.
+- Advanced secrets management.
+- Distributed tracing.
+- Expanded service-level objectives.
+- Automated incident response procedures.
+- Load and performance testing.
+- Chaos engineering.
+- Backup and disaster recovery verification.
+- Multi-environment deployment management.
+- Expanded end-to-end business workflow testing.
+- Cost and resource optimization.
+- Developer self-service deployment capabilities.
 
-The project is intended for:
-
-- Technical learning.
-- Enterprise integration experimentation.
-- Infrastructure engineering practice.
-- Security validation.
-- Reliability engineering.
-- Professional portfolio demonstration.
-
-It is not intended for production processing of real customer
-information or financial transactions.
-
----
-
-## Author
-
-**Temitope Komolafe**
-
-IT Infrastructure and Support Engineer | Systems Administration |
-DevOps | Site Reliability Engineering | Enterprise Integration
-
-- GitHub: https://github.com/komolafetemitope14
-- Portfolio: https://komolafetemitope14.github.io/portfolio/
-- Repository: https://github.com/komolafetemitope14/connectbridge
+These improvements represent future development opportunities and are not claims of existing functionality.
 
 ---
 
-## License
+## 26. Project Documentation
 
-See the [LICENSE](LICENSE) file for licensing information.
+Additional project documentation is maintained within the repository.
+
+| Document | Description |
+|---|---|
+| [System Architecture](docs/images/architecture.png) | Visual representation of the system architecture |
+| [CI/CD Pipeline](docs/images/ci-pipeline.png) | Visual representation of the software delivery and verification pipeline |
+| [Phase 14 Verification](docs/phase-14-verification.md) | Infrastructure, security and CI verification documentation |
+| [Deferred Technical Verification](docs/deferred-verification.md) | Outstanding verification and continuation requirements |
+| [Alloy Remediation](security/trivy/remediation/alloy/) | Preserved remediation source and toolchain requirements |
+| [Security Policy](security/trivy/policy.json) | Security policy and exception requirements |
+| [GitHub Actions Workflow](.github/workflows/ci.yml) | Automated CI verification configuration |
 
 ---
 
-**ConnectBridge — Secure Integration. Reliable Transactions.
-Reproducible Infrastructure.**
+## 27. Contributing
+
+Contributions, technical reviews and constructive feedback are welcome.
+
+A recommended contribution workflow is:
+
+1. Fork the repository.
+2. Create a feature or correction branch.
+3. Implement the proposed changes.
+4. Execute the relevant application, infrastructure and security checks.
+5. Document the changes and any verification limitations.
+6. Submit a pull request for review.
+
+Example:
+
+```bash
+git checkout -b feature/improvement
+```
+
+Contributions should preserve the project's security controls and verification requirements.
+
+Do not commit credentials, private keys, kubeconfig files, sensitive runtime evidence or unnecessary build artifacts.
+
+---
+
+## 28. Author
+
+### ConnectBridge Project
+
+Developed as a comprehensive practical engineering project exploring the integration of:
+
+- Software Engineering.
+- DevOps Engineering.
+- DevSecOps Engineering.
+- Cloud Infrastructure.
+- Platform Engineering.
+- Site Reliability Engineering.
+
+GitHub:
+
+[komolafetemitope14](https://github.com/komolafetemitope14)
+
+Project repository:
+
+[ConnectBridge](https://github.com/komolafetemitope14/connectbridge)
+
+---
+
+## 29. Conclusion
+
+ConnectBridge demonstrates that modern software engineering extends beyond writing application code.
+
+A distributed application also requires reliable infrastructure, controlled communication, identity management, automated verification, security assessment, operational visibility and maintainable deployment procedures.
+
+By integrating Java microservices, PostgreSQL, RabbitMQ, Keycloak, Kong, Docker, Kubernetes, Helm, Terraform, Ansible, GitHub Actions, Trivy, Prometheus, Grafana, Loki and Grafana Alloy, ConnectBridge establishes a practical foundation for understanding the complete lifecycle of a cloud-native application.
+
+The project reflects the importance of automation, security, reproducibility and evidence-based engineering decisions.
+
+Its documented implementation, verification tooling and preserved remediation assets provide a foundation for continued development and future release acceptance.
+
+---
+
+### Build. Automate. Secure. Observe. Improve.
+
+**ConnectBridge — Connecting application development, infrastructure, security and operations.**
+
+If you find this project useful, consider giving the repository a star.
