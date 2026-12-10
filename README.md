@@ -36,11 +36,13 @@ The main objectives were to:
 
 ## System Architecture
 
-![ConnectBridge System Architecture](docs/images/architecture.png)
+![ConnectBridge left-to-right system architecture](docs/images/architecture.png)
 
 The architecture separates application processing, authentication, data storage, messaging and operational visibility into distinct components.
 
-The diagram represents the logical system architecture rather than every individual Kubernetes resource or network connection.
+The architecture follows a left-to-right flow, beginning with client requests and API management, followed by authentication, application services, persistent storage, asynchronous messaging and operational monitoring.
+
+The diagram is an illustrative representation of the logical system architecture, rather than an exact Kubernetes network topology. Prometheus handles metrics collection, while Alloy, Loki and Grafana support centralized logging.
 
 ### Application Services
 
