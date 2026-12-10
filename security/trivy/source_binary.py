@@ -6,7 +6,7 @@ import struct
 import zlib
 
 APPROVED = {
-    'docs/images/architecture.png': '0053ba712c9203aae84ddd1c6388a5aeaf8d09a28dcc430c8ba15fdd3168148f',
+    'docs/images/architecture.png': 'c1e7deba8e871fa87940be70f3b0336eca1266cb792a0dca859ac9455c371156',
     'docs/images/ci-pipeline.png': '0c03ee1a921245e064d65e0c19e171b4785ca2bcc77116c1be67d26e0d737c7b',
     'docs/images/screenshots/grafana.png': 'ae66620e4a67d1c9df55111f646567b8312b32c3b70f2a090aba4f6930c2c8cb',
     'docs/images/screenshots/keycloak.png': 'bee0e08984bdc562dc2a351e107fe61dab3b09075c3fef4a7267e87f8484b3c5',
