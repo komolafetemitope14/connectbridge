@@ -560,14 +560,53 @@ def locked_images():
     return inventory
 
 
-def validate_approvals(policy, now):
-    approved = exceptions(
-        policy, now, locked_images()
+def configuration_policy(policy):
+    """Select exceptions applicable to portable configuration CI.
+
+    Container vulnerability exceptions remain subject to the
+    independent full release security gate.
+    """
+    scoped = deepcopy(policy)
+    selected = []
+    excluded = []
+
+    entries = policy["approved_exceptions"]
+
+    require(
+        isinstance(entries, list),
+        "Invalid exception inventory",
     )
 
-    for entry in policy["approved_exceptions"]:
-        if entry["kind"] != "misconfiguration":
-            continue
+    for entry in entries:
+        kind = entry["kind"]
+
+        require(
+            kind in {"vulnerability", "misconfiguration"},
+            "Unsupported exception kind",
+        )
+
+        if kind == "misconfiguration":
+            selected.append(entry)
+        else:
+            require(
+                entry["match"]["scope"].startswith("image-"),
+                "Unexpected vulnerability exception scope",
+            )
+            excluded.append(entry)
+
+    scoped["approved_exceptions"] = deepcopy(selected)
+
+    return scoped, excluded
+
+
+def validate_approvals(policy, now):
+    scoped, _ = configuration_policy(policy)
+
+    approved = exceptions(
+        scoped, now, locked_images()
+    )
+
+    for entry in scoped["approved_exceptions"]:
 
         review = timestamp(entry["review_at"])
         accepted = timestamp(entry["approval"]["at"])
@@ -637,7 +676,16 @@ def assess(directory, render, policy, now, root=ROOT):
 
         normalized = normalize_reports(reports)
 
-        approved = validate_approvals(policy, now)
+        scoped, excluded = configuration_policy(policy)
+
+        result["exception_policy_scope"] = "misconfiguration-only"
+        result["excluded_vulnerability_exception_count"] = len(excluded)
+        result["excluded_vulnerability_exception_scopes"] = sorted({
+            entry["match"]["scope"] for entry in excluded
+        })
+        result["full_release_security_evaluated"] = False
+
+        approved = validate_approvals(scoped, now)
 
         result["validated_exception_count"] = len(approved)
 
